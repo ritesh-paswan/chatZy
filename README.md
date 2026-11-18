@@ -1,4 +1,4 @@
-# CampusConnect — Phase 0: College email authentication
+# chatZy — Phase 0: College email authentication
 
 This is a **runnable authentication starter**, NOT a public random-chat service. It implements:
 
@@ -22,7 +22,7 @@ It intentionally **does not** implement user matching, chat, WebRTC calling, rep
 
 ## 2. Database setup
 
-Create a database named `campusconnect` (or set `DB_NAME` to your existing database). Execute [`backend/schema.sql`](backend/schema.sql) once using the TiDB SQL Editor or MySQL client.
+Create a database named `chatzy` (or set `DB_NAME` to your existing database). Execute [`backend/schema.sql`](backend/schema.sql) once using the TiDB SQL Editor or MySQL client.
 
 For TiDB Cloud Starter public connection, `DB_SSL=true` is required. Use your cluster's connection information. Do not expose database credentials in your frontend.
 
@@ -64,7 +64,7 @@ To enable real email delivery, verify a sender domain with Resend and set:
 ```ini
 DEV_PRINT_OTP=false
 RESEND_API_KEY=re_...
-EMAIL_FROM=CampusConnect <verify@your-verified-domain.com>
+EMAIL_FROM=chatZy <verify@your-verified-domain.com>
 ```
 
 Do not send test OTPs to random third-party email addresses.

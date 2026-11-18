@@ -18,8 +18,8 @@ export async function sendVerificationEmail(email, otp) {
     body: JSON.stringify({
       from: config.emailFrom,
       to: [email],
-      subject: 'Your CampusConnect verification code',
-      text: `Your CampusConnect verification code is ${otp}. It expires in 10 minutes. Never share it.`,
+      subject: 'Your chatZy verification code',
+      text: `Your chatZy verification code is ${otp}. It expires in 10 minutes. Never share it.`,
     }),
     signal: AbortSignal.timeout(10000)
   });

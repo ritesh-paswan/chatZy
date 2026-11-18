@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import { config } from './config.js';
 import { pool } from './db.js';
 
-export const COOKIE_NAME = 'campusconnect_session';
+export const COOKIE_NAME = 'chatzy_session';
 const DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const cookieOptions = {
@@ -17,8 +17,8 @@ export function signSession(userId) {
   return jwt.sign({}, config.jwtSecret, {
     algorithm: 'HS256',
     subject: userId,
-    issuer: 'campusconnect-api',
-    audience: 'campusconnect-web',
+    issuer: 'chatzy-api',
+    audience: 'chatzy-web',
     expiresIn: '7d'
   });
 }
@@ -29,8 +29,8 @@ export async function userFromSession(token) {
   try {
     payload = jwt.verify(token, config.jwtSecret, {
       algorithms: ['HS256'],
-      issuer: 'campusconnect-api',
-      audience: 'campusconnect-web'
+      issuer: 'chatzy-api',
+      audience: 'chatzy-web'
     });
   } catch {
     return null;

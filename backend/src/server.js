@@ -39,7 +39,7 @@ app.use('/api', rateLimit({
   legacyHeaders: false
 }));
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'campusconnect-api' }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'chatzy-api' }));
 app.use('/api/auth', authRouter);
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((error, _req, res, _next) => {
@@ -53,7 +53,7 @@ attachSocketServer(httpServer);
 try {
   await pool.query('SELECT 1 AS ok');
   httpServer.listen(config.port, () => {
-    console.info(`CampusConnect API listening at http://localhost:${config.port}`);
+    console.info(`chatZy API listening at http://localhost:${config.port}`);
     console.info(`Allowed institution domains: ${config.collegeDomains.join(', ')}`);
   });
 } catch (error) {

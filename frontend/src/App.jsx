@@ -88,7 +88,7 @@ export default function App() {
   return (
     <div className="shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="CampusConnect home">
+        <a className="brand" href="/" aria-label="chatZy home">
           <span className="brand-mark" aria-hidden="true"><span /><span /><span /></span>
           <span>campus<span className="brand-accent">connect</span></span>
         </a>
@@ -114,7 +114,7 @@ export default function App() {
               <div className="card-symbol">✓</div>
               <div className="step-label">EMAIL VERIFIED</div>
               <h2>You're connected.</h2>
-              <p className="card-subtitle">Your authenticated CampusConnect account is ready for the next development phase.</p>
+              <p className="card-subtitle">Your authenticated chatZy account is ready for the next development phase.</p>
               <div className="account">
                 <span className="account-avatar">{user.displayName?.slice(0, 1).toUpperCase()}</span>
                 <div><strong>{user.displayName}</strong><small>{user.email}</small></div>
@@ -157,7 +157,7 @@ export default function App() {
           <div className="card-bottom">Built for verified campuses · Not affiliated with any institution</div>
         </section>
       </main>
-      <footer>CampusConnect · Phase 0 · Safety-first by design</footer>
+      <footer>chatZy · Phase 0 · Safety-first by design</footer>
     </div>
   );
 }
