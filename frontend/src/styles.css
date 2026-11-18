@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root { font-family: 'DM Sans', system-ui, sans-serif; color: #e8ebf3; background: #080e1b; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 17% 47%, #182b3c 0%, transparent 45%), radial-gradient(ellipse at 93% 5%, #1b2344 0%, transparent 37%), #080e1b; }
+button,input { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+.shell { max-width: 1260px; min-height: 100vh; margin: auto; padding: 0 60px; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; justify-content: space-between; min-height: 105px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; font-size: 21px; font-weight: 800; font-family: Manrope, sans-serif; letter-spacing: -1px; }
+.brand-accent { color: #61dbc7; }
+.brand-mark { position: relative; width: 35px; height: 35px; border-radius: 12px; background: #6ce9d1; display: inline-flex; align-items: center; justify-content: center; gap: 3px; box-shadow: 0 0 32px #58cdb13d; }
+.brand-mark span { width: 5px; height: 5px; border-radius: 50%; background: #0a1422; }
+.early-badge { color: #adbed0; padding: 9px 13px; border: 1px solid #34465b; border-radius: 100px; font-size: 12px; font-weight: 700; }
+.status-dot,.signal { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e6a458; margin-right: 7px; }
+.status-dot,.signal.on { background: #69e0b1; box-shadow: 0 0 9px #69e0b188; }
+.main-grid { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(370px, 0.87fr); align-items: center; gap: 85px; flex: 1; padding: 58px 0 78px; }
+.eyebrow,.step-label { font-size: 12px; font-weight: 800; color: #66deca; letter-spacing: 2.2px; text-transform: uppercase; }
+h1,h2,p { margin-top: 0; }
+h1 { max-width: 690px; margin: 20px 0 25px; line-height: 1.13; font: 800 clamp(46px, 5vw, 70px) / 1.12 Manrope, sans-serif; letter-spacing: -3.7px; }
+h1 em { color: #66e2cd; font-style: normal; }
+.intro-copy { max-width: 510px; font-size: 17px; line-height: 1.85; color: #a9b8c9; }
+.benefits { display: grid; gap: 17px; margin-top: 39px; }
+.benefit { display: flex; align-items: center; gap: 13px; color: #c7d1dd; font-size: 14px; }
+.benefit-icon { display: inline-grid; place-items: center; flex-shrink: 0; border: 1px solid #2d615e; background: #183b3b; color: #74e4ce; border-radius: 50%; width: 24px; height: 24px; font-size: 13px; font-weight: 800; }
+.project-note { margin-top: 44px; max-width: 515px; color: #92a7b8; border-left: 2px solid #3a7182; padding: 11px 17px; font-size: 13px; line-height: 1.7; background: #0c1c29b3; }
+.project-note strong { color: #d2e1ef; }
+.login-card { background: #131e30ee; border: 1px solid #2a3c50; border-radius: 23px; box-shadow: 0 24px 75px #03070ec0; padding: 37px; min-height: 468px; }
+.card-symbol { display: inline-grid; place-items: center; width: 46px; height: 46px; margin-bottom: 22px; border-radius: 14px; color: #15202a; background: #6de3cf; font-size: 27px; font-weight: 800; }
+.step-label { font-size: 10px; }
+h2 { font: 800 30px/1.2 Manrope, sans-serif; letter-spacing: -1px; margin: 12px 0; }
+.card-subtitle { font-size: 13px; line-height: 1.7; color: #99acbf; margin-bottom: 24px; }
+form { display: grid; gap: 0; }
+label { font-size: 12px; font-weight: 700; color: #cdd8e5; margin-bottom: 9px; }
+input:not([type='checkbox']) { display: block; width: 100%; min-height: 47px; background: #0b1626; border: 1px solid #33465b; border-radius: 9px; padding: 12px 14px; color: #edf7fb; font-size: 14px; margin: 0 0 18px; outline: none; transition: .2s border-color; }
+input:not([type='checkbox']):focus { border-color: #6fe0cf; box-shadow: 0 0 0 3px #6fe0cf20; }
+input::placeholder { color: #62778c; }
+.checkline { display: flex; align-items: flex-start; gap: 11px; margin: 3px 0 20px; font-weight: 400; color: #aabbcc; line-height: 1.6; font-size: 12px; }
+.checkline input { accent-color: #75dfce; margin: 3px 0 0; }
+.primary-button { width: 100%; min-height: 48px; display: flex; justify-content: center; align-items: center; gap: 10px; background: #73e4d0; border: none; border-radius: 9px; color: #09202a; font-weight: 800; font-size: 14px; transition: .2s background; }
+.primary-button:hover:not(:disabled) { background: #a1f1e4; }
+.primary-button:disabled { opacity: .55; cursor: default; }
+.back-button { border: none; padding: 17px 0 4px; background: transparent; color: #9cb3c5; text-align: left; font-size: 13px; }
+.otp-input { text-align: center; font-size: 23px !important; letter-spacing: 9px; }
+.notice,.error { border-radius: 9px; padding: 11px 13px; font-size: 12px; line-height: 1.6; margin: 16px 0 0; }
+.notice { color: #b4efdf; background: #173932; }
+.error { color: #ffd2cf; background: #45292e; }
+.card-bottom { color: #70859b; text-align: center; font-size: 10px; line-height: 1.5; border-top: 1px solid #29394b; margin-top: 25px; padding-top: 20px; }
+.account { display: flex; align-items: center; padding: 16px; gap: 13px; border: 1px solid #2c4550; border-radius: 12px; margin-bottom: 17px; }
+.account-avatar { display: grid; place-items: center; border-radius: 11px; width: 46px; height: 46px; background: #6de3cf; color: #09202a; font-weight: 800; }
+.account strong,.account small { display: block; }
+.account strong { font-size: 14px; }
+.account small { font-size: 12px; color: #92a8ba; margin-top: 4px; overflow-wrap: anywhere; }
+.socket-row { font-size: 12px; color: #b0c7d5; margin-bottom: 20px; }
+.loading { color: #b6c9d6; }
+footer { text-align: center; padding: 24px; font-size: 11px; color: #617589; border-top: 1px solid #1b2a3d; }
+@media (max-width: 900px) { .shell { padding: 0 26px; } .main-grid { grid-template-columns: 1fr; gap: 42px; padding: 30px 0 65px; } .intro h1 { max-width: 600px; } .login-card { max-width: 560px; width: 100%; margin: auto; } }
+@media (max-width: 500px) { .shell { padding: 0 17px; } .topbar { min-height: 90px; } .brand { font-size: 17px; }.early-badge { font-size: 10px; padding: 8px; } h1 { font-size: 45px; letter-spacing: -2.7px; } .intro-copy { font-size: 15px; } .login-card { padding: 25px; } }
