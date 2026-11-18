@@ -90,7 +90,7 @@ export default function App() {
       <header className="topbar">
         <a className="brand" href="/" aria-label="chatZy home">
           <span className="brand-mark" aria-hidden="true"><span /><span /><span /></span>
-          <span>campus<span className="brand-accent">connect</span></span>
+          <span>chat<span className="brand-accent">Zy</span></span>
         </a>
         <span className="early-badge"><span className="status-dot" /> Early access · Phase 0</span>
       </header>
