@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.js",
+    "db:migrate:sessions": "node scripts/migrate-sessions.js"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

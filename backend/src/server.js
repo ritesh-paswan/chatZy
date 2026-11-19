@@ -8,15 +8,18 @@ import { config } from './config.js';
 import { pool } from './db.js';
 import { authRouter } from './auth-routes.js';
 import { attachSocketServer } from './socket.js';
+import { apiErrorHandler, safeErrorCode } from './http-errors.js';
 
 const app = express();
 app.disable('x-powered-by');
-if (config.nodeEnv === 'production') app.set('trust proxy', 1);
+if (config.nodeEnv === 'production' && config.trustProxyHops > 0) app.set('trust proxy', config.trustProxyHops);
 app.use(helmet());
 app.use(cors({
   origin(origin, callback) {
     if (!origin || config.webOrigins.includes(origin)) return callback(null, true);
-    callback(new Error('CORS origin not allowed'));
+    const error = new Error('CORS origin not allowed');
+    error.status = 403;
+    callback(error);
   },
   credentials: true,
 }));
@@ -42,22 +45,22 @@ app.use('/api', rateLimit({
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'chatzy-api' }));
 app.use('/api/auth', authRouter);
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
-app.use((error, _req, res, _next) => {
-  console.error('API error:', error.message);
-  res.status(500).json({ error: 'Internal server error' });
-});
+app.use(apiErrorHandler);
 
 const httpServer = createServer(app);
 attachSocketServer(httpServer);
 
 try {
   await pool.query('SELECT 1 AS ok');
-  httpServer.listen(config.port, () => {
-    console.info(`chatZy API listening at http://localhost:${config.port}`);
+  await pool.query('SELECT id, user_id, expires_at, revoked_at FROM auth_sessions LIMIT 0');
+  httpServer.listen(config.port, config.host, () => {
+    const { address, port } = httpServer.address();
+    const host = address.includes(':') ? `[${address}]` : address;
+    console.info(`chatZy API listening at http://${host}:${port}`);
     console.info(`Allowed institution domains: ${config.collegeDomains.join(', ')}`);
   });
 } catch (error) {
-  console.error('Database connection failed:', error.message);
+  console.error('Database connection failed:', safeErrorCode(error));
   process.exitCode = 1;
   await pool.end();
 }

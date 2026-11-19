@@ -22,3 +22,14 @@ CREATE TABLE IF NOT EXISTS verification_otps (
   last_sent_at BIGINT NOT NULL,
   INDEX idx_verification_expiry (expires_at)
 );
+
+-- Existing installations can apply migrations/001_auth_sessions.sql separately.
+CREATE TABLE IF NOT EXISTS auth_sessions (
+  id CHAR(36) PRIMARY KEY,
+  user_id CHAR(36) NOT NULL,
+  created_at BIGINT NOT NULL,
+  expires_at BIGINT NOT NULL,
+  revoked_at BIGINT NULL DEFAULT NULL,
+  INDEX idx_auth_sessions_user (user_id),
+  INDEX idx_auth_sessions_expiry (expires_at)
+);

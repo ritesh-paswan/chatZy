@@ -10,7 +10,8 @@ import {
   OTP_TTL_MS, OTP_RESEND_COOLDOWN_MS, OTP_WINDOW_MS,
   OTP_MAX_PER_WINDOW, OTP_MAX_ATTEMPTS
 } from './auth-utils.js';
-import { COOKIE_NAME, cookieOptions, requireAuth, signSession } from './session.js';
+import { COOKIE_NAME, cookieOptions, requireAuth, createSession, revokeSession } from './session.js';
+import { safeErrorCode } from './http-errors.js';
 
 export const authRouter = express.Router();
 const otpRequestLimit = rateLimit({
@@ -93,10 +94,10 @@ authRouter.post('/request-otp', otpRequestLimit, async (req, res, next) => {
     await sendVerificationEmail(email, code);
     return res.json({ message: 'Verification code sent, if delivery is configured.' });
   } catch (error) {
-    console.error('OTP delivery failed:', error.message);
+    console.error('OTP delivery failed:', safeErrorCode(error));
     // Only invalidate our own failed request; never delete a newer OTP.
     await pool.execute('DELETE FROM verification_otps WHERE email=? AND otp_hash=?', [email, hash])
-      .catch(e => console.error('OTP cleanup failed:', e.message));
+      .catch(e => console.error('OTP cleanup failed:', safeErrorCode(e)));
     return errorResponse(res, 503, 'Verification email could not be sent. Please try later.');
   }
 });
@@ -109,6 +110,7 @@ authRouter.post('/verify-otp', otpVerifyLimit, async (req, res, next) => {
   }
 
   let userId;
+  let session;
   const conn = await pool.getConnection().catch(next);
   if (!conn) return;
   let committed = false;
@@ -151,6 +153,7 @@ authRouter.post('/verify-otp', otpVerifyLimit, async (req, res, next) => {
         [userId, email, record.display_name, email.split('@')[1]]
       );
     }
+    session = await createSession(userId, conn);
     await conn.execute('DELETE FROM verification_otps WHERE email=?', [email]);
     await conn.commit();
     committed = true;
@@ -161,14 +164,17 @@ authRouter.post('/verify-otp', otpVerifyLimit, async (req, res, next) => {
     conn.release();
   }
 
-  res.cookie(COOKIE_NAME, signSession(userId), cookieOptions);
+  res.cookie(COOKIE_NAME, session.token, cookieOptions);
   return res.json({ message: 'Email verified and signed in.' });
 });
 
 authRouter.get('/me', requireAuth, (req, res) => res.json({ user: req.user }));
 
-authRouter.post('/logout', (_req, res) => {
-  const { maxAge: _maxAge, ...clearOptions } = cookieOptions;
-  res.clearCookie(COOKIE_NAME, clearOptions);
-  res.json({ message: 'Signed out.' });
+authRouter.post('/logout', async (req, res, next) => {
+  try {
+    await revokeSession(req.cookies?.[COOKIE_NAME]);
+    const { maxAge: _maxAge, ...clearOptions } = cookieOptions;
+    res.clearCookie(COOKIE_NAME, clearOptions);
+    res.json({ message: 'Signed out.' });
+  } catch (error) { next(error); }
 });

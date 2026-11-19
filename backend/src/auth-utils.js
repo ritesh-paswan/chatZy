@@ -12,6 +12,8 @@ export function normalizeEmail(value) {
   if (email.length < 5 || email.length > 254) return null;
   // Deliberately conservative email parser for institutional addresses.
   if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)) return null;
+  const localPart = email.split('@')[0];
+  if (localPart.length > 64 || localPart.startsWith('.') || localPart.endsWith('.') || localPart.includes('..')) return null;
   return email;
 }
 

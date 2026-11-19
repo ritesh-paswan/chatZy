@@ -4,13 +4,22 @@ import { io } from 'socket.io-client';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 async function api(path, options = {}) {
-  const response = await fetch(`${API_URL}/api${path}`, {
-    ...options,
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
-  });
+  let response;
+  try {
+    response = await fetch(`${API_URL}/api${path}`, {
+      ...options,
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+    });
+  } catch {
+    throw new Error('Could not connect to the server. Please try again.');
+  }
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
+  if (!response.ok) {
+    const error = new Error(body.error || `Request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
+  }
   return body;
 }
 
@@ -31,7 +40,7 @@ export default function App() {
     let active = true;
     api('/auth/me')
       .then(data => { if (active) setUser(data.user); })
-      .catch(() => {})
+      .catch(e => { if (active && e.status !== 401) setError(e.message); })
       .finally(() => { if (active) setChecking(false); });
     return () => { active = false; };
   }, []);
