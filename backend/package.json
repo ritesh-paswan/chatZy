@@ -9,7 +9,10 @@
     "start": "node src/server.js",
     "test": "node --test tests/*.test.js",
     "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.js",
-    "db:migrate:sessions": "node scripts/migrate-sessions.js"
+    "db:migrate:sessions": "node scripts/migrate-sessions.js",
+    "db:preflight:safety": "node scripts/migrate-matchmaking-safety.js --preflight",
+    "db:migrate:safety": "node scripts/migrate-matchmaking-safety.js",
+    "test:foundation:live": "node --test --test-concurrency=1 tests/foundation-live/*.test.js"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

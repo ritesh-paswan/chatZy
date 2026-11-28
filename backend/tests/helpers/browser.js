@@ -77,17 +77,24 @@ export async function authBrowser(h) {
     async function fill(selector, value) {
       await evaluate(`(() => { const input = document.querySelector(${JSON.stringify(selector)}); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(value)}); input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
     }
+    async function openAuthentication() {
+      // Preserve the existing auth assertions with the user's pre-existing dialog UI.
+      // Exercise its actual entry control after navigation/refresh; no frontend edits.
+      await wait('Boolean(document.querySelector(".hero-join") || document.querySelector(".login-card"))');
+      await evaluate('if (!document.querySelector("[role=dialog]")) document.querySelector(".hero-join")?.click()');
+    }
     async function reload() {
       const eventStart = events.length;
       await send('Page.reload');
       const end = Date.now() + 15000;
       while (Date.now() < end) {
-        if (events.slice(eventStart).some(event => event.method === 'Page.domContentEventFired')) return;
+        if (events.slice(eventStart).some(event => event.method === 'Page.domContentEventFired')) { await openAuthentication(); return; }
         await pause(20);
       }
       throw new Error('Browser reload did not reach a fresh document.');
     }
     await send('Page.navigate', { url: h.origin });
+    await openAuthentication();
     await wait('Boolean(document.querySelector("#displayName"))');
     function on(method, listener) {
       if (!listeners.has(method)) listeners.set(method, []);

@@ -16,6 +16,16 @@ if (nodeEnv === 'production' && dbSsl !== 'true') {
   throw new Error('Production requires DB_SSL=true with certificate and hostname verification.');
 }
 
+const matchmakingEnabled = process.env.MATCHMAKING_ENABLED ?? 'false';
+if (!['true', 'false'].includes(matchmakingEnabled)) throw new Error('MATCHMAKING_ENABLED must be true or false.');
+if (matchmakingEnabled === 'true') throw new Error('Matchmaking cannot be enabled before the complete Phase 1 integration is reviewed.');
+const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const adminUserIds = (process.env.SAFETY_ADMIN_USER_IDS || '').split(',').map(value => value.trim()).filter(Boolean);
+const deploymentId = process.env.MATCHMAKING_DEPLOYMENT_ID?.trim() || null;
+if (adminUserIds.some(value => !idPattern.test(value)) || deploymentId !== null && !idPattern.test(deploymentId)) {
+  throw new Error('Safety administrator and matchmaking deployment identifiers must be canonical UUID v4 values.');
+}
+
 function required(name) {
   const value = process.env[name]?.trim();
   if (!value) throw new Error(`Missing environment variable: ${name}`);
@@ -50,6 +60,7 @@ export const config = Object.freeze({
   nodeEnv,
   host,
   trustProxyHops,
+  matchmaking: Object.freeze({ enabled: false, deploymentId, adminUserIds: Object.freeze([...new Set(adminUserIds)]) }),
   port: Number(process.env.PORT || 4000),
   webOrigins,
   collegeDomains,
