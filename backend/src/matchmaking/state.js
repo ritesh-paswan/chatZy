@@ -260,6 +260,15 @@ export class MatchState {
     for (const userId of proof.users) this.#accounts.get(userId)?.recovery.delete(id);
     this.#proofs.delete(id); this.#finish(before); return true;
   }
+  claimSafety(connectionId) {
+    const c = this.#connection(connectionId), a = this.#accounts.get(c.userId); this.#owner(a, connectionId);
+    if (this.#availability(a) !== 'READY') deny('SERVICE_UNAVAILABLE', 503);
+    if (a.owner) return { acquired: false, generation: a.owner.generation };
+    if (a.state !== 'IDLE') deny('INVALID_STATE');
+    const before = this.#before([a.userId]);
+    a.owner = { connectionId, sessionId: c.actor.sessionId, generation: this.#next() }; a.intent = this.#next();
+    this.#finish(before); return { acquired: true, generation: a.owner.generation };
+  }
   releaseIdle(connectionId) {
     const c = this.#connection(connectionId), a = this.#accounts.get(c.userId); this.#owner(a, connectionId);
     if (a.state !== 'IDLE') deny('INVALID_STATE');

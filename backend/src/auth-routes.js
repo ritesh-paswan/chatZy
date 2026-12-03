@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { config } from './config.js';
-import { pool } from './db.js';
+import { pool as sharedPool } from './db.js';
 import { sendVerificationEmail } from './mailer.js';
 import {
   generateOtp, isAllowedEmail, isValidOtp, normalizeDisplayName,
@@ -13,7 +13,14 @@ import {
 import { COOKIE_NAME, cookieOptions, requireAuth, createSession, revokeSession } from './session.js';
 import { safeErrorCode } from './http-errors.js';
 
-export const authRouter = express.Router();
+const defaultSessions = { requireAuth, createSession, revokeSession };
+
+// The ordinary application uses the unchanged Phase 0 dependencies. Isolated
+// gateway tests explicitly supply the shared admission adapter/session runtime.
+export function createAuthRouter({ database = sharedPool, sessions = defaultSessions } = {}) {
+const pool = database;
+const { requireAuth, createSession, revokeSession } = sessions;
+const authRouter = express.Router();
 const otpRequestLimit = rateLimit({
   windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7',
   legacyHeaders: false, message: { error: 'Too many requests. Try later.' }
@@ -178,3 +185,7 @@ authRouter.post('/logout', async (req, res, next) => {
     res.json({ message: 'Signed out.' });
   } catch (error) { next(error); }
 });
+return authRouter;
+}
+
+export const authRouter = createAuthRouter();

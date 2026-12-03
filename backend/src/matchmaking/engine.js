@@ -23,16 +23,19 @@ export class MatchingEngine {
   #muted = new Set();
   #timer = null; #timerAt = Infinity; #automatic = false; #closed = false; #fatal = false; #adapterBroken = false;
   #expiryDue = 0; #expiryMore = false;
+  #housekeepingDue = 0; #housekeepingBroken = false;
   #expiryEvents = []; #expiryBatchDone = true;
   #metrics = { passes: 0, candidateStatements: 0, slices: 0, selectionAccounts: 0, reservations: 0, publications: 0, recoveries: 0, notificationFailures: 0, publishedCompletionFailures: 0 };
-  constructor({ repository, rooms, notify, actorGuard, reader, now = () => performance.now(), wall = Date.now,
+  constructor({ repository, rooms, notify, actorGuard, reader, maintenance = () => {}, now = () => performance.now(), wall = Date.now,
     timers = { setTimeout, clearTimeout }, id = randomUUID, randomIndex = randomInt, limits = {}, audit = false }) {
     if (currentDeadline() || !repository || ['withDeadline', 'currentEligibility', 'createPending', 'activate', 'markPublished', 'terminate', 'reconcileCreation', 'staleCandidates', 'classifyInterrupted'].some(key => typeof repository[key] !== 'function')
       || !rooms || ['prepare', 'verify', 'ready', 'dispose'].some(key => typeof rooms[key] !== 'function')
       || typeof notify !== 'function' || notify.constructor.name === 'AsyncFunction' || typeof actorGuard !== 'function' || actorGuard.constructor.name === 'AsyncFunction'
+      || typeof maintenance !== 'function' || maintenance.constructor.name === 'AsyncFunction'
       || [now, wall, id, randomIndex].some(value => typeof value !== 'function') || !Number.isFinite(now()) || now() < 0
       || !Number.isSafeInteger(wall()) || wall() < 0 || typeof timers?.setTimeout !== 'function' || typeof timers?.clearTimeout !== 'function') throw error('ENGINE_CONFIGURATION_INVALID');
     this.repository = repository; this.rooms = rooms; this.notify = notify; this.actorGuard = actorGuard;
+    this.maintenance = maintenance;
     this.now = now; this.wall = wall; this.timers = timers; this.randomIndex = randomIndex;
     this.state = new MatchState({ epoch: repository.epoch, scope: repository.scope, now, wall, id, limits, audit });
     this.reader = reader ?? new CandidateReader(repository, wall);
@@ -145,7 +148,7 @@ export class MatchingEngine {
       .finally(() => this.#initializing.delete(connectionId));
     return entry.promise;
   }
-  #command(connectionId, kind, work, captured = null, key = kind) {
+  #command(connectionId, kind, work, captured = null, key = kind, safetyOutcome = null) {
     let c; try { c = this.#connection(connectionId); } catch (cause) { return Promise.reject(publicError(cause)); }
     const entries = kind === 'cleanup' ? this.#cleanup : this.#commands, old = entries.get(c.userId);
     if (old) {
@@ -165,6 +168,10 @@ export class MatchingEngine {
         for (const id of ids) this.#muted.add(id);
         try { for (const id of ids) this.disconnect(id, cause.code === 'ACCOUNT_INELIGIBLE' ? 'account_suspended' : 'session_revoked'); }
         finally { for (const id of ids) this.#muted.delete(id); }
+      }
+      if (safetyOutcome && cause instanceof FoundationError) {
+        if (['WRITE_OUTCOME_UNKNOWN', 'NOTIFICATION_PENDING'].includes(cause.code)) safetyOutcome(cause);
+        throw cause;
       }
       throw publicError(cause);
     }).finally(() => entries.delete(c.userId));
@@ -201,6 +208,34 @@ export class MatchingEngine {
     return completed;
   }
   status(connectionId) { return this.#command(connectionId, 'status', () => this.#result(connectionId, 'STATE')); }
+  fenceCleanup(connectionId, { searchId = null, matchId = null } = {}) {
+    // Negative-only local invalidation. A gateway still needs fresh authority
+    // before executing/acknowledging cleanup; no SQL, ownership transfer or new
+    // resource is authorized here while a DB lease is unavailable.
+    const c = this.#connection(connectionId), a = this.state.account(c.userId);
+    if (a.owner?.connectionId !== connectionId) return false;
+    if (searchId !== null && a.search?.searchId === searchId || matchId !== null && a.matchId === matchId) {
+      this.state.invalidateIntent(connectionId); return true;
+    }
+    return false;
+  }
+  // Gateway-owned collaborator only; real pair/publication safety coordination
+  // remains a later adapter. State/ownership never moves into the gateway.
+  safety(connectionId, work, onUncertain) {
+    if (typeof work !== 'function' || typeof onUncertain !== 'function' || onUncertain.constructor.name === 'AsyncFunction') return Promise.reject(error());
+    return this.#command(connectionId, 'safety', async (c, budget) => {
+      const ownership = this.state.claimSafety(connectionId); this.#states([c.userId]);
+      let uncertain = false;
+      try { return await work(c.actor, budget); }
+      catch (cause) { uncertain = ['WRITE_OUTCOME_UNKNOWN', 'NOTIFICATION_PENDING'].includes(cause?.code); throw cause; }
+      finally {
+        const a = this.state.account(c.userId);
+        if (!uncertain && ownership.acquired && a?.owner?.generation === ownership.generation && a.state === 'IDLE') {
+          this.state.releaseIdle(connectionId); this.#states([c.userId]);
+        }
+      }
+    }, null, 'safety', onUncertain);
+  }
   #cancelLocal(connectionId, searchId, reason = 'search_cancelled') {
     const result = this.state.cancel(connectionId, searchId, reason);
     this.#states(result.affected);
@@ -529,6 +564,17 @@ export class MatchingEngine {
   step() {
     this.#expire();
     if (this.#closed) return Promise.resolve();
+    if (!this.#housekeepingBroken && this.now() >= this.#housekeepingDue) {
+      this.#housekeepingDue = this.now() + 1000;
+      try {
+        const returned = this.maintenance();
+        if (returned?.then) {
+          const pending = Promise.resolve(returned); this.#tasks.add(pending);
+          pending.then(() => this.#tasks.delete(pending), () => this.#tasks.delete(pending));
+          throw error('ENGINE_ADAPTER_INVALID');
+        }
+      } catch { this.#housekeepingBroken = true; this.#fatal = true; this.state.setAvailability('DRAINING'); }
+    }
     if (!this.#maintenance) {
       const due = [...this.#jobs.values()].find(job => !job.busy && ['abort', 'end'].includes(job.phase) && this.now() >= job.due);
       if (due) this.#launchMaintenance(() => this.#launchJob(due, true));

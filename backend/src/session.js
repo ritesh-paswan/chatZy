@@ -3,8 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { config } from './config.js';
 import { pool } from './db.js';
+import { COOKIE_NAME } from './session-cookie.js';
 
-export const COOKIE_NAME = 'chatzy_session';
+export { COOKIE_NAME };
 const DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 const sessionIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const sessionEvents = new EventEmitter();
@@ -54,10 +55,19 @@ function verifiedPayload(token, ignoreExpiration = false) {
   return payload;
 }
 
-export async function sessionFromToken(token) {
-  const payload = verifiedPayload(token);
-  if (!payload) return null;
-  const [rows] = await pool.execute(
+export function sessionIdentity(token) {
+  const payload = verifiedPayload(token, true);
+  return payload ? { userId: payload.sub, sessionId: payload.jti, tokenExpiresAt: payload.exp * 1000 } : null;
+}
+
+// Structured own-session classification for the isolated gateway. Legacy callers
+// still receive only a session or null and retain their existing domain policy.
+export async function inspectSession(token, { executor = pool, collegeDomains = null } = {}) {
+  const payload = verifiedPayload(token, true);
+  const denied = code => ({ session: null, code });
+  if (!payload) return denied('UNAUTHORIZED_SESSION');
+  if (payload.exp * 1000 <= Date.now()) return denied('SESSION_EXPIRED');
+  const [rows] = await executor.execute(
     `SELECT u.id, u.email, u.display_name, u.college_domain, u.status,
             u.email_verified, u.adult_attested,
             s.id AS session_id, s.expires_at, s.revoked_at
@@ -66,14 +76,21 @@ export async function sessionFromToken(token) {
     [payload.jti, payload.sub]
   );
   const u = rows[0];
-  if (!u || u.id !== payload.sub || u.session_id !== payload.jti || u.revoked_at !== null ||
-      !Number.isSafeInteger(Number(u.expires_at)) || Number(u.expires_at) <= Date.now() ||
-      u.status !== 'active' || Number(u.email_verified) !== 1 || Number(u.adult_attested) !== 1) return null;
-  return {
+  if (!u || u.id !== payload.sub || u.session_id !== payload.jti) return denied('UNAUTHORIZED_SESSION');
+  if (u.revoked_at !== null) return denied('SESSION_REVOKED');
+  if (!Number.isSafeInteger(Number(u.expires_at)) || Number(u.expires_at) <= Date.now()) return denied('SESSION_EXPIRED');
+  if (u.status !== 'active') return denied('ACCOUNT_SUSPENDED');
+  if (Number(u.email_verified) !== 1 || Number(u.adult_attested) !== 1 || collegeDomains &&
+      (typeof u.college_domain !== 'string' || !collegeDomains.includes(u.college_domain.toLowerCase()))) return denied('ACCOUNT_INELIGIBLE');
+  return { code: null, session: {
     id: u.session_id,
     expiresAt: Math.min(Number(u.expires_at), payload.exp * 1000),
     user: { id: u.id, email: u.email, displayName: u.display_name, collegeDomain: u.college_domain }
-  };
+  } };
+}
+
+export async function sessionFromToken(token) {
+  return (await inspectSession(token)).session;
 }
 
 export async function userFromSession(token) {
