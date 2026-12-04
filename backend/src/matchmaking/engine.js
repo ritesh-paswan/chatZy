@@ -1,7 +1,7 @@
 import { AsyncResource } from 'node:async_hooks';
 import { randomInt, randomUUID } from 'node:crypto';
 import { currentDeadline } from './deadline.js';
-import { actorContext, FoundationError, uuid } from './validation.js';
+import { actorContext, END_REASONS, FoundationError, pair, uuid } from './validation.js';
 import { MatchState } from './state.js';
 import { CandidatePool, TokenBudget, POLICY } from './policy.js';
 import { CandidateReader } from './candidate-reader.js';
@@ -26,16 +26,18 @@ export class MatchingEngine {
   #housekeepingDue = 0; #housekeepingBroken = false;
   #expiryEvents = []; #expiryBatchDone = true;
   #metrics = { passes: 0, candidateStatements: 0, slices: 0, selectionAccounts: 0, reservations: 0, publications: 0, recoveries: 0, notificationFailures: 0, publishedCompletionFailures: 0 };
-  constructor({ repository, rooms, notify, actorGuard, reader, maintenance = () => {}, now = () => performance.now(), wall = Date.now,
+  constructor({ repository, rooms, notify, actorGuard, reader, maintenance = () => {}, pairGuard = () => true, pairPending = () => false, now = () => performance.now(), wall = Date.now,
     timers = { setTimeout, clearTimeout }, id = randomUUID, randomIndex = randomInt, limits = {}, audit = false }) {
     if (currentDeadline() || !repository || ['withDeadline', 'currentEligibility', 'createPending', 'activate', 'markPublished', 'terminate', 'reconcileCreation', 'staleCandidates', 'classifyInterrupted'].some(key => typeof repository[key] !== 'function')
       || !rooms || ['prepare', 'verify', 'ready', 'dispose'].some(key => typeof rooms[key] !== 'function')
       || typeof notify !== 'function' || notify.constructor.name === 'AsyncFunction' || typeof actorGuard !== 'function' || actorGuard.constructor.name === 'AsyncFunction'
       || typeof maintenance !== 'function' || maintenance.constructor.name === 'AsyncFunction'
+      || typeof pairGuard !== 'function' || pairGuard.constructor.name === 'AsyncFunction'
+      || typeof pairPending !== 'function' || pairPending.constructor.name === 'AsyncFunction'
       || [now, wall, id, randomIndex].some(value => typeof value !== 'function') || !Number.isFinite(now()) || now() < 0
       || !Number.isSafeInteger(wall()) || wall() < 0 || typeof timers?.setTimeout !== 'function' || typeof timers?.clearTimeout !== 'function') throw error('ENGINE_CONFIGURATION_INVALID');
     this.repository = repository; this.rooms = rooms; this.notify = notify; this.actorGuard = actorGuard;
-    this.maintenance = maintenance;
+    this.maintenance = maintenance; this.pairGuard = pairGuard; this.pairPending = pairPending;
     this.now = now; this.wall = wall; this.timers = timers; this.randomIndex = randomIndex;
     this.state = new MatchState({ epoch: repository.epoch, scope: repository.scope, now, wall, id, limits, audit });
     this.reader = reader ?? new CandidateReader(repository, wall);
@@ -50,6 +52,31 @@ export class MatchingEngine {
   #allowed(actor) {
     try { return actor.tokenExpiresAt > this.wall() && this.actorGuard(actor) === true; }
     catch { return false; }
+  }
+  #pairAllowed(userA, userB) {
+    try { const [left, right] = pair(userA, userB); return this.pairGuard(left, right) === true; }
+    catch { return false; }
+  }
+  #pairWaitPending(userA, userB) {
+    try { const [left, right] = pair(userA, userB); return this.pairPending(left, right) !== false; }
+    catch { return true; }
+  }
+  #pairReady(userA, userB) {
+    return this.#pairAllowed(userA, userB) && !this.#pairWaitPending(userA, userB);
+  }
+  #roomCleanupPending() {
+    if (typeof this.rooms.gauges !== 'function') return false;
+    try { return Number(this.rooms.gauges()?.cleanupPending ?? 0) > 0; }
+    catch { return true; }
+  }
+  #revokeRoom(job) {
+    if (!job || job.roomDisposed || !job.roomRequested || typeof this.rooms.revoke !== 'function') return;
+    try { this.rooms.revoke({ matchId: job.id, roomKey: job.reservation.roomKey, handle: job.room }); }
+    catch { /* Disposal recovery retains the job until confirmed clean. */ }
+  }
+  #assertBudget(budget) {
+    if (!budget || typeof budget.check !== 'function' || typeof budget.subscribe !== 'function'
+      || typeof budget.now !== 'function' || !Number.isFinite(budget.deadline)) throw error('INVALID_DEADLINE', 500);
   }
   #connection(id) {
     const c = this.state.connection(id);
@@ -91,7 +118,7 @@ export class MatchingEngine {
     return this.#emit(batch);
   }
   #availability() {
-    const recovering = !this.#booted || this.#outage || [...this.#jobs.values()].some(job => ['abort', 'marker-recovery', 'end'].includes(job.phase));
+    const recovering = !this.#booted || this.#outage || this.#roomCleanupPending() || [...this.#jobs.values()].some(job => ['abort', 'marker-recovery', 'end'].includes(job.phase));
     if (this.state.setAvailability(recovering ? 'RECOVERING' : 'READY')) this.#states(this.state.allConnections().map(id => this.state.connection(id).userId));
   }
   #result(id, code) { return { code, snapshot: this.state.snapshot(id) }; }
@@ -241,7 +268,7 @@ export class MatchingEngine {
     this.#states(result.affected);
     if (result.reservationId) {
       const job = this.#jobs.get(result.reservationId);
-      if (job && !job.published) { job.phase = 'abort'; job.reason ??= reason; job.due = this.now(); }
+      if (job && !job.published) { job.phase = 'abort'; job.reason ??= reason; job.due = this.now(); this.#revokeRoom(job); }
     }
     this.#availability(); this.#schedule(0); return result;
   }
@@ -326,7 +353,7 @@ export class MatchingEngine {
     const changed = this.state.disconnect(connectionId, reason); if (!changed) return false;
     if (changed.ending) this.#ending(changed.ending);
     else {
-      if (changed.reservationId) { const job = this.#jobs.get(changed.reservationId); if (job) { job.phase = 'abort'; job.reason ??= reason; job.due = this.now(); } }
+      if (changed.reservationId) { const job = this.#jobs.get(changed.reservationId); if (job) { job.phase = 'abort'; job.reason ??= reason; job.due = this.now(); this.#revokeRoom(job); } }
       this.#states(changed.affected); this.#availability(); this.#schedule(0);
     }
     return true;
@@ -334,20 +361,95 @@ export class MatchingEngine {
   #ending(ending) {
     if (!ending) return;
     const job = this.#jobs.get(ending.id); if (!job) throw error('ENGINE_INVARIANT');
+    this.#revokeRoom(job);
     job.ending = ending; job.phase = 'end'; job.due = this.now(); job.settled = false;
     this.#states(ending.users, (id, snapshot) => {
       const index = ending.owners.indexOf(id); if (index < 0) return null;
       const own = ending.users[index] === ending.initiator;
-      const reason = ['service_error', 'server_shutdown'].includes(ending.reason) ? ending.reason : own && ending.reason === 'skip' ? 'skipped' : own && ending.reason === 'left' ? 'left' : 'partner_left';
+      const reason = ['service_error', 'server_shutdown'].includes(ending.reason) ? ending.reason : own && ending.reason === 'skip' ? 'skipped' : own && ['left', 'blocked'].includes(ending.reason) ? 'left' : 'partner_left';
       return { event: 'match:ended', payload: { matchId: ending.id, reason, endedAt: ending.endedAt, reportWindowEndsAt: ending.endedAt + 86400000, snapshot } };
     });
     this.#availability(); this.#schedule(0);
   }
   publicationProof(row) { return this.state.publicationProof(row); }
-  #valid(job) { return this.state.reservationCurrent(job.id) && job.reservation.captures.every(c => this.#allowed(c.actor)); }
+  fencePair(userA, userB, options = {}) {
+    const [left, right] = pair(userA, userB);
+    if (options === null || typeof options !== 'object' || Array.isArray(options)) throw error('INVALID_PAYLOAD', 400);
+    const reason = options.reason ?? 'blocked';
+    if (!END_REASONS.includes(reason)) throw error('INVALID_PAYLOAD', 400);
+    const initiator = options.initiator ?? null;
+    if (initiator !== null) {
+      uuid(initiator);
+      if (initiator !== left && initiator !== right) throw error('INVALID_PARTICIPANTS', 400);
+    }
+    const release = Boolean(options.release);
+    let target = null;
+    for (const job of this.#jobs.values()) {
+      const users = job.reservation.captures;
+      const [j0, j1] = pair(users[0].userId, users[1].userId);
+      if (j0 !== left || j1 !== right) continue;
+      if (this.state.active(job.id) || this.state.reservationCurrent(job.id)) { target = job; break; }
+      target ??= job;
+    }
+    if (!target) {
+      for (const id of [left, right]) {
+        const a = this.state.account(id);
+        const r = a?.reservationId ? this.state.reservation(a.reservationId) : null;
+        if (r && pair(r.captures[0].userId, r.captures[1].userId).join(':') === `${left}:${right}`) throw error('ENGINE_INVARIANT');
+        const m = a?.matchId ? this.state.active(a.matchId) : null;
+        if (m && pair(m.users[0], m.users[1]).join(':') === `${left}:${right}`) throw error('ENGINE_INVARIANT');
+      }
+      return { interrupted: false, alreadyEnding: false, kind: null, matchId: null, phase: null };
+    }
+    if (this.state.active(target.id)) {
+      const ending = this.state.end(target.id, { initiator, reason, release });
+      this.#ending(ending);
+      return { interrupted: true, alreadyEnding: false, kind: 'active', matchId: target.id, phase: target.phase };
+    }
+    if (target.phase === 'end') {
+      this.#revokeRoom(target);
+      return { interrupted: false, alreadyEnding: true, kind: 'active', matchId: target.id, phase: target.phase };
+    }
+    if (initiator && reason === 'blocked') target.noRequeue.add(initiator);
+    if (!target.published && this.state.reservationCurrent(target.id)) {
+      this.#abort(target, reason);
+      return { interrupted: true, alreadyEnding: false, kind: 'pending', matchId: target.id, phase: target.phase };
+    }
+    target.reason ??= reason;
+    this.#revokeRoom(target);
+    return { interrupted: false, alreadyEnding: true, kind: 'pending', matchId: target.id, phase: target.phase };
+  }
+  waitJob(jobId, budget) {
+    uuid(jobId); this.#assertBudget(budget); budget.check();
+    const job = this.#jobs.get(jobId);
+    if (!job || job.settled) return Promise.resolve();
+    this.step();
+    return this.#wait(job, budget).then(() => budget.check());
+  }
+  waitAccountJobs(userId, budget) {
+    uuid(userId); this.#assertBudget(budget); budget.check();
+    const jobs = [...this.#jobs.values()].filter(job => !job.settled && job.reservation.captures.some(c => c.userId === userId));
+    if (!jobs.length) return Promise.resolve();
+    this.step();
+    return Promise.all(jobs.map(job => this.#wait(job, budget))).then(() => budget.check());
+  }
+  wakeJob(jobId) {
+    uuid(jobId);
+    const job = this.#jobs.get(jobId);
+    if (!job || job.settled) return false;
+    job.wakeRequested = true;
+    job.due = this.now();
+    this.#schedule(0);
+    return true;
+  }
+  #valid(job) {
+    const users = job.reservation.captures;
+    return this.state.reservationCurrent(job.id) && users.every(c => this.#allowed(c.actor)) && this.#pairReady(users[0].userId, users[1].userId);
+  }
   #abort(job, reason = 'activation_failed') {
-    this.state.invalidateReservation(job.id, reason); job.phase = 'abort'; job.reason ??= reason; job.due = this.now();
-    this.#states(job.reservation.captures.map(c => c.userId)); this.#availability();
+    this.state.invalidateReservation(job.id, reason); this.#revokeRoom(job);
+    job.phase = 'abort'; job.reason ??= reason; job.due = this.now();
+    this.#states(job.reservation.captures.map(c => c.userId)); this.#availability(); this.#schedule(0);
   }
   async #reservationWork(job) {
     try {
@@ -373,10 +475,11 @@ export class MatchingEngine {
         if (this.state.active(job.id) && (this.state.availability === 'DRAINING' || this.#adapterBroken || job.notificationFailed)) this.#ending(this.state.end(job.id, { reason: 'service_error' }));
         if (!job.ending) { job.phase = 'marker'; job.due = this.now(); }
       } else {
+        const users = job.reservation.captures;
         const r = this.state.reservation(job.id);
         const reason = r?.reason ?? (this.now() >= job.reservation.deadline ? 'reservation_expired' : 'activation_failed');
         this.#abort(job, reason);
-        const localExpiry = r?.invalid || this.now() >= job.reservation.deadline || !job.reservation.captures.every(c => this.#allowed(c.actor));
+        const localExpiry = r?.invalid || this.now() >= job.reservation.deadline || !users.every(c => this.#allowed(c.actor)) || !this.#pairReady(users[0].userId, users[1].userId);
         if (!localExpiry && ['SERVICE_UNAVAILABLE', 'WRITE_OUTCOME_UNKNOWN', 'NOTIFICATION_PENDING', 'DB_OPERATION_TIMEOUT'].includes(cause?.code)) this.#outage = true;
       }
     }
@@ -391,23 +494,40 @@ export class MatchingEngine {
       // This is a separate coordinator-owned maintenance intent, never a fresh
       // business budget granted to a late reservation callback.
       await this.#disposeRoom(job, budget); budget.check();
-      const outcome = job.dispatched ? await this.repository.reconcileCreation({ creationKey: job.reservation.creationKey, userIds: job.reservation.captures.map(c => c.userId) }) : { outcome: 'ABSENT', match: null };
-      budget.check();
-      if (!['PRESENT', 'ABSENT'].includes(outcome?.outcome)) throw error('ENGINE_HISTORY_INVALID');
-      if (outcome.outcome === 'PRESENT') {
-        const row = outcome.match;
-        if (!row || row.id !== job.id || row.creation_key !== job.reservation.creationKey || row.server_epoch !== this.state.epoch || row.deployment_id !== this.state.scope || row.publication_state === 'PUBLISHED') throw error('ENGINE_HISTORY_INVALID');
-        const ended = await this.repository.terminate(job.id, job.reason ?? 'activation_failed', { disposition: 'ABORTED' }); budget.check();
-        if (ended.status !== 'ENDED' || ended.publication_state !== 'ABORTED') throw error('ENGINE_HISTORY_INVALID');
+      if (!job.dbAborted) {
+        const outcome = job.dispatched ? await this.repository.reconcileCreation({ creationKey: job.reservation.creationKey, userIds: job.reservation.captures.map(c => c.userId) }) : { outcome: 'ABSENT', match: null };
+        budget.check();
+        if (!['PRESENT', 'ABSENT'].includes(outcome?.outcome)) throw error('ENGINE_HISTORY_INVALID');
+        if (outcome.outcome === 'PRESENT') {
+          const row = outcome.match;
+          if (!row || row.id !== job.id || row.creation_key !== job.reservation.creationKey || row.server_epoch !== this.state.epoch || row.deployment_id !== this.state.scope || row.publication_state === 'PUBLISHED') throw error('ENGINE_HISTORY_INVALID');
+          const ended = await this.repository.terminate(job.id, job.reason ?? 'activation_failed', { disposition: 'ABORTED' }); budget.check();
+          if (ended.status !== 'ENDED' || ended.publication_state !== 'ABORTED') throw error('ENGINE_HISTORY_INVALID');
+        }
+        job.dbAborted = true;
       }
+      const users = job.reservation.captures.map(c => c.userId);
+      if (this.#pairWaitPending(users[0], users[1])) {
+        job.due = job.wakeRequested ? this.now() : this.now() + POLICY.retryMs;
+        job.wakeRequested = false;
+        return;
+      }
+      job.wakeRequested = false;
       const eligible = new Set();
       for (const capture of job.reservation.captures) {
+        if (job.noRequeue.has(capture.userId)) continue;
         const a = this.state.account(capture.userId);
         if (!a?.owner || a.search?.searchId !== capture.searchId || this.now() >= capture.deadline || !this.#allowed(capture.actor)) continue;
         try { await this.repository.currentEligibility([capture.actor]); budget.check(); eligible.add(capture.userId); }
         catch (cause) { budget.check(); if (!['UNAUTHORIZED_SESSION', 'ACCOUNT_INELIGIBLE'].includes(cause?.code)) throw cause; }
       }
       budget.check();
+      if (this.#pairWaitPending(users[0], users[1])) {
+        job.due = job.wakeRequested ? this.now() : this.now() + POLICY.retryMs;
+        job.wakeRequested = false;
+        return;
+      }
+      for (const id of job.noRequeue) eligible.delete(id);
       const restored = this.state.rollback(job.id, eligible); this.#jobs.delete(job.id); this.#resolve(job);
       if (restored) this.#states(restored.affected, (id, snapshot) => restored.requeued.includes(this.state.connection(id)?.userId) && snapshot.ownership === 'self'
         ? { event: 'match:queued', payload: { ...snapshot.search, snapshot } } : null);
@@ -464,9 +584,11 @@ export class MatchingEngine {
   }
   #reserve(left, right) {
     if (this.#jobs.size >= this.state.limits.recovery || this.#backgroundWorkers >= this.state.limits.reservationWorkers) return false;
+    if (!this.#pairReady(left.userId, right.userId)) return false;
     const r = this.state.reserve(left, right); if (!r) return false;
     const job = { id: r.id, reservation: r, phase: 'new', due: this.now(), failures: 0, busy: false,
-      dispatched: false, published: false, roomRequested: false, roomDisposed: false, room: null, ending: null, settled: false, waiters: new Set() };
+      dispatched: false, published: false, roomRequested: false, roomDisposed: false, dbAborted: false, wakeRequested: false,
+      noRequeue: new Set(), room: null, ending: null, settled: false, waiters: new Set() };
     this.#jobs.set(job.id, job); this.#metrics.reservations++; this.#states(r.captures.map(c => c.userId)); this.#launchJob(job); return true;
   }
   #dropCandidate(capture) {
@@ -488,12 +610,16 @@ export class MatchingEngine {
         const capture = next.value; if (!capture) continue;
         if (!this.state.searchCurrent(capture) || !this.#allowed(capture.actor)) { this.#dropCandidate(capture); continue; }
         this.#anchor = { capture, cursor: this.state.queueCursor(this.#sweep.high), cursorDone: false, batchReady: false,
-          deadline: Math.min(this.now() + POLICY.operationMs, capture.deadline), pool: new CandidatePool(capture.userId, this.state.account(capture.userId).recent, this.now), batch: [], eligible: null };
+          deadline: Math.min(this.now() + POLICY.operationMs, capture.deadline), pool: new CandidatePool(capture.userId, this.state.account(capture.userId).recent, this.now), batch: [], eligible: null, blocked: null, processed: 0 };
       }
       const scan = this.#anchor;
       if (!this.state.searchCurrent(scan.capture) || !this.#allowed(scan.capture.actor) || this.now() >= scan.deadline) { this.#anchor = null; visited++; continue; }
       if (scan.pool.full || scan.cursorDone && !scan.batch.length) {
-        const selected = scan.pool.choose(this.randomIndex); if (selected) this.#reserve(scan.capture, selected);
+        const pairAllowed = candidate => this.#pairReady(scan.capture.userId, candidate.userId);
+        scan.pool.preferred = scan.pool.preferred.filter(pairAllowed);
+        scan.pool.recent = scan.pool.recent.filter(pairAllowed);
+        if (!scan.pool.full && (!scan.cursorDone || scan.batch.length > 0)) { visited++; continue; }
+        const selected = scan.pool.choose(this.randomIndex); if (selected && this.#pairReady(scan.capture.userId, selected.userId)) this.#reserve(scan.capture, selected);
         this.#anchor = null; visited++; continue;
       }
       if (!scan.batchReady) {
@@ -511,9 +637,9 @@ export class MatchingEngine {
         while (scan.processed < scan.batch.length && visited < POLICY.batch && this.now() - started < POLICY.sliceMs && !scan.pool.full) {
           const candidate = scan.batch[scan.processed++]; visited++; this.#metrics.selectionAccounts++;
           if (scan.eligible.get(candidate.userId) !== true) this.#dropCandidate(candidate);
-          else if (this.state.searchCurrent(candidate) && this.#allowed(candidate.actor)) scan.pool.add(candidate, true, scan.blocked.has(candidate.userId));
+          else if (this.state.searchCurrent(candidate) && this.#allowed(candidate.actor)) scan.pool.add(candidate, true, scan.blocked.has(candidate.userId) || !this.#pairReady(scan.capture.userId, candidate.userId));
         }
-        if (scan.processed === scan.batch.length) { scan.batch = []; scan.batchReady = false; scan.eligible = null; scan.blocked = null; }
+        if (scan.processed === scan.batch.length) { scan.batch = []; scan.batchReady = false; scan.eligible = null; scan.blocked = null; scan.processed = 0; }
         if (visited >= POLICY.batch || this.now() - started >= POLICY.sliceMs) return;
         continue;
       }
@@ -610,11 +736,15 @@ export class MatchingEngine {
     this.stop(); this.state.setAvailability('DRAINING');
     for (const entry of this.#initializing.values()) entry.valid = false;
     for (const id of this.state.allConnections()) this.disconnect(id, 'server_shutdown');
+    for (const job of this.#jobs.values()) {
+      if (!job.published && job.phase === 'new') this.#abort(job, 'server_shutdown');
+      else this.#revokeRoom(job);
+    }
     // Initiate bounded owned cleanup, but never confuse an expired/hung adapter
     // with settlement. Callers can pump step()/await settle() within their own
     // shutdown budget and inspect this receipt again; no work is discarded.
     this.step();
-    const drained = this.#jobs.size === 0 && this.#tasks.size === 0 && this.#countCommands() === 0;
+    const drained = this.#jobs.size === 0 && this.#tasks.size === 0 && this.#countCommands() === 0 && !this.#roomCleanupPending();
     if (drained && !this.#closed) { this.#closed = true; this.#root.emitDestroy(); }
     return { drained, ...this.gauges() };
   }

@@ -6,8 +6,11 @@ import { observeDeadline } from './matchmaking/response-deadline.js';
 
 // Explicit isolated composition, sharing the EXISTING JWT verifier and the
 // existing repository/admission transaction implementation. No normal mounting.
-export function createSessionRuntime({ repository, fences = new SessionFences() }) {
+export function createSessionRuntime({ repository, fences = null }) {
   if (!repository || !(repository.domains instanceof Set) || typeof repository.actorGuard !== 'function') throw new FoundationError('SERVICE_UNAVAILABLE', 503);
+  if (!fences) {
+    fences = new SessionFences({ now: () => (typeof repository.monotonicNow === 'function' ? repository.monotonicNow() : Date.now()) });
+  }
   const priorActorGuard = repository.actorGuard;
   // Compose the approved repository guard as well as inherited deadlines. A
   // late/direct collaborator cannot bypass the shared pre-write session fence.
@@ -31,16 +34,17 @@ export function createSessionRuntime({ repository, fences = new SessionFences() 
       return repository.transaction('critical-maintenance', { kind: 'read-session-outcome', userId: actor.userId, sessionId: actor.sessionId }, async tx => {
         const users = await repository.lockUsers(tx, [actor.userId]), sessions = await repository.lockSessions(tx, [actor.sessionId]);
         const u = users.get(actor.userId), s = sessions.get(actor.sessionId);
+        const now = repository.now();
         if (!s || s.user_id !== actor.userId || s.revoked_at !== null) return 'REVOKED';
-        return u?.status === 'active' && Number(u.email_verified) === 1 && Number(u.adult_attested) === 1 && repository.domains.has(u.college_domain?.toLowerCase()) &&
-          Number.isSafeInteger(Number(s.expires_at)) && Number(s.expires_at) > repository.now() && actor.tokenExpiresAt > repository.now() ? 'VALID' : 'INELIGIBLE';
+        if (!Number.isSafeInteger(Number(s.expires_at)) || Number(s.expires_at) <= now || !Number.isSafeInteger(actor.tokenExpiresAt) || actor.tokenExpiresAt <= now) return 'REVOKED';
+        return u?.status === 'active' && Number(u.email_verified) === 1 && Number(u.adult_attested) === 1 && repository.domains.has(u.college_domain?.toLowerCase()) ? 'VALID' : 'INELIGIBLE';
       });
     }
   };
   async function authorize(token, { lane = 'foreground', matchmaking = true } = {}) {
     const actor = identity(token); if (!actor) return { session: null, code: 'UNAUTHORIZED_SESSION' };
     const phase = fences.status(actor);
-    if (phase !== 'OPEN') return { session: null, code: phase === 'REVOKED' ? 'SESSION_REVOKED' : 'SERVICE_UNAVAILABLE' };
+    if (phase !== 'OPEN') return { session: null, code: phase === 'REVOKED' ? 'SESSION_REVOKED' : phase === 'INELIGIBLE' ? 'ACCOUNT_INELIGIBLE' : 'SERVICE_UNAVAILABLE' };
     const capture = fences.capture(actor);
     try {
       return await repository.withDeadline({ valid: capture.valid }, async budget => {
@@ -52,7 +56,7 @@ export function createSessionRuntime({ repository, fences = new SessionFences() 
   }
   const runtime = {
     repository, fences, persistence, identity, authorize, createSession,
-    onSessionRevoked: listener => fences.subscribe(change => { if (change.phase === 'REVOKED') listener(change.sessionId); }),
+    onSessionRevoked: listener => fences.subscribe(change => { if (change.phase === 'REVOKED' || change.phase === 'INELIGIBLE') listener(change.sessionId); }),
     beginSocket(token) {
       const actor = identity(token); if (!actor) throw new FoundationError('UNAUTHORIZED_SESSION', 401);
       const capture = fences.capture(actor), parent = currentDeadline(); let live = true, releaseRequested = false, running = 0;
@@ -78,7 +82,26 @@ export function createSessionRuntime({ repository, fences = new SessionFences() 
       const actor = identity(token); if (!actor) return Promise.resolve();
       return repository.withDeadline({}, context => observeDeadline(context, fences.revoke(actor, persistence)));
     },
-    reconcile: token => { const actor = identity(token); return actor ? fences.reconcile(actor, persistence) : Promise.resolve(false); },
+    unresolvedSessions: options => fences.unresolved(options),
+    reconcileSession: (actor, options) => fences.reconcile(actor, persistence, options),
+    reconcile: (tokenOrActor, options) => {
+      const actor = typeof tokenOrActor === 'string' ? identity(tokenOrActor) : tokenOrActor;
+      return actor ? fences.reconcile(actor, persistence, options) : Promise.resolve(false);
+    },
+    async reconcilePending({ limit = 16 } = {}) {
+      const items = fences.unresolved({ limit: Math.min(limit, fences.maxRecoveries), dueOnly: true });
+      let resolved = 0, failed = 0;
+      for (const entry of items) {
+        try {
+          const ok = await fences.reconcile(entry, persistence, { respectBackoff: true });
+          if (ok) resolved++;
+        } catch {
+          failed++;
+        }
+      }
+      const gauges = fences.recoveryGauges();
+      return { attempted: items.length, resolved, failed, remaining: gauges.unknown, exhausted: gauges.exhausted };
+    },
     async requireAuth(req, res, next) {
       try { const session = await runtime.sessionFromToken(req.cookies?.[COOKIE_NAME]); if (!session) return res.status(401).json({ error: 'Unauthorized' }); req.user = session.user; req.sessionId = session.id; next(); }
       catch (error) { next(error); }

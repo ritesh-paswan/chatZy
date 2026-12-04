@@ -20,22 +20,39 @@ export class SocketGateway {
     if (currentDeadline() || !sessions?.fences || typeof sessions.authorize !== 'function' || typeof makeEngine !== 'function' || !Array.isArray(origins) || !origins.length) throw failure('SERVICE_UNAVAILABLE');
     this.sessions = sessions; this.safety = safety; this.origins = new Set(origins); this.now = now; this.wall = wall; this.timers = timers;
     this.ledger = ledger ?? new RequestLedger({ now }); this.rates = rates ?? new GatewayRates({ now });
-    this.engine = makeEngine({ actorGuard: actor => this.actorGuard(actor), notify: batch => this.notify(batch), maintenance: () => { this.ledger.sweep(); this.rates.sweep(); } });
+    this.engine = makeEngine({
+      actorGuard: actor => this.actorGuard(actor),
+      notify: batch => this.notify(batch),
+      maintenance: () => {
+        this.ledger.sweep(); this.rates.sweep();
+        if (typeof this.safety?.kick === 'function') {
+          try { this.safety.kick(); } catch { this.#diagnostics.adapterFailures++; }
+        }
+      },
+      roomAuthority: id => this.roomAuthority(id)
+    });
     if (sessions.repository && sessions.repository.admission !== this.engine.repository.admission) throw failure('SERVICE_UNAVAILABLE');
+    if (typeof this.safety?.bind === 'function') this.safety.bind({ engine: this.engine, gateway: this });
     this.#root = new AsyncResource('chatzy-gateway-coordinator');
     this.#unsubscribe = sessions.fences.subscribe(change => {
       const ids = [...((change.sessionId === null ? this.#byAccount.get(change.userId) : this.#bySession.get(change.sessionId)) ?? [])];
       for (const id of ids) {
         const r = this.#connections.get(id); if (!r || r.identity.userId !== change.userId) continue;
-        if (change.phase === 'OPEN') {
+        if (change.phase === 'OPEN' || change.phase === 'ACCOUNT_OPEN') {
           // This is a NEW initialization only after definitive resolution and
           // drainage of the old generation. It must not inherit an expired
-          // logout handler, or revive that handler's authority/deadline.
-          this.#root.runInAsyncScope(() => this.initialize(r)).catch(() => { this.#diagnostics.adapterFailures++; });
+          // handler, or revive an earlier handler's authority/deadline.
+          if (this.sessions.fences.allowed(r.identity)) {
+            this.#root.runInAsyncScope(() => this.initialize(r)).catch(() => { this.#diagnostics.adapterFailures++; });
+          }
           continue;
         }
-        this.#pause(r, change.phase === 'ACCOUNT_PENDING' ? 'account_suspended' : 'session_revoked');
-        if (change.phase === 'REVOKED') r.socket.disconnect(true);
+        const reason = change.phase === 'ACCOUNT_PENDING' || change.phase === 'INELIGIBLE' ? 'account_suspended' : 'session_revoked';
+        this.#pause(r, reason);
+        if (change.phase === 'REVOKED' || change.phase === 'INELIGIBLE') {
+          r.denial = change.phase === 'REVOKED' ? 'SESSION_REVOKED' : 'ACCOUNT_INELIGIBLE';
+          r.socket.disconnect(true);
+        }
       }
     });
   }
@@ -49,7 +66,7 @@ export class SocketGateway {
     if (this.#closed && !this.#pending && !this.#rootClosed) { this.#rootClosed = true; this.#root.emitDestroy(); }
   }
   #usable(r) {
-    return !this.#closed && r.socket.connected && this.#connections.get(r.socket.id) === r && r.verified && Math.min(r.identity.tokenExpiresAt, r.actor?.tokenExpiresAt ?? Infinity) > this.wall() && this.sessions.fences.allowed(r.identity);
+    return !this.#closed && r.socket.connected && this.#connections.get(r.socket.id) === r && r.verified && r.actor !== null && r.denial === null && Math.min(r.identity.tokenExpiresAt, r.actor.tokenExpiresAt) > this.wall() && this.sessions.fences.allowed(r.identity);
   }
   #authorize(r, lane = 'foreground') {
     const token = readCookie(r.socket.handshake.headers.cookie), identity = this.sessions.identity(token);
@@ -64,8 +81,34 @@ export class SocketGateway {
     }
     return false;
   }
+  roomAuthority(connectionId) {
+    if (typeof connectionId !== 'string' || !connectionId || connectionId.length > 128) return Object.freeze({ authorized: false });
+    const r = this.#connections.get(connectionId);
+    if (!r || !r.ready || !this.#usable(r) || r.denial !== null || r.closeAfterResponse || r.overflowClosed) return Object.freeze({ authorized: false });
+    if (!this.origins.has(r.socket.handshake.headers.origin)) return Object.freeze({ authorized: false });
+    if (!r.actor || r.actor.userId !== r.identity.userId || r.actor.sessionId !== r.identity.sessionId) return Object.freeze({ authorized: false });
+    const c = this.engine?.state?.connection?.(connectionId);
+    if (!c || c.userId !== r.identity.userId || c.actor.sessionId !== r.identity.sessionId || c.actor.tokenExpiresAt !== r.actor.tokenExpiresAt || r.engineGeneration === null || c.generation !== r.engineGeneration) {
+      return Object.freeze({ authorized: false });
+    }
+    const account = this.engine?.state?.account?.(r.identity.userId);
+    if (!account || !account.owner || account.owner.connectionId !== connectionId || account.owner.sessionId !== r.identity.sessionId || account.availability !== 'READY') {
+      return Object.freeze({ authorized: false });
+    }
+    return Object.freeze({
+      authorized: true,
+      userId: r.identity.userId,
+      sessionId: r.identity.sessionId,
+      connectionGeneration: r.generation,
+      engineGeneration: c.generation,
+      ownerGeneration: account.owner.generation,
+      state: account.state,
+      reservationId: account.reservationId,
+      matchId: account.matchId
+    });
+  }
   #pause(r, reason = 'disconnect') {
-    r.generation = ++this.#sequence; r.ready = false; r.verified = false; r.engineGeneration = null;
+    r.generation = ++this.#sequence; r.ready = false; r.verified = false; r.engineGeneration = null; r.actor = null; r.initializing = null;
     if (r.joinIntent) { r.joinIntent.valid = false; r.joinIntent.context?.cancel(); }
     this.engine.disconnect(r.socket.id, reason);
   }
@@ -113,12 +156,12 @@ export class SocketGateway {
   }
   initialize(r) {
     if (r.initializing) return r.initializing;
-    if (!this.origins.has(r.socket.handshake.headers.origin) || this.#closed) return Promise.resolve(false);
+    if (!r.socket.connected || r.denial !== null || !this.origins.has(r.socket.handshake.headers.origin) || this.#closed) return Promise.resolve(false);
     if (this.#pending >= 16) { r.socket.disconnect(true); return Promise.resolve(false); }
     const generation = r.generation; let capture;
     try { capture = this.sessions.fences.capture(r.identity); } catch { return Promise.resolve(false); }
     this.#pending++;
-    r.initializing = this.#within({ valid: () => r.socket.connected && r.generation === generation && capture.valid() }, async budget => {
+    const initPromise = this.#within({ valid: () => r.socket.connected && r.generation === generation && capture.valid() }, async budget => {
       const auth = await this.#authorize(r, 'authentication'); budget.check();
       if (!auth.session) throw failure(auth.code);
       if (!UUID.test(auth.session.user.id)) throw failure('UNAUTHORIZED_SESSION');
@@ -133,8 +176,9 @@ export class SocketGateway {
     }).catch(error => {
       if (r.generation === generation) { this.#pause(r); if (fatalAuth.has(error.code) || this.sessions.fences.allowed(r.identity)) r.socket.disconnect(true); }
       return false;
-    }).finally(() => { capture.release(); this.#pending--; r.initializing = null; this.#finishRoot(); });
-    return r.initializing;
+    }).finally(() => { capture.release(); this.#pending--; if (r.initializing === initPromise) r.initializing = null; this.#finishRoot(); });
+    r.initializing = initPromise;
+    return initPromise;
   }
   #snapshot(r) {
     if (!r.ready || !this.#usable(r)) return null;
@@ -156,14 +200,82 @@ export class SocketGateway {
     if (r && (!r.socket.connected || !this.#writable(r))) return;
     try { ack(structuredClone(result)); } catch { this.#diagnostics.responseFailures++; }
   }
-  #retainSafety(r, payload, event, error) {
+  #hasSafetyRecovery(userId) {
+    for (const record of this.#safetyRecovery.values()) if (record.userId === userId) return true;
+    return false;
+  }
+  clearSafetyRecovery(target) {
+    let cleared = 0;
+    for (const [key, record] of [...this.#safetyRecovery]) {
+      const match = typeof target === 'string'
+        ? key === target || record.userId === target
+        : Boolean(target && typeof target === 'object'
+          && (!target.gateKey || key === target.gateKey)
+          && (!target.userId || record.userId === target.userId)
+          && (!target.matchId || record.matchId === target.matchId)
+          && (!target.kind || record.event === `safety:${target.kind}`)
+          && (!target.event || record.event === target.event)
+          && (!target.reportId || record.reportId === target.reportId)
+          && (!target.requestId || record.requestId === target.requestId));
+      if (!match) continue;
+      this.#safetyRecovery.delete(key);
+      record.fence?.release();
+      record.ledgerEntry?.resolve();
+      cleared++;
+    }
+    return cleared;
+  }
+  disconnectAccount(userId, reason = 'account_suspended') {
+    if (typeof userId !== 'string' || !userId) return 0;
+    const denial = reason === 'session_revoked' ? 'SESSION_REVOKED' : reason === 'session_expired' ? 'SESSION_EXPIRED' : 'ACCOUNT_SUSPENDED';
+    let disconnected = 0;
+    for (const id of [...(this.#byAccount.get(userId) ?? [])]) {
+      const r = this.#connections.get(id); if (!r) continue;
+      r.denial = denial;
+      r.joinIntent = null;
+      this.#pause(r, reason);
+      r.socket.disconnect(true);
+      disconnected++;
+    }
+    return disconnected;
+  }
+  #retainSafety(r, payload, event, error, entry = null) {
+    if (this.safety?.handlesUncertainty) {
+      const retained = typeof this.safety.retainUncertain === 'function'
+        ? this.safety.retainUncertain({ event, actor: r.actor ?? r.identity, identity: r.identity, payload, error })
+        : null;
+      if (!retained || retained.accepted === false) {
+        this.#diagnostics.adapterFailures++;
+        if (retained?.systemFailClosed) {
+          this.shutdown();
+          this.engine.shutdown();
+        }
+        return;
+      }
+      const recordKey = retained.gateKey ?? error.details?.gateKey ?? `${event}:${r.identity.userId}:${payload.matchId}`;
+      if (this.#safetyRecovery.has(recordKey)) {
+        entry?.pin(() => !this.#safetyRecovery.has(recordKey));
+        return;
+      }
+      const record = {
+        key: recordKey, userId: r.identity.userId, sessionId: r.identity.sessionId,
+        requestId: payload.requestId, matchId: payload.matchId, event, category: payload.category ?? null,
+        reportId: retained.reportId ?? (typeof error.details?.operation?.reportId === 'string' && UUID.test(error.details.operation.reportId) ? error.details.operation.reportId : null),
+        outcome: error.details?.outcome === 'COMMITTED' ? 'COMMITTED' : 'UNKNOWN', fence: null, ledgerEntry: entry
+      };
+      this.#safetyRecovery.set(recordKey, record);
+      entry?.pin(() => !this.#safetyRecovery.has(recordKey));
+      return;
+    }
     if (this.#safetyRecovery.has(r.identity.userId)) return;
     // Reserve bounded recovery capacity BEFORE dispatch, and retain only fixed
     // typed keys. The adapter owns canonical durable reconciliation in 1.5.
-    const record = { requestId: payload.requestId, matchId: payload.matchId, event, category: payload.category ?? null,
+    const record = { key: r.identity.userId, userId: r.identity.userId, sessionId: r.identity.sessionId,
+      requestId: payload.requestId, matchId: payload.matchId, event, category: payload.category ?? null,
       reportId: typeof error.details?.operation?.reportId === 'string' && UUID.test(error.details.operation.reportId) ? error.details.operation.reportId : null,
-      outcome: error.details?.outcome === 'COMMITTED' ? 'COMMITTED' : 'UNKNOWN', fence: null };
+      outcome: error.details?.outcome === 'COMMITTED' ? 'COMMITTED' : 'UNKNOWN', fence: null, ledgerEntry: entry };
     this.#safetyRecovery.set(r.identity.userId, record);
+    entry?.pin(() => !this.#safetyRecovery.has(r.identity.userId));
     try { record.fence = this.sessions.fences.fenceAccount(r.identity.userId); }
     catch {
       // An unexpectedly exhausted shared fence owner cannot be bypassed. Keep
@@ -214,7 +326,7 @@ export class SocketGateway {
     const deny = code => this.#respond(ack, acknowledgement(payload.requestId, code), r);
     if (!this.origins.has(r.socket.handshake.headers.origin)) { deny('ORIGIN_NOT_ALLOWED'); return; }
     const fence = this.sessions.fences.status(r.identity);
-    if (fence !== 'OPEN') { deny(fence === 'REVOKED' ? 'SESSION_REVOKED' : 'SERVICE_UNAVAILABLE'); return; }
+    if (fence !== 'OPEN') { deny(fence === 'REVOKED' ? 'SESSION_REVOKED' : fence === 'INELIGIBLE' ? 'ACCOUNT_INELIGIBLE' : 'SERVICE_UNAVAILABLE'); return; }
     if (Math.min(r.identity.tokenExpiresAt, r.actor?.tokenExpiresAt ?? Infinity) <= this.wall()) {
       this.#denyAuthorization(r, 'SESSION_EXPIRED'); deny('SESSION_EXPIRED'); r.socket.disconnect(true); return;
     }
@@ -272,7 +384,7 @@ export class SocketGateway {
         this.#safetyActive++;
         try {
           result = await this.engine.safety(r.socket.id, (actor, parent) => this.safety.execute({ event, requestId: payload.requestId, matchId: payload.matchId, category: payload.category, actor, parent, valid: () => capture.valid() && this.#usable(r) }),
-            error => { entry?.pin(); this.#retainSafety(r, payload, event, error); });
+            error => { this.#retainSafety(r, payload, event, error, entry); });
         } finally { this.#safetyActive--; }
       }
       budget.check();
@@ -288,11 +400,11 @@ export class SocketGateway {
     }).catch(error => {
       if (authorized && !replay && !quotaCharged) { try { this.rates.charge(r.identity.userId, event); } catch {} }
       const revoked = this.sessions.fences.status(r.identity);
-      const code = revoked !== 'OPEN' ? revoked === 'REVOKED' ? 'SESSION_REVOKED' : 'SERVICE_UNAVAILABLE' : r.denial ?? error.code;
+      const code = revoked !== 'OPEN' ? revoked === 'REVOKED' ? 'SESSION_REVOKED' : revoked === 'INELIGIBLE' ? 'ACCOUNT_INELIGIBLE' : 'SERVICE_UNAVAILABLE' : r.denial ?? error.code;
       const snapshot = authorized && revoked === 'OPEN' && r.generation === generation ? this.#snapshot(r) : null;
       if (entry && ['match:cancel', 'match:leave', 'match:skip'].includes(event) && this.engine.state.availability !== 'READY') {
         const userId = r.identity.userId;
-        entry.pin(() => this.engine.state.availability === 'READY' && !this.#safetyRecovery.has(userId));
+        entry.pin(() => this.engine.state.availability === 'READY' && !this.#hasSafetyRecovery(userId));
       }
       const result = acknowledgement(payload.requestId, code, { snapshot });
       if (fatalAuth.has(code) || !authorized && (!intent || intent.valid)) {
