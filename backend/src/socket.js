@@ -3,9 +3,9 @@ import { config } from './config.js';
 import { COOKIE_NAME, sessionFromToken, onSessionRevoked } from './session.js';
 import { readCookie } from './session-cookie.js';
 
-export function attachSocketServer(server, { sessions = { sessionFromToken, onSessionRevoked }, gateway = null } = {}) {
+export function attachSocketServer(server, { sessions = { sessionFromToken, onSessionRevoked }, gateway = null, origins = config.webOrigins } = {}) {
   const io = new Server(server, {
-    cors: { origin: config.webOrigins, credentials: true },
+    cors: { origin: origins, credentials: true },
     maxHttpBufferSize: 10000,
     transports: ['websocket', 'polling']
   });
@@ -21,7 +21,7 @@ export function attachSocketServer(server, { sessions = { sessionFromToken, onSe
   io.use(async (socket, next) => {
     try {
       const origin = socket.handshake.headers.origin;
-      if (origin && !config.webOrigins.includes(origin)) return next(new Error('Forbidden origin'));
+      if (origin && !origins.includes(origin)) return next(new Error('Forbidden origin'));
       const token = readCookie(socket.handshake.headers.cookie, COOKIE_NAME);
       const guard = sessions.beginSocket?.(token);
       if (guard) {

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { io } from 'socket.io-client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMatchmaking } from './matchmaking/useMatchmaking.js';
+import MatchmakingPanel from './matchmaking/MatchmakingPanel.jsx';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const API_URL = import.meta.env?.VITE_API_URL || 'http://localhost:4000';
 
 async function api(path, options = {}) {
   let response;
@@ -34,7 +35,12 @@ export default function App() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(true);
-  const [socketStatus, setSocketStatus] = useState('disconnected');
+  const [sessionConflict, setSessionConflict] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+
+  const userRef = useRef(null);
+  userRef.current = user;
+  const revalidatingRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -45,14 +51,76 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    if (!user) return;
-    const socket = io(API_URL, { withCredentials: true, autoConnect: true });
-    socket.on('connect', () => setSocketStatus('connected'));
-    socket.on('disconnect', () => setSocketStatus('disconnected'));
-    socket.on('connect_error', () => setSocketStatus('blocked'));
-    return () => { socket.disconnect(); setSocketStatus('disconnected'); };
-  }, [user]);
+  const performLogoutRequest = useCallback(() => api('/auth/logout', { method: 'POST' }), []);
+
+  const handleAuthInvalidated = useCallback(async detail => {
+    if (detail?.code === 'ORIGIN_NOT_ALLOWED') {
+      setError(detail?.message || 'Connection unavailable from this browser origin.');
+      return;
+    }
+    if (revalidatingRef.current) return;
+    revalidatingRef.current = true;
+    const expectedUserId = userRef.current?.id ?? null;
+
+    setChecking(true);
+    setError('');
+    try {
+      const data = await api('/auth/me');
+      const serverUser = data?.user ?? null;
+      if (!serverUser || typeof serverUser.id !== 'string') {
+        setUser(null);
+        setStep('email');
+        setCode('');
+        setSessionConflict(false);
+        setError(detail?.message || 'Sign in again.');
+        setAuthOpen(true);
+        return;
+      }
+      if (detail?.reason === 'identity_mismatch') {
+        if (serverUser.id !== expectedUserId) {
+          setUser(serverUser);
+          setCode('');
+          setSessionConflict(false);
+          setNotice('Your signed-in session changed in another tab and was reloaded from the server.');
+        } else {
+          setSessionConflict(true);
+          setError('Your active account does not match the real-time connection. Sign out and sign in again.');
+        }
+        return;
+      }
+      if (detail?.reason === 'server_disconnect' && serverUser.id === expectedUserId) {
+        // Only a successful HTTP check of the same account permits a fresh
+        // connection generation. Previous matches/intents have already cleared.
+        setSessionConflict(false);
+        return;
+      }
+      setSessionConflict(true);
+      setError(detail?.message || 'Real-time session could not be verified. Sign out and sign in again.');
+    } catch (e) {
+      if (e?.status === 401 || e?.status === 403) {
+        setUser(null);
+        setStep('email');
+        setCode('');
+        setSessionConflict(false);
+        setError(detail?.message || 'Sign in again.');
+        setAuthOpen(true);
+      } else {
+        setError(e?.message || 'Could not revalidate your session.');
+      }
+    } finally {
+      setChecking(false);
+      revalidatingRef.current = false;
+    }
+  }, []);
+
+  const matchmaking = useMatchmaking({
+    apiUrl: API_URL,
+    user,
+    checking,
+    autoConnect: !sessionConflict,
+    onAuthInvalidated: handleAuthInvalidated,
+    logoutRequest: performLogoutRequest
+  });
 
   async function requestCode(event) {
     event.preventDefault();
@@ -77,61 +145,49 @@ export default function App() {
         body: JSON.stringify({ email, code })
       });
       const response = await api('/auth/me');
+      setSessionConflict(false);
       setUser(response.user);
       setCode('');
+      setAuthOpen(false);
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }
 
   async function signOut() {
-    setError(''); setBusy(true);
+    setError('');
+    setBusy(true);
     try {
-      await api('/auth/logout', { method: 'POST' });
-      setUser(null);
-      setStep('email');
-      setNotice('You have signed out.');
-    } catch (e) { setError(e.message); }
-    finally { setBusy(false); }
+      const result = await matchmaking.logout(performLogoutRequest);
+      if (result?.ok) {
+        setUser(null);
+        setSessionConflict(false);
+        setStep('email');
+        setCode('');
+        setNotice('You have signed out.');
+        setAuthOpen(true);
+      } else {
+        setError(result?.error || 'Could not sign out. Please try again.');
+      }
+    } finally {
+      setBusy(false);
+    }
   }
 
-  return (
-    <div className="shell">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="chatZy home">
-          <span className="brand-mark" aria-hidden="true"><span /><span /><span /></span>
-          <span>chat<span className="brand-accent">Zy</span></span>
-        </a>
-        <span className="early-badge"><span className="status-dot" /> Early access · Phase 0</span>
-      </header>
+  const connectionLabel = matchmaking.health?.status === 'disabled'
+    ? 'phase 0 · disabled'
+    : matchmaking.connected
+      ? 'connected'
+      : matchmaking.health?.status === 'unreachable'
+        ? 'unreachable'
+        : matchmaking.viewMode === 'unavailable'
+          ? 'blocked'
+          : matchmaking.state?.transport === 'disconnected' && matchmaking.state?.notice?.code === 'SERVICE_UNAVAILABLE'
+            ? 'unreachable'
+            : 'connecting';
 
-      <main className="main-grid">
-        <section className="intro">
-          <div className="eyebrow">Verified students. Real connections.</div>
-          <h1>Meet beyond your <em>usual circle.</em></h1>
-          <p className="intro-copy">A more accountable way to meet fellow college students. Your college email opens the door; safety and consent come first.</p>
-          <div className="benefits">
-            <div className="benefit"><span className="benefit-icon">✓</span><span>Verified college email required</span></div>
-            <div className="benefit"><span className="benefit-icon">✓</span><span>Private authentication and protected sessions</span></div>
-            <div className="benefit"><span className="benefit-icon">✓</span><span>Text, audio and video planned for later phases</span></div>
-          </div>
-          <div className="project-note"><strong>This is an authentication prototype.</strong> Random matching, live calls and reporting are not implemented yet. Do not use it for public stranger chat.</div>
-        </section>
-
-        <section className="login-card" aria-label="Authentication">
-          {checking ? <p className="loading">Checking your session…</p> : user ? (
-            <>
-              <div className="card-symbol">✓</div>
-              <div className="step-label">EMAIL VERIFIED</div>
-              <h2>You're connected.</h2>
-              <p className="card-subtitle">Your authenticated chatZy account is ready for the next development phase.</p>
-              <div className="account">
-                <span className="account-avatar">{user.displayName?.slice(0, 1).toUpperCase()}</span>
-                <div><strong>{user.displayName}</strong><small>{user.email}</small></div>
-              </div>
-              <div className="socket-row"><span className={socketStatus === 'connected' ? 'signal on' : 'signal'} />Real-time authentication: {socketStatus}</div>
-              <button type="button" className="primary-button" onClick={signOut} disabled={busy}>Sign out</button>
-            </>
-          ) : (
+  const authCard = (
+    <section className="login-card" aria-label="Authentication">
+          {checking ? <p className="loading">Checking your session…</p> : (
             <>
               <div className="card-symbol">↗</div>
               <div className="step-label">{step === 'email' ? 'JOIN THE CAMPUS' : 'ONE MORE STEP'}</div>
@@ -165,8 +221,94 @@ export default function App() {
           {error && <p role="alert" className="error">{error}</p>}
           <div className="card-bottom">Built for verified campuses · Not affiliated with any institution</div>
         </section>
+  );
+
+  if (user) {
+    return (
+      <div className="matchmaking-shell">
+        <header className="matchmaking-topbar">
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+            <span>
+              chat<span className="brand-accent">Zy</span>
+            </span>
+          </div>
+          <span className="early-badge">Verified campuses · Phase 1</span>
+        </header>
+
+        <main className="matchmaking-grid">
+          <aside className="matchmaking-account-card" aria-label="Verified account">
+            <div className="card-symbol" aria-hidden="true">✓</div>
+            <div className="step-label">EMAIL VERIFIED</div>
+            <h2>You&apos;re connected.</h2>
+            <p className="matchmaking-account-meta">
+              Signed in with a verified college email and 18+ self-attestation across participating college domains.
+            </p>
+            <div className="account">
+              <span className="account-avatar" aria-hidden="true">
+                {user.displayName?.slice(0, 1).toUpperCase() || '?'}
+              </span>
+              <div>
+                <strong>{user.displayName}</strong>
+                <small>{user.email}</small>
+              </div>
+            </div>
+            <div className="socket-row">
+              <span className={matchmaking.connected ? 'signal on' : 'signal'} />
+              Matchmaking connection: {connectionLabel}
+            </div>
+            <button
+              type="button"
+              className="primary-button matchmaking-signout-btn"
+              onClick={signOut}
+              disabled={busy || matchmaking.state?.loggingOut}
+            >
+              {busy || matchmaking.state?.loggingOut ? 'Signing out…' : 'Sign out'}
+            </button>
+            {notice && <p role="status" className="notice">{notice}</p>}
+            {error && <p role="alert" className="error">{error}</p>}
+            <div className="card-bottom">Built for verified campuses · Not affiliated with any institution</div>
+          </aside>
+
+          <MatchmakingPanel
+            matchmaking={matchmaking}
+            onOpenAuth={() => setAuthOpen(true)}
+          />
+        </main>
+
+        <footer>
+          chatZy Phase 1 · College-email verified &amp; 18+ self-attested matchmaking preview
+        </footer>
+      </div>
+    );
+  }
+
+  return (
+    <div className="landing-page">
+      <main className="hero-stage">
+        <img
+          className="hero-art"
+          src="/chatzy-home.png"
+          alt="chatZy: Chat, Connect and Make Friends Across Colleges"
+        />
+        <button className="hero-join" type="button" onClick={() => setAuthOpen(true)}>
+          <span>Start chatting</span><span aria-hidden="true">→</span>
+        </button>
       </main>
-      <footer>chatZy · Phase 0 · Safety-first by design</footer>
+      <p className="hero-caption">A vibrant, verified space for college students to connect.</p>
+      {authOpen && (
+        <div className="auth-overlay" role="dialog" aria-modal="true" aria-label="Join chatZy">
+          <button className="overlay-backdrop" type="button" aria-label="Close sign in" onClick={() => setAuthOpen(false)} />
+          <div className="auth-dialog">
+            <button className="close-dialog" type="button" aria-label="Close sign in" onClick={() => setAuthOpen(false)}>×</button>
+            {authCard}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

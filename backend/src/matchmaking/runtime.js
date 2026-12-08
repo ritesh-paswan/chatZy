@@ -542,7 +542,8 @@ function createDisabledRuntime({
       sessionFromToken: phase0Sessions.sessionFromToken,
       onSessionRevoked: phase0Sessions.onSessionRevoked
     },
-    gateway: null
+    gateway: null,
+    origins: [...webOrigins]
   });
   io.engine.on('connection', transport => {
     transports.add(transport);
@@ -945,7 +946,7 @@ export function createMatchmakingRuntime({
     });
 
     httpServer = createServer(app);
-    io = attachSocketServer(httpServer, { sessions: sessionRuntime, gateway });
+    io = attachSocketServer(httpServer, { sessions: sessionRuntime, gateway, origins: [...webOrigins] });
     io.engine.on('connection', transport => {
       if (draining) {
         try { transport.close(); } catch {}
