@@ -1,0 +1,778 @@
+{
+  "runIdentity": {
+    "measurementVersion": "step1.7a-offline-v3-telemetry",
+    "tier": 250,
+    "seed": 386531578,
+    "verdict": "PASS",
+    "errorCode": null,
+    "diagnosticFailureCodes": [],
+    "durationMs": 252344.88019999999,
+    "samplesCaptured": 245,
+    "samplesTruncatedAt400": false
+  },
+  "acceptanceCriteria": {
+    "warmupDurationMet": true,
+    "steadyDurationMet": true,
+    "churnDurationMet": true,
+    "steadyFull250Cohort": true,
+    "steadyToChurn250Cohort": true,
+    "noUnexpectedSocketLoss": true,
+    "noSamplingGapOver5s": true,
+    "missedIntervalsAtMost10": true,
+    "phaseCoverageAtLeast75Pct": true,
+    "noFailedReconnections": true,
+    "boundedPlannedChurn": true,
+    "rssGrowthUnder128MiB": true,
+    "rssAbsoluteUnder512MiB": true,
+    "cpuEventLoopSqlAndSafetyLimitsMet": true,
+    "zeroGcOverflow": true,
+    "allScenariosAndInvariantsPassed": true,
+    "exactOwnershipCleanup": true
+  },
+  "allCriteriaPassed": true,
+  "phases": [
+    {
+      "phase": "warmup",
+      "targetMs": 30000,
+      "startedMs": 28314.714900000003,
+      "actualMs": 30023.2581
+    },
+    {
+      "phase": "steady",
+      "targetMs": 120000,
+      "startedMs": 71990.2248,
+      "actualMs": 120017.861
+    },
+    {
+      "phase": "churn",
+      "targetMs": 60000,
+      "startedMs": 192009.0383,
+      "actualMs": 60004.361000000004
+    },
+    {
+      "phase": "cleanup",
+      "targetMs": 60000,
+      "actualMs": 326.45000000001164
+    }
+  ],
+  "phaseStats": {
+    "ramp": {
+      "samples": 27,
+      "secondsRange": [
+        1,
+        27
+      ],
+      "minRssMiB": 109.7305,
+      "maxRssMiB": 304.7109,
+      "maxGrowthMiB": -2.9375,
+      "maxHeapUsedMiB": 163.3272,
+      "maxHeapTotalMiB": 232.7148,
+      "maxExternalMiB": 4.647,
+      "maxArrayBuffersMiB": 0.9407,
+      "minSockets": 9,
+      "maxSockets": 247
+    },
+    "warmup": {
+      "samples": 29,
+      "secondsRange": [
+        28,
+        56
+      ],
+      "minRssMiB": 304.7813,
+      "maxRssMiB": 308.0977,
+      "maxGrowthMiB": 0.4492,
+      "maxHeapUsedMiB": 126.9396,
+      "maxHeapTotalMiB": 241.9648,
+      "maxExternalMiB": 4.6469,
+      "maxArrayBuffersMiB": 0.9406,
+      "minSockets": 250,
+      "maxSockets": 250
+    },
+    "controlled-scenarios": {
+      "samples": 12,
+      "secondsRange": [
+        57,
+        68
+      ],
+      "minRssMiB": 96.3672,
+      "maxRssMiB": 309.5,
+      "maxGrowthMiB": 1.8516,
+      "maxHeapUsedMiB": 129.6516,
+      "maxHeapTotalMiB": 243.7383,
+      "maxExternalMiB": 5.167,
+      "maxArrayBuffersMiB": 1.4608,
+      "minSockets": 250,
+      "maxSockets": 250
+    },
+    "steady": {
+      "samples": 118,
+      "secondsRange": [
+        69,
+        186
+      ],
+      "minRssMiB": 129.1484,
+      "maxRssMiB": 312.8633,
+      "maxGrowthMiB": 5.2148,
+      "maxHeapUsedMiB": 164.4482,
+      "maxHeapTotalMiB": 249.2852,
+      "maxExternalMiB": 5.3906,
+      "maxArrayBuffersMiB": 1.6909,
+      "minSockets": 250,
+      "maxSockets": 250
+    },
+    "churn": {
+      "samples": 58,
+      "secondsRange": [
+        187,
+        244
+      ],
+      "minRssMiB": 313.3984,
+      "maxRssMiB": 329.6016,
+      "maxGrowthMiB": 21.9531,
+      "maxHeapUsedMiB": 179.2877,
+      "maxHeapTotalMiB": 261.0352,
+      "maxExternalMiB": 5.399,
+      "maxArrayBuffersMiB": 1.6993,
+      "minSockets": 249,
+      "maxSockets": 250
+    },
+    "cleanup": {
+      "samples": 1,
+      "secondsRange": [
+        245,
+        245
+      ],
+      "minRssMiB": 329.8008,
+      "maxRssMiB": 329.8008,
+      "maxGrowthMiB": 22.1523,
+      "maxHeapUsedMiB": 69.0194,
+      "maxHeapTotalMiB": 235.5352,
+      "maxExternalMiB": 3.9904,
+      "maxArrayBuffersMiB": 0.2907,
+      "minSockets": 143,
+      "maxSockets": 143
+    }
+  },
+  "samplingContinuity": {
+    "valid": true,
+    "failureCode": null,
+    "violations": [],
+    "limits": {
+      "expectedIntervalMs": 1000,
+      "missedIntervalThresholdMs": 1500,
+      "maxSingleGapMs": 5000,
+      "maxMissedSamplesTotal": 10,
+      "minPhaseCoverageRatio": 0.75,
+      "minPhaseDurationForCoverageMs": 5000
+    },
+    "workloadSampleCount": 244,
+    "maxGapMs": 2009.6871000000028,
+    "maxGapDetail": {
+      "fromSecond": 59,
+      "toSecond": 60,
+      "fromPhase": "controlled-scenarios",
+      "toPhase": "controlled-scenarios",
+      "fromElapsedMs": 61474.507399999995,
+      "toElapsedMs": 63484.1945,
+      "gapMs": 2009.6871000000028
+    },
+    "tailGapMs": 905.7695999999996,
+    "totalMissedSamples": 2,
+    "missedSamplesByPhase": {
+      "controlled-scenarios": 2
+    },
+    "samplesByPhase": {
+      "ramp": 27,
+      "warmup": 29,
+      "controlled-scenarios": 12,
+      "steady": 118,
+      "churn": 58
+    },
+    "phaseCoverage": {
+      "warmup": {
+        "actualMs": 30023.2581,
+        "observedSamples": 29,
+        "expectedSamples": 30,
+        "missedSamples": 0,
+        "coverageRatio": 0.9667,
+        "adequate": true
+      },
+      "steady": {
+        "actualMs": 120017.861,
+        "observedSamples": 118,
+        "expectedSamples": 120,
+        "missedSamples": 0,
+        "coverageRatio": 0.9833,
+        "adequate": true
+      },
+      "churn": {
+        "actualMs": 60004.361000000004,
+        "observedSamples": 58,
+        "expectedSamples": 60,
+        "missedSamples": 0,
+        "coverageRatio": 0.9667,
+        "adequate": true
+      }
+    },
+    "phaseCoverageViolations": [],
+    "gapsOverflow": false,
+    "droppedGaps": 0,
+    "gaps": [
+      {
+        "fromSecond": 58,
+        "toSecond": 59,
+        "fromPhase": "controlled-scenarios",
+        "toPhase": "controlled-scenarios",
+        "gapMs": 2003.283899999995,
+        "missedIntervals": 1,
+        "exceedsMaxSingleGap": false
+      },
+      {
+        "fromSecond": 59,
+        "toSecond": 60,
+        "fromPhase": "controlled-scenarios",
+        "toPhase": "controlled-scenarios",
+        "gapMs": 2009.6871000000028,
+        "missedIntervals": 1,
+        "exceedsMaxSingleGap": false
+      }
+    ],
+    "workloadSamplesExpectedRatioOk": true
+  },
+  "connectionLifecycle": {
+    "valid": true,
+    "failureCode": null,
+    "violations": [],
+    "expectedCohort": 250,
+    "plannedDisconnects": 273,
+    "unplannedDisconnects": 0,
+    "disconnectReasons": {
+      "io client disconnect": 273
+    },
+    "serverDisconnectReasons": {
+      "UNKNOWN": 273
+    },
+    "plannedCauses": {
+      "controlled-scenario": 2,
+      "controlled-scenario-secondary": 1,
+      "churn-reconnect": 20,
+      "cleanup": 250
+    },
+    "reconnectAttempts": 22,
+    "successfulReconnects": 22,
+    "failedReconnects": 0,
+    "disconnectEventsOverflow": true,
+    "droppedDisconnectEvents": 17,
+    "reconnectEventsOverflow": false,
+    "droppedReconnectEvents": 0,
+    "disconnectEventsStored": 256,
+    "reconnectEventsStored": 22,
+    "phaseCohortStats": {
+      "ramp": {
+        "samples": 27,
+        "minSockets": 9,
+        "maxSockets": 247,
+        "lastSockets": 247,
+        "minGatewayConnections": 9
+      },
+      "warmup": {
+        "samples": 29,
+        "minSockets": 250,
+        "maxSockets": 250,
+        "lastSockets": 250,
+        "minGatewayConnections": 250
+      },
+      "controlled-scenarios": {
+        "samples": 12,
+        "minSockets": 250,
+        "maxSockets": 250,
+        "lastSockets": 250,
+        "minGatewayConnections": 250
+      },
+      "steady": {
+        "samples": 118,
+        "minSockets": 250,
+        "maxSockets": 250,
+        "lastSockets": 250,
+        "minGatewayConnections": 250
+      },
+      "churn": {
+        "samples": 58,
+        "minSockets": 249,
+        "maxSockets": 250,
+        "lastSockets": 250,
+        "minGatewayConnections": 249
+      },
+      "cleanup": {
+        "samples": 1,
+        "minSockets": 143,
+        "maxSockets": 143,
+        "lastSockets": 143,
+        "minGatewayConnections": 0
+      }
+    },
+    "transitions": {
+      "warmupEntry": {
+        "atMs": 28314.0456,
+        "expectedCohort": 250,
+        "connectedSockets": 250,
+        "gatewayConnections": 250
+      },
+      "warmupExit": {
+        "atMs": 58338.6503,
+        "expectedCohort": 250,
+        "connectedSockets": 250,
+        "gatewayConnections": 250
+      },
+      "scenariosExit": {
+        "atMs": 71990.1338,
+        "expectedCohort": 250,
+        "connectedSockets": 250,
+        "gatewayConnections": 250
+      },
+      "steadyEntry": {
+        "atMs": 71990.1903,
+        "expectedCohort": 250,
+        "connectedSockets": 250,
+        "gatewayConnections": 250
+      },
+      "steadyToChurn": {
+        "atMs": 192008.9631,
+        "expectedCohort": 250,
+        "connectedSockets": 250,
+        "gatewayConnections": 250
+      },
+      "churnExit": {
+        "atMs": 252013.4311,
+        "expectedCohort": 250,
+        "connectedSockets": 250,
+        "gatewayConnections": 250
+      }
+    }
+  },
+  "memoryAndV8": {
+    "baseline": {
+      "monotonicElapsedMs": 58338.604199999994,
+      "rssBytes": 322592768,
+      "rssMiB": 307.6484,
+      "heapUsedBytes": 92404464,
+      "heapUsedMiB": 88.1238,
+      "heapTotalBytes": 253718528,
+      "heapTotalMiB": 241.9648,
+      "externalBytes": 4538751,
+      "externalMiB": 4.3285,
+      "arrayBuffersBytes": 652463,
+      "arrayBuffersMiB": 0.6222
+    },
+    "peaks": {
+      "peakRss": {
+        "second": 245,
+        "phase": "cleanup",
+        "rssBytes": 345821184,
+        "rssMiB": 329.8008,
+        "growthBytes": 23228416,
+        "growthMiB": 22.1523
+      },
+      "peakHeapUsed": {
+        "second": 233,
+        "phase": "churn",
+        "bytes": 187996800,
+        "MiB": 179.2877
+      },
+      "peakHeapTotal": {
+        "second": 234,
+        "phase": "churn",
+        "bytes": 273715200,
+        "MiB": 261.0352
+      },
+      "peakExternal": {
+        "second": 187,
+        "phase": "churn",
+        "bytes": 5661275,
+        "MiB": 5.399
+      },
+      "peakArrayBuffers": {
+        "second": 187,
+        "phase": "churn",
+        "bytes": 1781864,
+        "MiB": 1.6993
+      },
+      "peakCpuOneCorePercent": {
+        "second": 10,
+        "phase": "ramp",
+        "val": 37.14235794462659
+      },
+      "peakEventLoopP95Ms": {
+        "second": 59,
+        "phase": "controlled-scenarios",
+        "val": 25.460735
+      },
+      "peakModelSqlP95Ms": {
+        "second": 168,
+        "phase": "steady",
+        "val": 3.77469999997993
+      },
+      "maxNativeContexts": 2,
+      "maxDetachedContexts": 0,
+      "anySpacesOverflow": false,
+      "v8SpaceMaxSizeMiB": {
+        "read_only_space": 0,
+        "new_space": 128,
+        "old_space": 125.5,
+        "code_space": 4.75,
+        "shared_space": 0,
+        "trusted_space": 5,
+        "shared_trusted_space": 0,
+        "new_large_object_space": 0.7734,
+        "large_object_space": 0.4648,
+        "code_large_object_space": 0,
+        "shared_large_object_space": 0,
+        "shared_trusted_large_object_space": 0,
+        "trusted_large_object_space": 0
+      }
+    },
+    "afterCleanup": {
+      "rss": 345378816,
+      "heapUsed": 128636904
+    },
+    "boundaries": {
+      "lastActiveWorkloadSample": {
+        "boundary": "lastActiveWorkloadSample",
+        "monotonicElapsedMs": 251110.2523,
+        "rssMiB": 329.2852,
+        "heapUsedMiB": 86.9208,
+        "heapTotalMiB": 235.5352,
+        "externalMiB": 3.9809,
+        "arrayBuffersMiB": 0.2812
+      },
+      "cleanupEntry": {
+        "boundary": "cleanupEntry",
+        "monotonicElapsedMs": 252016.3801,
+        "rssMiB": 329.3008,
+        "heapUsedMiB": 100.6445,
+        "heapTotalMiB": 235.5352,
+        "externalMiB": 3.9811,
+        "arrayBuffersMiB": 0.2814
+      },
+      "runtimeDrainage": {
+        "boundary": "runtimeDrainage",
+        "monotonicElapsedMs": 252335.7459,
+        "rssMiB": 328.8008,
+        "heapUsedMiB": 137.5808,
+        "heapTotalMiB": 235.5352,
+        "externalMiB": 3.9872,
+        "arrayBuffersMiB": 0.2875
+      },
+      "exactFixtureCleanup": {
+        "boundary": "exactFixtureCleanup",
+        "monotonicElapsedMs": 252342.31220000001,
+        "rssMiB": 329.3242,
+        "heapUsedMiB": 122.5722,
+        "heapTotalMiB": 235.5352,
+        "externalMiB": 3.9874,
+        "arrayBuffersMiB": 0.2877
+      },
+      "resultConstruction": {
+        "boundary": "resultConstruction",
+        "monotonicElapsedMs": 252349.4885,
+        "rssMiB": 329.3789,
+        "heapUsedMiB": 126.4144,
+        "heapTotalMiB": 235.5352,
+        "externalMiB": 3.9874,
+        "arrayBuffersMiB": 0.2877
+      },
+      "serializationCompletion": {
+        "boundary": "serializationCompletion",
+        "monotonicElapsedMs": 252391.7472,
+        "rssMiB": 335.1602,
+        "heapUsedMiB": 131.7333,
+        "heapTotalMiB": 240.8477,
+        "externalMiB": 3.9874,
+        "arrayBuffersMiB": 0.2877
+      },
+      "postWriteCompletion": {
+        "boundary": "postWriteCompletion",
+        "monotonicElapsedMs": 252396.5645,
+        "rssMiB": 337.8359,
+        "heapUsedMiB": 131.7727,
+        "heapTotalMiB": 240.8477,
+        "externalMiB": 6.6432,
+        "arrayBuffersMiB": 2.9435
+      }
+    }
+  },
+  "gcSummary": {
+    "passiveOnly": true,
+    "forcedGC": false,
+    "disconnected": true,
+    "disconnectCount": 1,
+    "maxEvents": 2048,
+    "observedCount": 215,
+    "retainedCount": 215,
+    "droppedEvents": 0,
+    "overflow": false,
+    "overflowReasonCode": null,
+    "totalDurationMs": 965.8550000190735,
+    "countsByKind": {
+      "major": 15,
+      "minor": 186,
+      "incremental": 14
+    },
+    "durationMsByKind": {
+      "major": 160.74029996991158,
+      "minor": 783.1016000807285,
+      "incremental": 22.01309996843338
+    },
+    "countsByPhase": {
+      "ramp": 36,
+      "warmup": 16,
+      "controlled-scenarios": 36,
+      "steady": 82,
+      "churn": 41,
+      "cleanup": 4
+    },
+    "durationMsByPhase": {
+      "ramp": 317.76669999957085,
+      "warmup": 62.318800151348114,
+      "controlled-scenarios": 141.13889998197556,
+      "steady": 272.9599999785423,
+      "churn": 152.49129992723465,
+      "cleanup": 19.179299980401993
+    }
+  },
+  "matchmakingAndInvariants": {
+    "attemptedPairings": 195,
+    "successfulMatches": 195,
+    "failedPairings": 0,
+    "activationMs": {
+      "n": 195,
+      "p50": 10.88630000000012,
+      "p95": 16.428700000004028,
+      "p99": 22.085799999999836,
+      "maximum": 22.258200000003853
+    },
+    "queueMs": {
+      "matched": {
+        "n": 390,
+        "p50": 249.73110000000088,
+        "p95": 1779.2122999999992,
+        "p99": 6676.278600000005,
+        "maximum": 11015.783700000007
+      },
+      "cancelled": {
+        "n": 3,
+        "p50": 969.7451000000001,
+        "p95": 2024.6285999999964,
+        "p99": 2024.6285999999964,
+        "maximum": 2024.6285999999964
+      },
+      "timeout": {
+        "n": 1,
+        "p50": 120011.51359999999,
+        "p95": 120011.51359999999,
+        "p99": 120011.51359999999,
+        "maximum": 120011.51359999999
+      },
+      "disconnected": {
+        "n": 1,
+        "p50": 59.02640000000247,
+        "p95": 59.02640000000247,
+        "p99": 59.02640000000247,
+        "maximum": 59.02640000000247
+      },
+      "censored": {
+        "n": 1,
+        "p50": 1118.9769000000088,
+        "p95": 1118.9769000000088,
+        "p99": 1118.9769000000088,
+        "maximum": 1118.9769000000088
+      }
+    },
+    "ackLatencyMs": {
+      "n": 460,
+      "p50": 9.598100000000159,
+      "p95": 92.89849999999569,
+      "p99": 121.99180000000342,
+      "maximum": 130.72550000000047
+    },
+    "modelSQLLatencyMs": {
+      "n": 13416,
+      "p50": 0.047200000000884756,
+      "p95": 2.9574999999895226,
+      "p99": 3.856099999997241,
+      "maximum": 15.380400000000009
+    },
+    "outcomes": {
+      "JOINED": 343,
+      "LEFT": 52,
+      "SKIPPED": 53,
+      "CANCELLED": 3,
+      "REPORTED": 4,
+      "OWNERSHIP_CONFLICT": 1,
+      "STATE": 1,
+      "REQUEST_ID_REUSED": 1,
+      "SERVICE_UNAVAILABLE": 2
+    },
+    "unexpectedErrors": 1,
+    "lostAcknowledgements": 1,
+    "disconnects": 273,
+    "reconnects": 22,
+    "modelOperations": {
+      "read": 9100,
+      "schema": 13,
+      "begin": 1760,
+      "commit": 1760,
+      "write": 783
+    },
+    "modelTransactions": {
+      "begin": 1760,
+      "commit": 1760,
+      "rollback": 0
+    },
+    "peakModelLeases": 3,
+    "peakModelSQL": 2,
+    "peakRequests": 2,
+    "peakConnections": 250,
+    "invariantChecks": 3770,
+    "scenariosPassed": 28,
+    "scenariosTotal": 28,
+    "responseDiagnosticsOverflow": false,
+    "responseDiagnosticsUnexpectedCount": 1,
+    "recoveryBacklogPeak": {
+      "sessionUnknownDurable": 0,
+      "safetyUnknownDurable": {
+        "value": "UNKNOWN",
+        "reasonCode": "SAFETY_UNKNOWN_DURABLE_UNAVAILABLE",
+        "reason": "SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count."
+      },
+      "engineUnknownDurable": {
+        "value": "UNKNOWN",
+        "reasonCode": "ENGINE_UNKNOWN_DURABLE_UNAVAILABLE",
+        "reason": "MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts."
+      },
+      "totalUnknownDurable": {
+        "value": "UNKNOWN",
+        "reasonCode": "TOTAL_UNKNOWN_DURABLE_UNAVAILABLE",
+        "reason": "Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted."
+      },
+      "coordinatorPendingReconciliation": 0,
+      "sessionPendingReconciliation": 0,
+      "enginePendingReconciliation": {
+        "value": "UNKNOWN",
+        "reasonCode": "ENGINE_PENDING_RECONCILIATION_UNAVAILABLE",
+        "reason": "MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists."
+      },
+      "totalPendingReconciliation": {
+        "value": "UNKNOWN",
+        "reasonCode": "TOTAL_PENDING_RECONCILIATION_UNAVAILABLE",
+        "reason": "No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed."
+      },
+      "coordinatorPendingRetriedRecords": 0,
+      "sessionPendingRetriedRecords": 0,
+      "coordinatorReconciliationAttempts": 0,
+      "sessionReconciliationAttempts": 0,
+      "coordinatorRecoveryWorker": 0,
+      "sessionActiveRecoveries": 0,
+      "engineRecoveryRetries": {
+        "value": "UNKNOWN",
+        "reasonCode": "ENGINE_RECOVERY_RETRIES_UNAVAILABLE",
+        "reason": "MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries."
+      },
+      "activeRetryExecutions": {
+        "value": "UNKNOWN",
+        "reasonCode": "ACTIVE_RETRY_EXECUTIONS_UNAVAILABLE",
+        "reason": "Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts."
+      },
+      "heldAllocationObligations": 4,
+      "allocatedCapacity": 24,
+      "unknownOnlyAllocationObligations": {
+        "value": "UNKNOWN",
+        "reasonCode": "UNKNOWN_ONLY_OBLIGATIONS_UNAVAILABLE",
+        "reason": "Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders."
+      }
+    }
+  },
+  "cleanupDisposition": {
+    "drained": true,
+    "syntheticRowsRemaining": 0,
+    "modelLeases": 0,
+    "runtimeTimers": 0,
+    "requests": 0,
+    "sockets": 0,
+    "recoveryManifestRemoved": true,
+    "retainedAccountRecordsAtShutdown": 250
+  },
+  "prerequisiteProvenance": {
+    "previousTier": 100,
+    "evidenceRelativePath": "docs/reviews/evidence/step1.7a-offline-v2/tier-100.json",
+    "fileName": "tier-100.json",
+    "sha256": "e2cac2e233c039bb1d90964a6e46fe62898596f48da1516afbd2e85446f1c68f",
+    "sha256Pinned": true,
+    "externalHistoricalReference": true,
+    "measurementVersion": "step1.7a-offline-v2",
+    "seed": 386531428,
+    "verdict": "PASS",
+    "cleanupDrained": true,
+    "recoveryManifestRemoved": true,
+    "verifiedAtUtc": "2026-12-09T17:36:00.177Z"
+  },
+  "serializedBytes": 2783433,
+  "comparisonV1toV4": [
+    {
+      "label": "v1-original",
+      "measurementVersion": "step1.7a-v1",
+      "verdict": "PASS",
+      "errorCode": null,
+      "durationMs": 253250.03019999998,
+      "samplesCount": 247,
+      "postWarmupRssMiB": 300.2422,
+      "peakRssMiB": 336.1914,
+      "peakGrowthMiB": 35.9492,
+      "successfulMatches": 201,
+      "cleanupDrained": true
+    },
+    {
+      "label": "v2-fixed-harness",
+      "measurementVersion": "step1.7a-offline-v2",
+      "verdict": "FAIL",
+      "errorCode": "RSS_GROWTH",
+      "durationMs": 115237.33679999999,
+      "samplesCount": 109,
+      "postWarmupRssMiB": 131.8945,
+      "peakRssMiB": 301.3438,
+      "peakGrowthMiB": 169.4492,
+      "successfulMatches": 147,
+      "cleanupDrained": true
+    },
+    {
+      "label": "v3-diag-before-continuity",
+      "measurementVersion": "step1.7a-offline-v3-telemetry",
+      "verdict": "PASS",
+      "errorCode": null,
+      "durationMs": 253562.0255,
+      "samplesCount": 208,
+      "postWarmupRssMiB": 304.3711,
+      "peakRssMiB": 308.1211,
+      "peakGrowthMiB": 3.75,
+      "successfulMatches": 164,
+      "cleanupDrained": true,
+      "retrospectiveVerdictAfterTaskBAndC": "INCOMPLETE (40,147.76 ms Modern Standby gap & 250->80 attrition)"
+    },
+    {
+      "label": "v4-final",
+      "measurementVersion": "step1.7a-offline-v3-telemetry",
+      "verdict": "PASS",
+      "errorCode": null,
+      "durationMs": 252344.88019999999,
+      "samplesCount": 245,
+      "postWarmupRssMiB": 307.6484,
+      "peakRssMiB": 329.8008,
+      "peakGrowthMiB": 22.1523,
+      "successfulMatches": 195,
+      "cleanupDrained": true,
+      "maxGapMs": 2009.6871000000028,
+      "missedSamples": 2,
+      "unplannedDisconnects": 0
+    }
+  ]
+}

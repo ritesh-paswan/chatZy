@@ -1,0 +1,176 @@
+{
+  "evidenceKind": "executed assertion outcomes, not captured raw SQL/network traces",
+  "cases": [
+    {
+      "scenario": "Database read failure",
+      "expected": "Pause unsafe selection, recover with bounded health work",
+      "observed": "Controlled candidate-read exception recovered without false activation; subsequent invariants passed.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 Step 1.7A controlled network scenarios preserve privacy, loss/duplicate truth, concurrent cleanup and recovery (14353.0542ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Commit reply lost",
+      "expected": "Retain stable creation key and allocation until fenced reconciliation",
+      "observed": "Held allocation and original creation-key assertions passed; no alternate-key creation or late publication.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 MM-RACE-014/015, MM-QUEUE-019: lost creation COMMIT retains stable-key responsibility through locked reconciliation (4.2125ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Known late COMMIT",
+      "expected": "Keep acknowledged commit truth even after response expiry",
+      "observed": "Known committed outcome retained; never represented as a confirmed rollback.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 deadline: a confirmed late COMMIT is preserved as committed rather than rolled back (1.4329ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Unconfirmed rollback",
+      "expected": "Do not clear a different or unresolved transaction",
+      "observed": "UNKNOWN and operation ownership assertions passed.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 unacknowledged rollback remains UNKNOWN; a different request rollback cannot clear it (4.0846ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Delayed non-SQL settlement",
+      "expected": "Preserve original receipt/key/fence until effects settle",
+      "observed": "Delayed fence settlement remained unknown with exact ownership.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 completion: lost COMMIT response and delayed fence settlement remain unknown with exact ownership (9.6923ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Room prepare/partial membership",
+      "expected": "No partly visible match or unauthorized private member",
+      "observed": "Enumerated create/prepare/activate/marker cancellation and partial-room assertions passed.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 Unit 6 T2: cancel and disconnect across create/prepare/activate/marker checkpoints, partial room failure, and stale replacement callbacks (419.0737ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Publication/late callback",
+      "expected": "Preserve publication disposition, not infer delivery",
+      "observed": "Locally published match was not incorrectly labelled ABORTED; subsequent ending stayed legitimate.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 MM-STATE-017 core: failed found enqueue cannot relabel a locally published match ABORTED (3.6094ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Socket disconnect",
+      "expected": "Invalidate original owner generation at each enumerated await",
+      "observed": "No stale restoration; enumerated cleanup/generation assertions passed.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 MM-RACE-006/007/017: disconnect at candidate:eligibility (25.2737ms)",
+        "\u2714 MM-RACE-006/007/017: disconnect at candidate:blocks (6.1523ms)",
+        "\u2714 MM-RACE-006/007/017: disconnect at create:before (21.8137ms)",
+        "\u2714 MM-RACE-006/007/017: disconnect at create:response (6.3751ms)",
+        "\u2714 MM-RACE-006/007/017: disconnect at room:prepare:before (5.9157ms)",
+        "\u2714 MM-RACE-006/007/017: disconnect at room:prepare:response (3.5251ms)",
+        "\u2714 MM-RACE-006/007/017: disconnect at room:verify (3.5863ms)",
+        "\u2714 MM-RACE-006/007/017: disconnect at activate:before (4.8821ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Termination uncertainty",
+      "expected": "Keep RECOVERING until the original ending is resolved",
+      "observed": "Original terminal-write uncertainty and no-new-search assertions passed.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 MM-RACE-016: uncertain terminal write retains RECOVERING until the same original ending is definitive (10.0434ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Report/Block effects",
+      "expected": "Retain safety outcomes, private receipt and pair fences",
+      "observed": "Concurrent safety/skip, unknown-commit and exact-key recovery assertions passed.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 Unit 6 T3: concurrent block/report/skip on active pair, pending-reservation block, unknown commits, and exact-key recovery (177.2879ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Logout/revocation",
+      "expected": "Session-wide fences; independent sessions correctly isolated",
+      "observed": "Logout uncertainty, suspension/reconnect/OTP and restart assertions passed.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 Unit 6 T4: logout uncertainty across independent sessions, suspension vs reconnect/OTP races, block-cache saturation, and restart across H.1 states (241.5696ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Account suspension",
+      "expected": "Committed app-mediated suspension closes all account sessions",
+      "observed": "Synthetic administrative suspension and private/generic peer-ending assertions passed.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 MM-SAFE-017/SEC-024 SafetyCoordinator: committed administrative suspension revokes all sessions, disconnects allowlisted and legacy missing-Origin sockets, and ends active pairing safely (89.5788ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Engine restart/epoch",
+      "expected": "No ownership/room/search restoration; scoped disposition recovery",
+      "observed": "H.1 restart/publication-state assertions passed, including scope isolation.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 Unit 6 T4: logout uncertainty across independent sessions, suspension vs reconnect/OTP races, block-cache saturation, and restart across H.1 states (241.5696ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Critical pool access",
+      "expected": "Both critical reservations remain available",
+      "observed": "Actual logout and reconciliation callers progressed while six noncritical permits were held.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 all six noncritical slots cannot consume either critical reservation (3.0063ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Bounded scheduler/yield",
+      "expected": "Four passes/s, twenty candidate statements/s, 100 accounts/5ms yield",
+      "observed": "Rolling-window, retained-cursor and no-held-lease-for-tokens assertions passed.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 MM-PERF-009: rolling one-second limits also constrain the token-bucket burst (5.0879ms)",
+        "\u2714 MM-PERF-009: candidate and pass rate bounds apply across repeated ticks with no waiting SQL lease (17.2522ms)",
+        "\u2714 MM-PERF-009: 100-account slices retain the sweep cursor and never spin through the entire queue (98.9643ms)",
+        "\u2714 MM-PERF-009: five milliseconds of synchronous candidate cleanup yields with the same batch and no duplicate SQL (7.8297ms)",
+        "\u2714 MM-PERF-009: token budgets enforce four passes/s and twenty candidate reads/s with fixed bursts (0.6096ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    },
+    {
+      "scenario": "Abort dispatch and recovery",
+      "expected": "Stop new connections/commands after resource abort, still clean exactly",
+      "observed": "After the one-line correction, no new SQL was dispatched; synthetic cleanup drained.",
+      "offlineResult": "PASS",
+      "executedAssertions": [
+        "\u2714 MM-PERF-008 integrated resource abort blocks further connections and privileged commands, but exact cleanup still settles (216.2635ms)"
+      ],
+      "scope": "injected in-memory persistence/loopback; not a real SQL/lock/provider result"
+    }
+  ]
+}

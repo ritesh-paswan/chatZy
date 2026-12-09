@@ -1,0 +1,49 @@
+{
+  "policy": "Preserve explicit { value: \"UNKNOWN\", reasonCode, reason } objects rather than synthesizing estimates or substituting 0.",
+  "unknownMetricsObservedOnActiveRuntime": {
+    "value": "UNKNOWN",
+    "reasonCode": "UNTRACKED_PROCESS_TIMERS_UNOBSERVABLE",
+    "reason": "Node, HTTP keepAlive, and Socket.IO/Engine.IO internal timers outside injected harness timers are not publicly enumerable."
+  },
+  "unobservableSystemCategories": {
+    "nativeAndOsPageAttributionBytes": {
+      "value": "UNKNOWN",
+      "reasonCode": "NATIVE_OS_PAGE_ATTRIBUTION_UNAVAILABLE",
+      "reason": "Process RSS mixes V8 heap pages, native allocator fragmentation, code/stacks, and Windows working-set residency without per-subsystem page attribution."
+    },
+    "retainedClosureAndPromiseGraphBytes": {
+      "value": "UNKNOWN",
+      "reasonCode": "HEAP_RETAINER_GRAPH_UNAVAILABLE",
+      "reason": "Exact retained byte sizes of closures, promise reactions, and JS subgraphs are unavailable without a V8 heap snapshot."
+    },
+    "socketTransportBuffersBytes": {
+      "value": "UNKNOWN",
+      "reasonCode": "SOCKET_TRANSPORT_BUFFERS_UNAVAILABLE",
+      "reason": "Engine.IO and ws internal parser and socket write/read buffers do not expose aggregate byte counters."
+    }
+  },
+  "reasonCodes": {
+    "METRIC_UNAVAILABLE": "METRIC_UNAVAILABLE",
+    "FIELD_NOT_NONNEGATIVE_INT": "FIELD_NOT_NONNEGATIVE_INT",
+    "SAFETY_UNKNOWN_DURABLE_UNAVAILABLE": "SAFETY_UNKNOWN_DURABLE_UNAVAILABLE",
+    "ENGINE_UNKNOWN_DURABLE_UNAVAILABLE": "ENGINE_UNKNOWN_DURABLE_UNAVAILABLE",
+    "TOTAL_UNKNOWN_DURABLE_UNAVAILABLE": "TOTAL_UNKNOWN_DURABLE_UNAVAILABLE",
+    "ENGINE_PENDING_RECONCILIATION_UNAVAILABLE": "ENGINE_PENDING_RECONCILIATION_UNAVAILABLE",
+    "TOTAL_PENDING_RECONCILIATION_UNAVAILABLE": "TOTAL_PENDING_RECONCILIATION_UNAVAILABLE",
+    "ENGINE_RECOVERY_RETRIES_UNAVAILABLE": "ENGINE_RECOVERY_RETRIES_UNAVAILABLE",
+    "ACTIVE_RETRY_EXECUTIONS_UNAVAILABLE": "ACTIVE_RETRY_EXECUTIONS_UNAVAILABLE",
+    "UNKNOWN_ONLY_OBLIGATIONS_UNAVAILABLE": "UNKNOWN_ONLY_OBLIGATIONS_UNAVAILABLE",
+    "INCOMPLETE_RETRY_ENUMERATION": "INCOMPLETE_RETRY_ENUMERATION",
+    "MEMORY_COMPONENT_UNAVAILABLE": "MEMORY_COMPONENT_UNAVAILABLE",
+    "V8_HEAP_METRIC_UNAVAILABLE": "V8_HEAP_METRIC_UNAVAILABLE",
+    "V8_HEAP_SPACES_TRUNCATED": "V8_HEAP_SPACES_TRUNCATED",
+    "HARNESS_COUNTER_UNAVAILABLE": "HARNESS_COUNTER_UNAVAILABLE",
+    "UNTRACKED_PROCESS_TIMERS_UNOBSERVABLE": "UNTRACKED_PROCESS_TIMERS_UNOBSERVABLE",
+    "NATIVE_OS_PAGE_ATTRIBUTION_UNAVAILABLE": "NATIVE_OS_PAGE_ATTRIBUTION_UNAVAILABLE",
+    "HEAP_RETAINER_GRAPH_UNAVAILABLE": "HEAP_RETAINER_GRAPH_UNAVAILABLE",
+    "SOCKET_TRANSPORT_BUFFERS_UNAVAILABLE": "SOCKET_TRANSPORT_BUFFERS_UNAVAILABLE",
+    "NO_ACTIVE_WORKLOAD_SAMPLE": "NO_ACTIVE_WORKLOAD_SAMPLE",
+    "CLEANUP_FAILURE_SKIPPED_BOUNDARY": "CLEANUP_FAILURE_SKIPPED_BOUNDARY",
+    "RESULT_NOT_SERIALIZED_YET": "RESULT_NOT_SERIALIZED_YET"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "preservedConstants": {
+    "PHASE_MS": {
+      "warmup": 30000,
+      "steady": 120000,
+      "churn": 60000,
+      "cleanup": 60000
+    },
+    "TIERS": [
+      10,
+      50,
+      100,
+      250
+    ],
+    "MAX_OPERATIONS": 30000,
+    "abortGuardProperties": [
+      "slowWindows"
+    ]
+  },
+  "stressMetricsSha256Match": true,
+  "exactBoundaryTestsVerified": {
+    "rssGrowthExactPassBytes": 134217728,
+    "rssGrowthOverLimitAbortBytes": 134217729,
+    "rssAbsoluteExactPassBytes": 536870912,
+    "rssAbsoluteOverLimitAbortBytes": 536870913,
+    "singleBaselineObservationVerified": true,
+    "deterministicEngineMatchParityVerified": true
+  }
+}

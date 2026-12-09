@@ -1,0 +1,14 @@
+{
+  "branch": "feature/phase1-step1.6",
+  "head": "c69f8ccf119581c90e7ca34f6a9c793d7e590dca",
+  "indexEmpty": true,
+  "indexByteIdentical": true,
+  "originalProtectedFiles": 149,
+  "originalFileChanges": 0,
+  "realEnvironmentsIgnoredUntrackedUnchanged": true,
+  "userPatchUnchanged": true,
+  "productionSourceSchemaMigrationsAndPackagesUnchanged": true,
+  "normalMatchmakingEnabled": false,
+  "gitMutations": false,
+  "liveDatabaseAccess": false
+}

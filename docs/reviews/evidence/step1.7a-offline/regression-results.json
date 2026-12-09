@@ -1,0 +1,173 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Calcutta",
+  "runs": [
+    {
+      "label": "backend-baseline",
+      "command": [
+        "npm",
+        "--prefix",
+        "backend",
+        "test"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 8236,
+      "counts": {
+        "tests": 735,
+        "pass": 735,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "label": "stress-prerequisites-final",
+      "folder": "backend",
+      "args": [
+        "--test",
+        "--test-timeout=120000",
+        "tests/offline-stress.test.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 44329,
+      "counts": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "label": "stress-fixture-identity-final",
+      "folder": "backend",
+      "args": [
+        "--test",
+        "--test-name-pattern=harness uses real|controlled network scenarios",
+        "--test-timeout=60000",
+        "tests/offline-stress.test.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 15644,
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "label": "abort-command-green",
+      "folder": "backend",
+      "args": [
+        "--test",
+        "tests/offline-stress-abort.test.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 546,
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "label": "backend-final",
+      "command": [
+        "npm",
+        "--prefix",
+        "backend",
+        "test"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 45693,
+      "counts": {
+        "tests": 752,
+        "pass": 752,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "label": "frontend-final",
+      "command": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 34325,
+      "counts": {
+        "tests": 89,
+        "pass": 89,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "label": "chromium-final",
+      "command": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "test:e2e",
+        "--",
+        "--trace",
+        "on",
+        "--output",
+        "C:\\Users\\RITESH~1\\AppData\\Local\\Temp\\chatzy-step17a-Pjp7df\\playwright-results"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 180232,
+      "counts": {
+        "tests": 50,
+        "pass": 50,
+        "fail": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "build-final",
+      "command": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1491,
+      "counts": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "cancelled": null,
+        "skipped": null,
+        "todo": null
+      }
+    }
+  ],
+  "liveTestsExecuted": false,
+  "historicalAudit": "not refreshed; external registry traffic prohibited"
+}

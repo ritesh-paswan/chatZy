@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Calcutta",
+  "node": "v25.6.1",
+  "platform": "win32",
+  "architecture": "x64",
+  "osRelease": "10.0.26300",
+  "cpuModel": "13th Gen Intel(R) Core(TM) i5-13500HX",
+  "logicalCPUs": 20,
+  "totalMemoryBytes": 16858472448,
+  "processScope": "one Node process includes server, synthetic clients and observer",
+  "backgroundContext": "unrelated pre-existing Vite development server preserved; host not exclusive",
+  "loadDurationsMs": {
+    "warmup": 30000,
+    "steady": 120000,
+    "churn": 60000,
+    "cleanupCeiling": 60000
+  },
+  "ramps": "at least 110ms between initial admissions; reconnect workload at most two/s",
+  "seeds": {
+    "engine20": 170701,
+    "engine100": 170702,
+    "tierSeedFormula": "0x170a0000 + tier"
+  },
+  "externalNetworkBlocked": true,
+  "persistence": "existing in-memory SQL model with global transaction serialization; no SQL optimizer/network/row-lock performance claim",
+  "measurementVersion": "step1.7a-offline-v2",
+  "originalProtocolRetained": true,
+  "newObservations": "Bounded response cause/provenance and direct component recovery gauges; no workload or threshold changes.",
+  "historicalEnvironmentDate": "2026-12-08",
+  "reportDate": "2026-12-09",
+  "dateMeaning": "Report update date in Asia/Calcutta; per-tier timing evidence uses its recorded monotonic clock."
+}

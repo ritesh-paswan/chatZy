@@ -1,0 +1,11 @@
+{
+  "scannedFiles": [
+    "tier-250.json",
+    "tier-250-serialization.json",
+    "final-verification-summary.json",
+    "source-hashes.json",
+    "preservation.json"
+  ],
+  "findings": [],
+  "clean": true
+}

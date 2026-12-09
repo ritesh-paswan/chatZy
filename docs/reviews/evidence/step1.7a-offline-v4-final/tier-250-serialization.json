@@ -1,0 +1,267 @@
+{
+  "tier": 250,
+  "serializedBytes": 2783433,
+  "prerequisiteProvenance": {
+    "previousTier": 100,
+    "evidenceRelativePath": "docs/reviews/evidence/step1.7a-offline-v2/tier-100.json",
+    "fileName": "tier-100.json",
+    "sha256": "e2cac2e233c039bb1d90964a6e46fe62898596f48da1516afbd2e85446f1c68f",
+    "sha256Pinned": true,
+    "externalHistoricalReference": true,
+    "measurementVersion": "step1.7a-offline-v2",
+    "seed": 386531428,
+    "verdict": "PASS",
+    "cleanupDrained": true,
+    "recoveryManifestRemoved": true,
+    "verifiedAtUtc": "2026-12-09T17:36:00.177Z"
+  },
+  "serializationCompletion": {
+    "boundary": "serializationCompletion",
+    "monotonicElapsedMs": 252391.7472,
+    "memory": {
+      "rss": 351440896,
+      "heapUsed": 138132392,
+      "heapTotal": 252547072,
+      "external": 4181057,
+      "arrayBuffers": 301646
+    },
+    "v8Heap": {
+      "totalHeapSize": 252547072,
+      "totalHeapSizeExecutable": 4194304,
+      "totalPhysicalSize": 252547072,
+      "totalAvailableSize": 4352919232,
+      "usedHeapSize": 138133576,
+      "heapSizeLimit": 4496293888,
+      "mallocedMemory": 548912,
+      "peakMallocedMemory": 4416928,
+      "totalAllocatedBytes": 8468829352,
+      "externalMemory": 4181057,
+      "nativeContexts": 2,
+      "detachedContexts": 0,
+      "spacesOverflow": false,
+      "spacesOverflowReasonCode": null,
+      "heapSpaces": [
+        {
+          "name": "read_only_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_space",
+          "size": 133693440,
+          "used": 26072624,
+          "available": 41032144,
+          "physical": 133693440
+        },
+        {
+          "name": "old_space",
+          "size": 105119744,
+          "used": 99079616,
+          "available": 5868288,
+          "physical": 105119744
+        },
+        {
+          "name": "code_space",
+          "size": 4194304,
+          "used": 3775168,
+          "available": 418624,
+          "physical": 4194304
+        },
+        {
+          "name": "shared_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_space",
+          "size": 3670016,
+          "used": 3349080,
+          "available": 310480,
+          "physical": 3670016
+        },
+        {
+          "name": "shared_trusted_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_large_object_space",
+          "size": 5570560,
+          "used": 5566904,
+          "available": 61541960,
+          "physical": 5570560
+        },
+        {
+          "name": "large_object_space",
+          "size": 299008,
+          "used": 291104,
+          "available": 0,
+          "physical": 299008
+        },
+        {
+          "name": "code_large_object_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_large_object_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        }
+      ]
+    },
+    "retention": null,
+    "details": {
+      "serializedBytes": 2783433,
+      "note": "Captured immediately after JSON serialization completes; logical serialization buffer may remain eligible for later GC."
+    }
+  },
+  "postWriteCompletion": {
+    "boundary": "postWriteCompletion",
+    "monotonicElapsedMs": 252396.5645,
+    "memory": {
+      "rss": 354246656,
+      "heapUsed": 138173680,
+      "heapTotal": 252547072,
+      "external": 6965890,
+      "arrayBuffers": 3086479
+    },
+    "v8Heap": {
+      "totalHeapSize": 252547072,
+      "totalHeapSizeExecutable": 4194304,
+      "totalPhysicalSize": 252547072,
+      "totalAvailableSize": 4352878184,
+      "usedHeapSize": 138174600,
+      "heapSizeLimit": 4496293888,
+      "mallocedMemory": 548912,
+      "peakMallocedMemory": 4416928,
+      "totalAllocatedBytes": 8471368296,
+      "externalMemory": 6965890,
+      "nativeContexts": 2,
+      "detachedContexts": 0,
+      "spacesOverflow": false,
+      "spacesOverflowReasonCode": null,
+      "heapSpaces": [
+        {
+          "name": "read_only_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_space",
+          "size": 133693440,
+          "used": 26100624,
+          "available": 41004144,
+          "physical": 133693440
+        },
+        {
+          "name": "old_space",
+          "size": 105119744,
+          "used": 99083632,
+          "available": 5864256,
+          "physical": 105119744
+        },
+        {
+          "name": "code_space",
+          "size": 4194304,
+          "used": 3779648,
+          "available": 414144,
+          "physical": 4194304
+        },
+        {
+          "name": "shared_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_space",
+          "size": 3670016,
+          "used": 3353608,
+          "available": 305944,
+          "physical": 3670016
+        },
+        {
+          "name": "shared_trusted_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_large_object_space",
+          "size": 5570560,
+          "used": 5566904,
+          "available": 61541960,
+          "physical": 5570560
+        },
+        {
+          "name": "large_object_space",
+          "size": 299008,
+          "used": 291104,
+          "available": 0,
+          "physical": 299008
+        },
+        {
+          "name": "code_large_object_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_large_object_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "available": 0,
+          "physical": 0
+        }
+      ]
+    },
+    "retention": null,
+    "details": {
+      "serializedBytes": 2783433
+    }
+  }
+}

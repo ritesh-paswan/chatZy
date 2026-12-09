@@ -1,0 +1,27 @@
+{
+  "branch": "feature/phase1-step1.6",
+  "head": "c69f8ccf119581c90e7ca34f6a9c793d7e590dca",
+  "matchmakingEnabledDefault": false,
+  "noProductionCodeModified": true,
+  "no10Or50Or100Reruns": true,
+  "no500TierExecuted": true,
+  "noLiveDatabaseAccess": true,
+  "unresolvedTempRecoveryManifestsCount": 0,
+  "preservedEvidenceDirectories": [
+    {
+      "directory": "docs/reviews/evidence/step1.7a-offline",
+      "fileCount": 18,
+      "aggregateSha256": "04940ffd1ccea7eb7d6e8b69b06699f394eb19d91f081815bac4c98ec318b32d"
+    },
+    {
+      "directory": "docs/reviews/evidence/step1.7a-offline-v2",
+      "fileCount": 19,
+      "aggregateSha256": "73870d3611370aa23221605b91c6f9223c2c8178cb8f1d9c97abe6d4a348e837"
+    },
+    {
+      "directory": "docs/reviews/evidence/step1.7a-rss-investigation",
+      "fileCount": 13,
+      "aggregateSha256": "704655acc30fae014971529e60154a345a6bcfae6face53e9d012eeb992b2c12"
+    }
+  ]
+}

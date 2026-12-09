@@ -1,0 +1,14 @@
+{
+  "branch": "feature/phase1-step1.6",
+  "head": "c69f8ccf119581c90e7ca34f6a9c793d7e590dca",
+  "files": {
+    "backend/tests/helpers/stress-metrics.js": "904cbdb10bcd1e099d21490bc44a7e2b0f66b5350f757822d8285d189945468a",
+    "backend/tests/helpers/stress-observer.js": "f30c8bbcfc66f6690bf0bc25b09483dc128b32fcbf928fe36d0372a43a43f019",
+    "backend/tests/helpers/offline-stress.js": "3483cdf9356728a8380d331dd1ea33da8a758a0bbb47f24b5720224db9f1e392",
+    "backend/tests/stress/offline-load.js": "7e4ae71ea47e3aa77b7e8f23d18f17a33ec8c1ef20595ef0746354979a684b1e",
+    "backend/tests/offline-stress-telemetry.test.js": "41cd6ec2047e7be51160bdb54b32121481d5e96939ee5c2dfe42bb2b6009cbee",
+    "docs/reviews/evidence/step1.7a-offline-v2/tier-100.json": "e2cac2e233c039bb1d90964a6e46fe62898596f48da1516afbd2e85446f1c68f",
+    "docs/reviews/evidence/step1.7a-offline-v4-final/tier-250.json": "71dfe9696636c3e4f1eddb6ac555c99b94e5a0111908c10db49173f4707284f1",
+    "docs/reviews/evidence/step1.7a-offline-v4-final/tier-250-serialization.json": "b7e98c176c9cef71c04687a2e8a6aa234c9eebbdc0c5c3485601b122966f6df4"
+  }
+}

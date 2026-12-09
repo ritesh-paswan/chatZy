@@ -1,0 +1,86 @@
+{
+  "version": "step1.7a-offline-v2",
+  "baselineCommit": "c69f8ccf119581c90e7ca34f6a9c793d7e590dca",
+  "oldArchiveSha256": "de8503def97e912c1e58eaa7c56d476be929944e41809911c5a2cafcca962b15",
+  "oldEvidenceHashes": {
+    "docs/reviews/evidence/step1.7a-offline/coverage-matrix.csv": "63d3defa27c402b425acf1144acb0506e8ec9f03533aefc76df241968a2ad55c",
+    "docs/reviews/evidence/step1.7a-offline/coverage-matrix.json": "5a2bc74462e61a8af2032d593c82f8cd94de21cbc29011abf09a0c603f2326b6",
+    "docs/reviews/evidence/step1.7a-offline/environment.json": "3205aa2c0c5b54eba4ca459295a43691ce75be319b5d977e8901307fc83be2ae",
+    "docs/reviews/evidence/step1.7a-offline/executed-test-labels.json": "b60a8d6093092845e67432291852edd195db5f121c50efa5a041028322e234e6",
+    "docs/reviews/evidence/step1.7a-offline/fault-matrix.json": "7c45229143ef98367780a494a8d219d397518a05432ed2f0479d0c4606e97518",
+    "docs/reviews/evidence/step1.7a-offline/plan-inventory.json": "9e490f362e60930a2780698b9e0c7afc4d9e0328752af8e328ca527a34fee21f",
+    "docs/reviews/evidence/step1.7a-offline/preservation.json": "92a191db1c7cb1ec2ec45e2b59a3bf77b78d156f5f6cb4068f0468cc75eebe01",
+    "docs/reviews/evidence/step1.7a-offline/privacy-scan.json": "22827864e51c864da473114c243d88d97506cde1e504eb12286cab4b97cc4323",
+    "docs/reviews/evidence/step1.7a-offline/regression-results.json": "8ce5eafb321ca5405093d7bb6a25a69ffdb746c144dd2302a4da73e32a818a85",
+    "docs/reviews/evidence/step1.7a-offline/settlement.json": "feea572ee5f6588641bf3a0cf942440f219332becb80d33984fc29c355f82f33",
+    "docs/reviews/evidence/step1.7a-offline/source-versions.json": "26e098578f37c82f446cfa4b0db34ddc60a8e9105ada7c0393aa83d54dc73433",
+    "docs/reviews/evidence/step1.7a-offline/syntax.json": "24fe3e68b713d71a2433149fc580031dd014d36be617a4e2d6d958a8e2e30b33",
+    "docs/reviews/evidence/step1.7a-offline/tier-10.json": "f25d2b87b0e400895f4725ea897a7139e332a5768bfba2514bfc6a7786b95bb8",
+    "docs/reviews/evidence/step1.7a-offline/tier-100.json": "0cfc63d4bb9532d51ad001fc66167d8aaf8bce4cdf4da61f5b3b08a18ef89e4a",
+    "docs/reviews/evidence/step1.7a-offline/tier-250.json": "1a5b9b42db9cfeab8fcc8015fd67e207e84c2e4c9bc533c2962a39b125fd5cee",
+    "docs/reviews/evidence/step1.7a-offline/tier-50.json": "e9b4b7f47df019758cccb4fd057b3998c4d826e0e8a9addb725deb730435282f",
+    "docs/reviews/evidence/step1.7a-offline/tier-summary.csv": "916d8a4cc99f714a359ef729d609d6435deac47cd088c7cd146bcd909c9675fe",
+    "docs/reviews/evidence/step1.7a-offline/uncertainty-and-retries.json": "a6fff94d57ab1fee8bd1f136740c649f8d04382ebef37ba9f5d339f34a8b487b"
+  },
+  "changes": [
+    {
+      "path": "backend/tests/helpers/stress-metrics.js",
+      "oldSha256": "904cbdb10bcd1e099d21490bc44a7e2b0f66b5350f757822d8285d189945468a",
+      "newSha256": "904cbdb10bcd1e099d21490bc44a7e2b0f66b5350f757822d8285d189945468a",
+      "description": "Byte-identical to independently reviewed source."
+    },
+    {
+      "path": "backend/tests/helpers/offline-stress.js",
+      "oldSha256": "ef4bbdd8da2e0f3d47d0db39f974842866aef17cc51e7bdfd24080aac60e0b05",
+      "newSha256": "ed03e3a84d659dd0163f80f83eac6e7e3f3cf4d5c4222baab544a86e53bbb670",
+      "description": "Test-instance read-only response correlation, real provider forwarding, direct gauge captures at operation/state/reconciliation boundaries, injected fault provenance, bounded diagnostic export, and version tag; original outcome counts, workload choices, phase durations, ceilings and cleanup unchanged."
+    },
+    {
+      "path": "backend/tests/offline-stress.test.js",
+      "oldSha256": "f843df0eb1c3d376e6ec373c2e9e5e8b0a9105c73242390565ad7acd18e6ffc7",
+      "newSha256": "b6df87b2024f8373f12bdfdb4f84a0a5cd2e216372fb5a3c0da565b4dcba1a36",
+      "description": "Two additional assertions, plus extraction of the bounded diagnostic list, require a diagnostic for every unexpected controlled-probe response and a demonstrated cause; all original assertions retained."
+    },
+    {
+      "path": "backend/tests/stress/offline-load.js",
+      "oldSha256": "72299551af60bc5b7db89f29148dfd3caecc0b14ad2f1bed3c09ec9b8dd01608",
+      "newSha256": "72299551af60bc5b7db89f29148dfd3caecc0b14ad2f1bed3c09ec9b8dd01608",
+      "description": "Byte-identical to independently reviewed source."
+    },
+    {
+      "path": "backend/tests/offline-stress-abort.test.js",
+      "oldSha256": "8f5e9a2d72ca6968528b068d24120b7094a081bd7ab63d7414ee92e044bd26e1",
+      "newSha256": "8f5e9a2d72ca6968528b068d24120b7094a081bd7ab63d7414ee92e044bd26e1",
+      "description": "Byte-identical to independently reviewed source."
+    },
+    {
+      "path": "backend/tests/helpers/stress-observer.js",
+      "oldSha256": null,
+      "newSha256": "28bc6837e2fc6a576206942c9e1593544626de961d93cc9ac7b7857324571d9c",
+      "description": "New bounded allowlisted response observer with private AsyncLocalStorage correlation and exact public gauge/current/peak reader; genuinely missing metrics explicitly UNKNOWN."
+    },
+    {
+      "path": "backend/tests/offline-stress-observer.test.js",
+      "oldSha256": null,
+      "newSha256": "4c6656e776132d6026e243295f75b53903e537e4395c1d9c4c2314d63a5a9d7b",
+      "description": "Ten new deterministic/privacy/bounds/concurrent-correlation/direct-gauge/real-loopback regressions."
+    }
+  ],
+  "sourceFrozenBeforeAllCorrectedTiers": true,
+  "protocol": {
+    "tiers": [
+      10,
+      50,
+      100,
+      250
+    ],
+    "warmupMs": 30000,
+    "steadyMs": 120000,
+    "churnMs": 60000,
+    "cleanupCeilingMs": 60000,
+    "rampSpacingMs": 110,
+    "abortRulesUnchanged": true,
+    "originalErrorClassificationUnchanged": true,
+    "productionChanges": false
+  }
+}

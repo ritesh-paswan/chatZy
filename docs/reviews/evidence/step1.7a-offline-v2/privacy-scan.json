@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "filesScanned": 46,
+  "configuredPrivateValueAndEncodingScan": true,
+  "credentialSignatureScan": true,
+  "rawIdentityAndEmailEvidenceScan": true,
+  "excludedArtifactScan": true,
+  "allIncludedTextWhitespaceCheck": true,
+  "findingCount": 0,
+  "findings": [],
+  "rawLogsTracesAndRecoveryManifestsIncluded": false,
+  "realUserDataIncluded": false,
+  "scanScope": "All seven source files, original and corrected evidence, updated report and authoritative plan. Private environment values/encodings supplied only in memory."
+}

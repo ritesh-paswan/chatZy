@@ -1,0 +1,438 @@
+--- reviewed-v1/backend/tests/helpers/offline-stress.js
++++ corrected-v2/backend/tests/helpers/offline-stress.js
+@@ -13,6 +13,7 @@
+ import { createInitialMatchmakingState, reduceMatchmakingState, canSubmitCommand } from '../../../frontend/src/matchmaking/state.js';
+ import { parseAcknowledgement, parseServerEvent } from '../../../frontend/src/matchmaking/protocol.js';
+ import { AbortGuard, boundedPush, distribution, seededRandom, PHASE_MS, MAX_OPERATIONS } from './stress-metrics.js';
++import { ResponseObservations, RecoveryObservations } from './stress-observer.js';
+ 
+ const ORIGIN = 'http://127.0.0.1:5173';
+ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+@@ -53,6 +54,8 @@
+     acknowledgements: [], outcomes: {}, recentOutcomes: [], lostAcknowledgements: 0, disconnects: 0, reconnects: 0,
+     connections: 0, peakConnections: 0, pendingRequests: 0, peakRequests: 0, faults: [], unexpectedTotal: 0, invariantChecks: 0, fatal: null };
+   let stopping = false, phase = 'setup';
++  const responseObservations = new ResponseObservations(), recoveryObservations = new RecoveryObservations();
++  let captureRecovery = () => {};
+   const fail = code => { stats.fatal ??= code; stopping = true; };
+   const originalGet = db.pool.getConnection.bind(db.pool);
+   db.pool.getConnection = async () => {
+@@ -71,7 +74,7 @@
+         let failed = false;
+         try { return await original(input, values); }
+         catch (error) { failed = true; throw error; }
+-        finally { depth--; stats.inFlightSQL--; boundedPush(stats.modelSQL, { at, ms: performance.now() - at, label, failed, phase }); }
++        finally { depth--; stats.inFlightSQL--; boundedPush(stats.modelSQL, { at, ms: performance.now() - at, label, failed, phase }); captureRecovery(); }
+       };
+     }
+     return connection;
+@@ -87,14 +90,44 @@
+     timers, id: nextId, randomIndex: random, autoStartEngine: true, rateLimitEnabled: true, shutdownTimeoutMs: PHASE_MS.cleanup });
+   const searches = new Map(), reservations = new Map(), activation = [], queue = { matched: [], cancelled: [], timeout: [], disconnected: [], censored: [] };
+   const state = runtime.engine.state;
++  captureRecovery = () => { try { return recoveryObservations.capture(runtime); } catch { fail('OBSERVATION_GAUGE_FAILURE'); } };
++  const handle = runtime.gateway.handle.bind(runtime.gateway);
++  runtime.gateway.handle = (receiver, event, payload, ack) => responseObservations.run(payload?.requestId, () => handle(receiver, event, payload, ack));
++  const account = state.account.bind(state);
++  state.account = (...args) => { const value = account(...args); responseObservations.accountRead(value); return value; };
++  const setAvailability = state.setAvailability.bind(state);
++  state.setAvailability = value => { const result = setAvailability(value); responseObservations.stateAvailability(value); captureRecovery(); return result; };
++  const join = runtime.engine.join.bind(runtime.engine);
++  runtime.engine.join = (...args) => {
++    responseObservations.joinStarted();
++    try {
++      const result = join(...args); responseObservations.joinReturned();
++      result.then(() => captureRecovery(), error => { responseObservations.joinFailed(error); captureRecovery(); });
++      return result;
++    } catch (error) { responseObservations.joinReturned(); responseObservations.joinFailed(error); throw error; }
++  };
++  const eligibility = runtime.repository.currentEligibility.bind(runtime.repository);
++  runtime.repository.currentEligibility = (...args) => {
++    responseObservations.eligibilityEntered(); const result = eligibility(...args);
++    result.then(() => captureRecovery(), error => { responseObservations.eligibilityFailed(error); captureRecovery(); }); return result;
++  };
++  const authorize = runtime.sessions.authorize.bind(runtime.sessions);
++  // The real provider is immutable. Decorate only the gateway's test-instance
++  // reference, forwarding the exact original promise and all other methods.
++  runtime.gateway.sessions = Object.freeze({ ...runtime.sessions, authorize(...args) {
++    const result = authorize(...args); result.then(value => responseObservations.authorized(value), () => {}); return result;
++  } });
++  const reconcile = runtime.coordinator.reconcilePending.bind(runtime.coordinator);
++  runtime.coordinator.reconcilePending = (...args) => { captureRecovery(); const result = reconcile(...args); captureRecovery();
++    result.then(() => captureRecovery(), () => captureRecovery()); return result; };
+   const finishSearch = (id, outcome) => { const entry = searches.get(id); if (entry && !entry.outcome) { entry.outcome = outcome; boundedPush(queue[outcome], performance.now() - entry.at); } };
+   const enqueue = state.enqueue.bind(state);
+-  state.enqueue = (...args) => { const result = enqueue(...args); if (result.code === 'JOINED') searches.set(result.search.searchId, { at: result.search.enqueuedAt }); return result; };
++  state.enqueue = (...args) => { responseObservations.enqueueEntered(); const result = enqueue(...args); if (result.code === 'JOINED') searches.set(result.search.searchId, { at: result.search.enqueuedAt }); captureRecovery(); return result; };
+   const reserve = state.reserve.bind(state);
+-  state.reserve = (...args) => { const result = reserve(...args); if (result) reservations.set(result.id, { at: performance.now(), captures: result.captures, published: false }); return result; };
++  state.reserve = (...args) => { const result = reserve(...args); if (result) reservations.set(result.id, { at: performance.now(), captures: result.captures, published: false }); captureRecovery(); return result; };
+   const publish = state.publish.bind(state);
+   state.publish = (...args) => { const result = publish(...args), observation = reservations.get(args[0]); assert.ok(observation); observation.published = true;
+-    boundedPush(activation, performance.now() - observation.at); for (const capture of observation.captures) finishSearch(capture.searchId, 'matched'); return result; };
++    boundedPush(activation, performance.now() - observation.at); for (const capture of observation.captures) finishSearch(capture.searchId, 'matched'); captureRecovery(); return result; };
+   const cancel = state.cancel.bind(state);
+   state.cancel = (id, searchId, reason) => { const result = cancel(id, searchId, reason); finishSearch(searchId, reason === 'search_timeout' ? 'timeout' : 'cancelled'); return result; };
+   const disconnect = state.disconnect.bind(state);
+@@ -142,15 +175,19 @@
+         : { requestId: nextId(), epoch: snapshot.epoch, knownRevision: snapshot.revision, ...params };
+     }
+     c.requests.add(payload.requestId);
++    const responseEntry = responseObservations.begin(payload.requestId, event, phase, c.view.snapshot?.availability);
++    captureRecovery();
+     const at = performance.now(); stats.pendingRequests++; stats.peakRequests = Math.max(stats.peakRequests, stats.pendingRequests);
+     const work = new Promise(resolve => {
+       c.socket.timeout(10_000).emit(event, payload, async (error, ack) => {
+         try {
+-          if (error) { stats.lostAcknowledgements++; stats.unexpectedTotal++; boundedPush(stats.recentOutcomes, 'unexpected', 1000); fail('UNEXPECTED_ACK_LOSS'); return resolve({ lost: true }); }
++          if (error) { stats.lostAcknowledgements++; stats.unexpectedTotal++; boundedPush(stats.recentOutcomes, 'unexpected', 1000); responseObservations.timeout(responseEntry, phase); fail('UNEXPECTED_ACK_LOSS'); return resolve({ lost: true }); }
+           parseAcknowledgement(ack); boundedPush(stats.acknowledgements, performance.now() - at);
+           stats.outcomes[ack.code] = (stats.outcomes[ack.code] ?? 0) + 1;
+           const outcome = ack.ok ? 'success' : expected.has(ack.code) ? 'policy' : controlledCodes.includes(ack.code) ? 'expected-fault' : 'unexpected';
+           if (outcome === 'unexpected') stats.unexpectedTotal++;
++          responseObservations.response(responseEntry, ack, outcome, controlledCodes.includes(ack.code), phase);
++          captureRecovery();
+           stats.recentOutcomes.push(outcome); if (stats.recentOutcomes.length > 100) stats.recentOutcomes.shift();
+           if (dropAck) { stats.lostAcknowledgements++; return resolve({ lost: true, payload }); }
+           if (delayAckMs) await sleep(delayAckMs);
+@@ -158,7 +195,7 @@
+           return resolve(ack);
+         } catch { stats.unexpectedTotal++; fail('ACK_CONTRACT_OR_CORRELATION'); resolve({ invalid: true }); }
+       });
+-    }).finally(() => { stats.pendingRequests--; inFlight.delete(work); });
++    }).finally(() => { stats.pendingRequests--; inFlight.delete(work); responseObservations.end(payload.requestId); captureRecovery(); });
+     inFlight.add(work); return work;
+   }
+   function invariants() {
+@@ -196,6 +233,7 @@
+     for (const name of ['reports', 'blocks', 'matches', 'sessions', 'otps', 'users']) for (const id of [...db.data[name].keys()]) db.data[name].delete(id);
+     for (const map of Object.values(db.data)) assert.equal(map.size, 0);
+     assert.equal(ownedTimers.size, 0); assert.equal(stats.inFlightSQL, 0); assert.equal(inFlight.size, 0);
++    assert.equal(responseObservations.pending, 0); captureRecovery();
+     await manifestTail; await fs.unlink(manifestPath); connections.clear(); active.clear();
+     return { drained: true, syntheticRowsRemaining: 0, modelLeases: db.stats.held, runtimeTimers: ownedTimers.size, requests: inFlight.size, sockets: runtime.io.engine.clientsCount, recoveryManifestRemoved: true, retainedAccountRecordsAtShutdown: receipt.engine.accounts };
+   }
+@@ -208,6 +246,7 @@
+     for (const timer of ownedTimers) clearTimeout(timer); ownedTimers.clear();
+   }
+   return { runtime, db, actors, stats, random, connect, command, active, connections, inFlight, ownedTimers, invariants, cleanup, disposeFailedModel,
++    responseObservations, recoveryObservations, captureRecovery,
+     dispatch: reduce, fail, get stopping() { return stopping; }, setPhase(value) { phase = value; }, manifestPath,
+     results: () => ({ activationMs: distribution(activation), queueMs: Object.fromEntries(Object.entries(queue).map(([k, v]) => [k, distribution(v)])),
+       attemptedPairings: reservations.size, successfulMatches: activation.length, failedPairings: [...reservations.values()].filter(r => !r.published).length }) };
+@@ -292,7 +331,7 @@
+   // Fail a real repository candidate read at its in-memory SQL boundary. The
+   // engine must stop selection/admission and recover via its existing backoff.
+   let injected = false;
+-  h.db.hooks.set('candidate:eligibility', () => { h.db.hooks.delete('candidate:eligibility'); injected = true; throw Object.assign(new Error('Controlled offline read failure'), { code: 'MODEL_READ_FAILURE' }); });
++  h.db.hooks.set('candidate:eligibility', () => { h.db.hooks.delete('candidate:eligibility'); injected = true; h.responseObservations.injectedCandidateFailure(); throw Object.assign(new Error('Controlled offline read failure'), { code: 'MODEL_READ_FAILURE' }); });
+   for (const c of h.active.values()) if (c.actor.index !== 0 && c.view.snapshot?.state === 'IDLE') await h.command(c, 'match:join');
+   await wait(() => injected); await wait(() => h.runtime.availability() === 'READY');
+   h.invariants(); done('candidate-read-failure-recovery', 'controlled failed model read; bounded recovery; no false activation');
+@@ -306,7 +345,7 @@
+   let cpuAt = process.cpuUsage(), windowAt = performance.now(), sqlAt = 0, nextSample = performance.now() + 1000, nextAction = 0, sampleNumber = 0;
+   const recordScenario = (name, expectedState, observed) => { assert.ok(observed, 'Scenario did not satisfy its expected outcome.'); scenarioResults.push({ name, expected: expectedState, observed: expectedState, result: 'PASS' }); };
+   const inspect = () => {
+-    h.invariants(); const at = performance.now(); if (at < nextSample) return; nextSample = at + 1000;
++    h.invariants(); h.captureRecovery(); const at = performance.now(); if (at < nextSample) return; nextSample = at + 1000;
+     const memory = process.memoryUsage(), g = h.runtime.engine.gauges(), admission = h.runtime.admission.snapshot();
+     const windowReady = at - windowAt >= 10_000; let cpu = null, lag = null, sql = null;
+     if (windowReady) {
+@@ -320,7 +359,8 @@
+     boundedPush(samples, { second: ++sampleNumber, elapsedMs: at - started, rss: memory.rss, heapUsed: memory.heapUsed, cpuOneCorePercent: cpu, eventLoopP95Ms: lag, modelSQLP95: sql,
+       slowModelWindows: guard.slowWindows, sockets: h.runtime.io.engine.clientsCount, queue: g.queued, heldAllocations: g.held, allocated: g.allocated, reservations: g.reservations,
+       reservationWorkers: g.reservationWorkers, commands: g.commands, engineTasks: g.tasks, runtimeTimers: h.ownedTimers.size, pendingRequests: h.stats.pendingRequests,
+-      clientAckCallbacks: [...h.connections].reduce((n, c) => n + Object.keys(c.socket.acks).length, 0), admission, candidateStatements: g.metrics.candidateStatements, passes: g.metrics.passes }, 400);
++      clientAckCallbacks: [...h.connections].reduce((n, c) => n + Object.keys(c.socket.acks).length, 0), admission, candidateStatements: g.metrics.candidateStatements, passes: g.metrics.passes,
++      recovery: h.recoveryObservations.current }, 400);
+   };
+   const sampler = setInterval(() => { try { inspect(); } catch { h.fail('SAFETY_INVARIANT'); } }, 1000);
+   async function workload(churn) {
+@@ -371,11 +411,12 @@
+     phases.push({ phase: 'cleanup', targetMs: PHASE_MS.cleanup, actualMs: performance.now() - at }); clearInterval(sampler); loop.disable();
+   }
+   if (h.stats.fatal) { verdict = 'FAIL'; errorCode ??= h.stats.fatal; }
+-  return { tier: count, seed, verdict, errorCode, persistence: 'in-memory SQL boundary; real SQL/network/locks NOT VERIFIED', durationMs: performance.now() - started,
++  return { measurementVersion: 'step1.7a-offline-v2', tier: count, seed, verdict, errorCode, persistence: 'in-memory SQL boundary; real SQL/network/locks NOT VERIFIED', durationMs: performance.now() - started,
+     resources: { postWarmupRSS: baselineRSS, afterCleanup: { rss: process.memoryUsage().rss, heapUsed: process.memoryUsage().heapUsed } },
+     modelStatementBudget: { total: MAX_OPERATIONS, reservedForCleanup: 4000 },
+     phases, ...h.results(), ackLatencyMs: distribution(h.stats.acknowledgements), modelSQLLatencyMs: distribution(h.stats.modelSQL.map(x => x.ms)),
+     outcomes: h.stats.outcomes, unexpectedErrors: h.stats.unexpectedTotal, unexpectedWindowDefinition: 'last 100 outcomes, minimum 50 for abort',
++    responseDiagnostics: h.responseObservations.result(), recoveryBacklog: h.recoveryObservations.result(),
+     lostAcknowledgements: h.stats.lostAcknowledgements, disconnects: h.stats.disconnects, reconnects: h.stats.reconnects,
+     modelOperations: h.stats.operationCounts, modelTransactions: h.stats.transactions, peakModelLeases: h.db.stats.peak, peakModelSQL: h.stats.peakSQL,
+     peakRequests: h.stats.peakRequests, peakConnections: h.stats.peakConnections, invariantChecks: h.stats.invariantChecks,
+--- reviewed-v1/backend/tests/offline-stress.test.js
++++ corrected-v2/backend/tests/offline-stress.test.js
+@@ -68,6 +68,9 @@
+     for (const actor of h.actors) { const c = await h.connect(actor); await h.command(c, 'match:join'); await new Promise(resolve => setTimeout(resolve, 110)); }
+     const results = await networkScenarios(h);
+     assert.equal(results.length, 7); assert.ok(results.every(r => r.result === 'PASS')); h.invariants(); assert.equal(h.stats.fatal, null);
++    const unexpected = h.responseObservations.result().unexpectedResponseCauses;
++    assert.equal(unexpected.length, h.stats.unexpectedTotal, 'Every unexpected response must retain its original count and diagnosis.');
++    assert.ok(unexpected.every(item => item.cause !== 'UNKNOWN'), 'The controlled read-outage scenario must have a demonstrated cause.');
+   } finally { try { assert.equal((await h.cleanup()).syntheticRowsRemaining, 0); } catch (error) { await h.disposeFailedModel(); throw error; } }
+ });
+ 
+--- /dev/null
++++ corrected-v2/backend/tests/helpers/stress-observer.js
+@@ -0,0 +1,140 @@
++import { AsyncLocalStorage } from 'node:async_hooks';
++import { performance } from 'node:perf_hooks';
++import { ACK_DEFINITIONS, CLIENT_EVENTS } from '../../../frontend/src/matchmaking/protocol.js';
++
++const phases = new Set(['setup', 'ramp', 'warmup', 'controlled-scenarios', 'steady', 'churn', 'cleanup']);
++const availability = value => ['READY', 'RECOVERING', 'DRAINING'].includes(value) ? value : 'UNKNOWN';
++const code = value => Object.hasOwn(ACK_DEFINITIONS, value ?? '') ? value : 'UNKNOWN';
++const missing = new Map();
++const unknown = reason => {
++  if (!missing.has(reason)) {
++    if (missing.size >= 64) throw new Error('OBSERVATION_REASON_BOUND');
++    missing.set(reason, Object.freeze({ value: 'UNKNOWN', reason }));
++  }
++  return missing.get(reason);
++};
++const count = (object, key, source) => Number.isSafeInteger(object?.[key]) && object[key] >= 0 ? object[key] : unknown(`${source}.${key} is not exposed as a nonnegative integer.`);
++
++/** Direct public observations. Similar-looking counters are never substituted. */
++export function readRecoveryGauges(runtime) {
++  const engine = runtime.engine.gauges(), coordinator = runtime.coordinator.gauges();
++  const session = runtime.fences.gauges(), recovery = runtime.fences.recoveryGauges();
++  const retryRecords = (records, total, source) => {
++    if (!Number.isSafeInteger(total) || records.length !== total || records.some(r => !Number.isSafeInteger(r.attempts) || r.attempts < 0)) return unknown(`${source} enumeration is incomplete or does not expose attempts.`);
++    return records.filter(r => r.attempts > 0).length;
++  };
++  return {
++    sessionUnknownDurable: count(session, 'unknown', 'SessionFences.gauges'),
++    safetyUnknownDurable: unknown('SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count.'),
++    engineUnknownDurable: unknown('MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts.'),
++    totalUnknownDurable: unknown('Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted.'),
++    coordinatorPendingReconciliation: count(coordinator, 'pendingOps', 'SafetyCoordinator.gauges'),
++    sessionPendingReconciliation: count(session, 'unknown', 'SessionFences.gauges'),
++    enginePendingReconciliation: unknown('MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists.'),
++    totalPendingReconciliation: unknown('No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed.'),
++    coordinatorPendingRetriedRecords: retryRecords(runtime.coordinator.unresolved({ limit: 1000 }), coordinator.pendingOps, 'SafetyCoordinator.unresolved'),
++    sessionPendingRetriedRecords: retryRecords(runtime.fences.unresolved({ limit: 1000 }), session.unknown, 'SessionFences.unresolved'),
++    coordinatorReconciliationAttempts: count(coordinator, 'attempts', 'SafetyCoordinator.gauges'),
++    sessionReconciliationAttempts: count(recovery, 'attempts', 'SessionFences.recoveryGauges'),
++    coordinatorRecoveryWorker: count(coordinator, 'workerActive', 'SafetyCoordinator.gauges'),
++    sessionActiveRecoveries: count(recovery, 'activeRecoveries', 'SessionFences.recoveryGauges'),
++    engineRecoveryRetries: unknown('MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries.'),
++    activeRetryExecutions: unknown('Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts.'),
++    heldAllocationObligations: count(engine, 'held', 'MatchingEngine.gauges'),
++    allocatedCapacity: count(engine, 'allocated', 'MatchingEngine.gauges'),
++    unknownOnlyAllocationObligations: unknown('Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders.')
++  };
++}
++
++export class RecoveryObservations {
++  current = {}; peak = {}; observations = 0;
++  capture(runtime) {
++    this.current = readRecoveryGauges(runtime); this.observations++;
++    for (const [key, value] of Object.entries(this.current)) {
++      if (this.peak[key]?.value === 'UNKNOWN') continue;
++      this.peak[key] = typeof value === 'number' ? Math.max(this.peak[key] ?? 0, value) : value;
++    }
++    return this.current;
++  }
++  result() { return { current: this.current, peak: this.peak, observations: this.observations,
++    peakDefinition: 'Maximum directly observed value at command, SQL, state, reconciliation and periodic boundaries; not a claim about unobserved private transitions.',
++    retryDefinition: 'PendingRetriedRecords counts complete public unresolved records with attempts > 0; cumulative Attempts and active recovery workers are separate direct gauges.' }; }
++}
++
++export class ResponseObservations {
++  #context = new AsyncLocalStorage(); #pending = new Map(); #at;
++  #faultActive = false; #faultAt = null;
++  responses = []; injectedFaults = []; overflow = false;
++  constructor({ now = () => performance.now(), maximum = 256 } = {}) {
++    if (typeof now !== 'function' || !Number.isInteger(maximum) || maximum < 1 || maximum > 256) throw new Error('Invalid observation bound.');
++    this.now = now; this.#at = now(); this.maximum = maximum;
++  }
++  begin(requestId, event, phase, clientAvailability) {
++    if (!CLIENT_EVENTS.includes(event) || !phases.has(phase)) throw new Error('Invalid observation alias.');
++    if (this.#pending.size >= 16) throw new Error('OBSERVATION_PENDING_BOUND');
++    const entry = { event, phase, clientAvailability: availability(clientAvailability), join: null, authorizationCode: null, eligibilityFailure: null };
++    this.#pending.set(requestId, entry); return entry;
++  }
++  end(requestId) { this.#pending.delete(requestId); }
++  get pending() { return this.#pending.size; }
++  run(requestId, callback) { return this.#context.run(this.#pending.get(requestId) ?? null, callback); }
++  context() { return this.#context.getStore(); }
++  injectedCandidateFailure() {
++    this.#faultActive = true; this.#faultAt = this.now() - this.#at;
++    if (this.injectedFaults.length >= 8) throw new Error('OBSERVATION_FAULT_BOUND');
++    this.injectedFaults.push({ fault: 'candidate-read-failure', observedAtMs: this.#faultAt });
++  }
++  stateAvailability(value) { if (value === 'READY') this.#faultActive = false; }
++  joinStarted() { const entry = this.context(); if (!entry) return;
++    entry.join = { inSynchronousCall: true, accountAvailability: null, eligibilityEntered: false, enqueueEntered: false,
++      failureCode: null, knownInjectedFaultAtEntry: this.#faultActive, injectedFaultAtMs: this.#faultAt }; }
++  accountRead(account) { const frame = this.context()?.join;
++    if (frame?.inSynchronousCall && frame.accountAvailability === null) frame.accountAvailability = availability(account?.availability); }
++  joinReturned() { const frame = this.context()?.join; if (frame) frame.inSynchronousCall = false; }
++  joinFailed(error) { const frame = this.context()?.join; if (frame) frame.failureCode = code(error?.code); }
++  eligibilityEntered() { const frame = this.context()?.join; if (frame) frame.eligibilityEntered = true; }
++  eligibilityFailed(error) { const entry = this.context(); if (entry) entry.eligibilityFailure = code(error?.code); }
++  enqueueEntered() { const frame = this.context()?.join; if (frame) frame.enqueueEntered = true; }
++  authorized(result) { const entry = this.context(); if (entry) entry.authorizationCode = result?.session ? 'AUTHORIZED' : code(result?.code); }
++  response(entry, acknowledgement, outcome, controlled, observedPhase = entry.phase) {
++    if (!CLIENT_EVENTS.includes(entry.event) || !phases.has(entry.phase)) throw new Error('Invalid observation alias.');
++    if (!phases.has(observedPhase)) throw new Error('Invalid observation phase.');
++    if (!['success', 'policy', 'expected-fault', 'unexpected'].includes(outcome)) throw new Error('Invalid outcome alias.');
++    if (acknowledgement.ok && outcome !== 'unexpected') return;
++    if (this.responses.length >= this.maximum) { this.overflow = true; throw new Error('OBSERVATION_RESPONSE_BOUND'); }
++    const join = entry.join;
++    let cause = 'UNKNOWN', knownInjectedFault = false, source = 'No matching public failure observation; not inferred from wall time.';
++    if (join?.failureCode === 'SERVICE_UNAVAILABLE' && ['RECOVERING', 'DRAINING'].includes(join.accountAvailability)
++      && !join.eligibilityEntered && !join.enqueueEntered) {
++      cause = 'ENGINE_JOIN_ACCOUNT_NOT_READY';
++      knownInjectedFault = join.knownInjectedFaultAtEntry;
++      source = 'MatchingEngine.join rejected its observed account-availability guard before currentEligibility/enqueue.';
++    } else if (entry.eligibilityFailure) {
++      cause = 'CURRENT_ELIGIBILITY_REJECTED'; source = 'Repository.currentEligibility rejected with the recorded safe code.';
++    } else if (entry.authorizationCode && entry.authorizationCode !== 'AUTHORIZED') {
++      cause = 'SESSION_AUTHORIZATION_DENIED'; source = 'SessionRuntime.authorize returned a safe denial code.';
++    } else if (controlled) {
++      cause = 'CONTROLLED_CONCURRENCY_RESPONSE'; source = 'Explicitly permitted error in the original concurrent Block/Leave probe; durability is not inferred.';
++    } else if (outcome === 'policy') {
++      cause = 'DOCUMENTED_POLICY_REJECTION'; source = 'Original harness policy-code allowlist; not a database fault claim.';
++    }
++    // Construct the export afresh: internal keys, raw payloads and identities
++    // cannot enter this bounded allowlisted observation.
++    const observation = { event: entry.event, code: code(acknowledgement.code), phase: entry.phase, observationPhase: observedPhase,
++      classification: controlled ? 'controlled' : 'uncontrolled', originalOutcome: outcome,
++      observedAtMs: this.now() - this.#at, knownInjectedFault, injectedFault: knownInjectedFault ? 'candidate-read-failure' : null,
++      cause, source, clientAvailabilityAtDispatch: entry.clientAvailability,
++      engineAccountAvailability: join?.accountAvailability ?? 'UNKNOWN',
++      authorizationCode: entry.authorizationCode ?? 'UNKNOWN', eligibilityFailureCode: entry.eligibilityFailure ?? null };
++    this.responses.push(observation); return observation;
++  }
++  result() { return { responses: this.responses, injectedFaults: this.injectedFaults, overflow: this.overflow,
++    unexpectedResponseCauses: this.responses.filter(r => r.originalOutcome === 'unexpected'),
++    privacy: 'Only fixed events/codes/phases/causes, numeric monotonic times and booleans; private correlation keys are never exported.',
++    classification: 'Original outcome/error-rate classification is unchanged even when an injected cause is identified.' }; }
++  timeout(entry, phase) {
++    const observation = this.response(entry, { ok: false, code: null }, 'unexpected', false, phase);
++    observation.cause = 'NO_ACK_OBSERVED'; observation.source = 'No acknowledgement received within the unchanged client wait; no server/database outcome inferred.';
++    return observation;
++  }
++}
+--- /dev/null
++++ corrected-v2/backend/tests/offline-stress-observer.test.js
+@@ -0,0 +1,116 @@
++import './helpers/unit-env.js';
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { readRecoveryGauges, RecoveryObservations, ResponseObservations } from './helpers/stress-observer.js';
++import { createStressRuntime, closeUnusedPool } from './helpers/offline-stress.js';
++
++after(closeUnusedPool);
++const ack = (code = 'SERVICE_UNAVAILABLE') => ({ code, ok: false });
++function runtimeDouble() {
++  const values = { held: 4, allocated: 7, pendingOps: 3, attempts: 9, unknown: 2, sessionAttempts: 5 };
++  return { values,
++    engine: { gauges: () => ({ held: values.held, allocated: values.allocated, jobs: 80 }) },
++    coordinator: { gauges: () => ({ pendingOps: values.pendingOps, attempts: values.attempts, workerActive: 1 }),
++      unresolved: () => Array.from({ length: values.pendingOps }, (_, n) => ({ attempts: n })) },
++    fences: { gauges: () => ({ unknown: values.unknown }), recoveryGauges: () => ({ attempts: values.sessionAttempts, activeRecoveries: 1 }),
++      unresolved: () => Array.from({ length: values.unknown }, (_, n) => ({ attempts: n })) }
++  };
++}
++
++test('Stress evidence: direct gauges distinguish unknown durability, pending reconciliation, actual retries and H allocations', () => {
++  const r = readRecoveryGauges(runtimeDouble());
++  assert.equal(r.sessionUnknownDurable, 2); assert.equal(r.coordinatorPendingReconciliation, 3);
++  assert.equal(r.coordinatorPendingRetriedRecords, 2); assert.equal(r.sessionPendingRetriedRecords, 1);
++  assert.equal(r.coordinatorReconciliationAttempts, 9); assert.equal(r.sessionReconciliationAttempts, 5);
++  assert.equal(r.heldAllocationObligations, 4); assert.equal(r.allocatedCapacity, 7);
++  for (const field of ['safetyUnknownDurable', 'engineUnknownDurable', 'totalUnknownDurable', 'enginePendingReconciliation', 'activeRetryExecutions', 'unknownOnlyAllocationObligations']) {
++    assert.equal(r[field].value, 'UNKNOWN'); assert.ok(r[field].reason.length > 30);
++  }
++});
++
++test('Stress evidence: current values return to zero while direct peaks remain; missing observations never become estimated peaks', () => {
++  const runtime = runtimeDouble(), observations = new RecoveryObservations(); observations.capture(runtime);
++  runtime.values.held = 6; observations.capture(runtime); runtime.values.held = 0; runtime.values.unknown = 0; observations.capture(runtime);
++  assert.equal(observations.result().current.heldAllocationObligations, 0); assert.equal(observations.result().peak.heldAllocationObligations, 6);
++  assert.equal(observations.result().peak.sessionUnknownDurable, 2);
++  runtime.values.held = undefined; observations.capture(runtime); runtime.values.held = 1; observations.capture(runtime);
++  assert.equal(observations.result().current.heldAllocationObligations, 1); assert.equal(observations.result().peak.heldAllocationObligations.value, 'UNKNOWN');
++});
++
++test('Stress evidence: incomplete retry enumeration stays UNKNOWN instead of using attempts or pendingOps as an estimate', () => {
++  const r = runtimeDouble(); r.coordinator.unresolved = () => [{ attempts: 50 }];
++  assert.equal(readRecoveryGauges(r).coordinatorPendingRetriedRecords.value, 'UNKNOWN');
++});
++
++test('Stress evidence: injected cause diagnosis preserves the original uncontrolled unexpected classification and monotonic clock', () => {
++  let time = 100; const observer = new ResponseObservations({ now: () => time });
++  const entry = observer.begin('private-key', 'match:join', 'controlled-scenarios', 'READY');
++  observer.injectedCandidateFailure(); observer.run('private-key', () => {
++    observer.joinStarted(); observer.accountRead({ availability: 'RECOVERING', userId: 'never-export' }); observer.joinReturned(); observer.joinFailed({ code: 'SERVICE_UNAVAILABLE' });
++  });
++  time = 123; const r = observer.response(entry, ack(), 'unexpected', false);
++  assert.equal(r.event, 'match:join'); assert.equal(r.code, 'SERVICE_UNAVAILABLE'); assert.equal(r.phase, 'controlled-scenarios');
++  assert.equal(r.classification, 'uncontrolled'); assert.equal(r.originalOutcome, 'unexpected'); assert.equal(r.observedAtMs, 23);
++  assert.equal(r.knownInjectedFault, true); assert.equal(r.cause, 'ENGINE_JOIN_ACCOUNT_NOT_READY');
++  assert.equal(observer.result().unexpectedResponseCauses.length, 1); observer.end('private-key'); assert.equal(observer.pending, 0);
++});
++
++test('Stress evidence: later SQL or an unobserved branch is not attributed to the pre-authorization availability guard', () => {
++  const o = new ResponseObservations(), e = o.begin('one', 'match:join', 'steady', 'READY');
++  o.run('one', () => { o.joinStarted(); o.accountRead({ availability: 'RECOVERING' }); o.eligibilityEntered(); o.joinReturned(); o.joinFailed({ code: 'SERVICE_UNAVAILABLE' }); });
++  assert.equal(o.response(e, ack(), 'unexpected', false).cause, 'UNKNOWN');
++  const second = o.begin('two', 'match:leave', 'churn', 'READY');
++  const response = o.response(second, ack(), 'expected-fault', true);
++  assert.equal(response.classification, 'controlled'); assert.equal(response.knownInjectedFault, false);
++});
++
++test('Stress evidence: concurrent asynchronous command contexts remain correlated without exporting their private keys', async () => {
++  const o = new ResponseObservations(); let release; const gate = new Promise(resolve => { release = resolve; });
++  const first = o.begin('first-private-request', 'match:join', 'steady', 'READY'), second = o.begin('second-private-request', 'match:leave', 'churn', 'READY');
++  const a = o.run('first-private-request', async () => { await gate; o.joinStarted(); o.accountRead({ availability: 'RECOVERING' }); o.joinReturned(); o.joinFailed({ code: 'SERVICE_UNAVAILABLE' }); });
++  await o.run('second-private-request', async () => { await Promise.resolve(); o.authorized({ code: 'SESSION_REVOKED', token: 'never-export' }); }); release(); await a;
++  assert.equal(o.response(first, ack(), 'unexpected', false).cause, 'ENGINE_JOIN_ACCOUNT_NOT_READY');
++  assert.equal(o.response(second, ack('SESSION_REVOKED'), 'unexpected', false).cause, 'SESSION_AUTHORIZATION_DENIED');
++  assert.doesNotMatch(JSON.stringify(o.result()), /first-private|second-private|never-export/);
++});
++
++test('Stress evidence: response storage is bounded and private payload, SQL, tokens and arbitrary values cannot be exported', () => {
++  const o = new ResponseObservations({ maximum: 1 }), e = o.begin('secret-request', 'match:join', 'ramp', 'secret-email');
++  o.response(e, { ...ack(), requestId: 'secret-request', token: 'secret-token', sql: 'secret-sql' }, 'unexpected', false);
++  assert.throws(() => o.response(e, ack(), 'unexpected', false), /OBSERVATION_RESPONSE_BOUND/); assert.equal(o.result().overflow, true);
++  assert.doesNotMatch(JSON.stringify(o.result()), /secret-/); assert.throws(() => new ResponseObservations({ maximum: 257 }));
++  assert.throws(() => o.begin('key', 'private-event', 'ramp', 'READY'));
++});
++
++test('Stress evidence: private pending correlation storage has a fixed ceiling and releases owned entries', () => {
++  const o = new ResponseObservations(); for (let n = 0; n < 16; n++) o.begin(String(n), 'match:join', 'steady', 'READY');
++  assert.throws(() => o.begin('overflow', 'match:join', 'steady', 'READY'), /OBSERVATION_PENDING_BOUND/);
++  for (let n = 0; n < 16; n++) o.end(String(n)); assert.equal(o.pending, 0);
++});
++
++test('Stress evidence: a missing acknowledgement is recorded without inventing its server code or durable result', () => {
++  const o = new ResponseObservations(), e = o.begin('private', 'safety:report', 'steady', 'READY');
++  const r = o.timeout(e, 'churn'); assert.equal(r.code, 'UNKNOWN'); assert.equal(r.cause, 'NO_ACK_OBSERVED');
++  assert.equal(r.phase, 'steady'); assert.equal(r.observationPhase, 'churn'); assert.equal(r.classification, 'uncontrolled');
++  assert.equal(r.knownInjectedFault, false); assert.doesNotMatch(JSON.stringify(o.result()), /rollback|committed/i);
++});
++
++test('Stress evidence: real gateway correlation identifies injected read-outage join rejection without suppressing the unexpected count', { timeout: 15000 }, async () => {
++  const h = await createStressRuntime({ count: 10, seed: 170705 });
++  try {
++    await h.runtime.start({ listen: true }); h.setPhase('controlled-scenarios');
++    const a = await h.connect(h.actors[0]), b = await h.connect(h.actors[1]), observer = await h.connect(h.actors[2]);
++    let injected = false;
++    h.db.hooks.set('candidate:eligibility', () => { h.db.hooks.delete('candidate:eligibility'); injected = true; h.responseObservations.injectedCandidateFailure(); throw new Error('Controlled model read failure'); });
++    await h.command(a, 'match:join'); await h.command(b, 'match:join');
++    const end = performance.now() + 5000;
++    while ((!injected || h.runtime.availability() !== 'RECOVERING') && performance.now() < end) await new Promise(resolve => setTimeout(resolve, 2));
++    assert.equal(injected, true); assert.equal(h.runtime.availability(), 'RECOVERING');
++    const before = h.stats.unexpectedTotal, result = await h.command(observer, 'match:join', {}, { raw: true });
++    assert.equal(result.code, 'SERVICE_UNAVAILABLE'); assert.equal(h.stats.unexpectedTotal, before + 1);
++    const last = h.responseObservations.result().unexpectedResponseCauses.at(-1);
++    assert.equal(last.cause, 'ENGINE_JOIN_ACCOUNT_NOT_READY'); assert.equal(last.knownInjectedFault, true);
++    assert.equal(last.classification, 'uncontrolled'); assert.equal(last.authorizationCode, 'AUTHORIZED');
++    assert.equal(h.recoveryObservations.result().current.sessionUnknownDurable, 0);
++  } finally { try { assert.equal((await h.cleanup()).drained, true); } catch (error) { await h.disposeFailedModel(); throw error; } }
++});

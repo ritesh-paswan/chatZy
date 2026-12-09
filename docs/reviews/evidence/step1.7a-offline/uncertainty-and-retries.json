@@ -1,0 +1,57 @@
+{
+  "definitions": "Caller uncertainty and verified end state; no inference from timeouts or aggregate wall-clock latency.",
+  "tiers": [
+    {
+      "tier": 10,
+      "callerUncertainServiceUnavailableResponses": 2,
+      "meaning": "SERVICE_UNAVAILABLE is not proof of rollback, COMMIT or a particular durability classification.",
+      "injectedAckLoss": 1,
+      "sameRequestIdRetryAttempts": 1,
+      "retryEvidence": "exact replay and one-model-row assertions in lost-ack-duplicate-exact-retry",
+      "unauthorizedNewGenerationReplayRejected": 1,
+      "unresolvedAtVerifiedCleanup": 0,
+      "cleanupEvidence": "assertZeroResidue: sessions.unknown, coordinator pending/worker, admission, transactions and runtime drainage",
+      "peakServerUnknownBacklog": "UNKNOWN (not exported)",
+      "peakServerRecoveryRetryBacklog": "UNKNOWN (not exported)"
+    },
+    {
+      "tier": 50,
+      "callerUncertainServiceUnavailableResponses": 2,
+      "meaning": "SERVICE_UNAVAILABLE is not proof of rollback, COMMIT or a particular durability classification.",
+      "injectedAckLoss": 1,
+      "sameRequestIdRetryAttempts": 1,
+      "retryEvidence": "exact replay and one-model-row assertions in lost-ack-duplicate-exact-retry",
+      "unauthorizedNewGenerationReplayRejected": 1,
+      "unresolvedAtVerifiedCleanup": 0,
+      "cleanupEvidence": "assertZeroResidue: sessions.unknown, coordinator pending/worker, admission, transactions and runtime drainage",
+      "peakServerUnknownBacklog": "UNKNOWN (not exported)",
+      "peakServerRecoveryRetryBacklog": "UNKNOWN (not exported)"
+    },
+    {
+      "tier": 100,
+      "callerUncertainServiceUnavailableResponses": 1,
+      "meaning": "SERVICE_UNAVAILABLE is not proof of rollback, COMMIT or a particular durability classification.",
+      "injectedAckLoss": 1,
+      "sameRequestIdRetryAttempts": 1,
+      "retryEvidence": "exact replay and one-model-row assertions in lost-ack-duplicate-exact-retry",
+      "unauthorizedNewGenerationReplayRejected": 1,
+      "unresolvedAtVerifiedCleanup": 0,
+      "cleanupEvidence": "assertZeroResidue: sessions.unknown, coordinator pending/worker, admission, transactions and runtime drainage",
+      "peakServerUnknownBacklog": "UNKNOWN (not exported)",
+      "peakServerRecoveryRetryBacklog": "UNKNOWN (not exported)"
+    },
+    {
+      "tier": 250,
+      "callerUncertainServiceUnavailableResponses": 2,
+      "meaning": "SERVICE_UNAVAILABLE is not proof of rollback, COMMIT or a particular durability classification.",
+      "injectedAckLoss": 1,
+      "sameRequestIdRetryAttempts": 1,
+      "retryEvidence": "exact replay and one-model-row assertions in lost-ack-duplicate-exact-retry",
+      "unauthorizedNewGenerationReplayRejected": 1,
+      "unresolvedAtVerifiedCleanup": 0,
+      "cleanupEvidence": "assertZeroResidue: sessions.unknown, coordinator pending/worker, admission, transactions and runtime drainage",
+      "peakServerUnknownBacklog": "UNKNOWN (not exported)",
+      "peakServerRecoveryRetryBacklog": "UNKNOWN (not exported)"
+    }
+  ]
+}

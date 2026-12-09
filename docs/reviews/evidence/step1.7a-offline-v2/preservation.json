@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "branch": "feature/phase1-step1.6",
+  "head": "c69f8ccf119581c90e7ca34f6a9c793d7e590dca",
+  "indexEmpty": true,
+  "indexByteIdentical": true,
+  "trackedDiffEmpty": true,
+  "originalProtectedFilesByteIdentical": 149,
+  "currentBaselineFilesChecked": 174,
+  "allowedExistingChanges": [
+    "backend/tests/helpers/offline-stress.js",
+    "backend/tests/offline-stress.test.js",
+    "docs/reviews/STEP1.7A-OFFLINE-STRESS-REPORT.md"
+  ],
+  "originalEvidenceFileCount": 18,
+  "originalEvidenceByteIdentical": true,
+  "frozenSourceFiles": 7,
+  "frozenSourceByteIdenticalAcrossAllCorrectedTiersAndFinalRegressions": true,
+  "authoritativeTestPlanByteIdentical": true,
+  "realEnvironmentsIgnoredAndUntracked": true,
+  "realEnvironmentsByteIdentical": true,
+  "normalMatchmakingEnabled": false,
+  "originalArchiveByteIdentical": true,
+  "originalArchiveSha256": "de8503def97e912c1e58eaa7c56d476be929944e41809911c5a2cafcca962b15",
+  "noStagingCommitPushMergeOrDeployment": true,
+  "unrelatedPatchByteIdenticalAndExcluded": true,
+  "trackedWhitespace": "PASS",
+  "gitStatusShort": [
+    "?? backend/tests/helpers/offline-stress.js",
+    "?? backend/tests/helpers/stress-metrics.js",
+    "?? backend/tests/helpers/stress-observer.js",
+    "?? backend/tests/offline-stress-abort.test.js",
+    "?? backend/tests/offline-stress-observer.test.js",
+    "?? backend/tests/offline-stress.test.js",
+    "?? backend/tests/stress/",
+    "?? chatzy-unit6.1-corrections.patch",
+    "?? docs/reviews/"
+  ]
+}

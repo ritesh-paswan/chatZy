@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "reportDate": "2026-12-09",
+  "timezone": "Asia/Calcutta",
+  "sourceHashes": {
+    "backend/tests/helpers/stress-metrics.js": "904cbdb10bcd1e099d21490bc44a7e2b0f66b5350f757822d8285d189945468a",
+    "backend/tests/helpers/offline-stress.js": "ed03e3a84d659dd0163f80f83eac6e7e3f3cf4d5c4222baab544a86e53bbb670",
+    "backend/tests/offline-stress.test.js": "b6df87b2024f8373f12bdfdb4f84a0a5cd2e216372fb5a3c0da565b4dcba1a36",
+    "backend/tests/stress/offline-load.js": "72299551af60bc5b7db89f29148dfd3caecc0b14ad2f1bed3c09ec9b8dd01608",
+    "backend/tests/offline-stress-abort.test.js": "8f5e9a2d72ca6968528b068d24120b7094a081bd7ab63d7414ee92e044bd26e1",
+    "backend/tests/helpers/stress-observer.js": "28bc6837e2fc6a576206942c9e1593544626de961d93cc9ac7b7857324571d9c",
+    "backend/tests/offline-stress-observer.test.js": "4c6656e776132d6026e243295f75b53903e537e4395c1d9c4c2314d63a5a9d7b"
+  },
+  "finalGates": [
+    {
+      "label": "backend-final",
+      "command": [
+        "npm",
+        "--prefix",
+        "backend",
+        "test"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 35097,
+      "tests": 762,
+      "passed": 762,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "label": "frontend-final",
+      "command": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 34324,
+      "tests": 89,
+      "passed": 89,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "label": "chromium-final",
+      "command": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "test:e2e",
+        "--",
+        "--trace",
+        "on",
+        "--output",
+        "<private-temp-output>"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 184430,
+      "tests": 50,
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "label": "build-final",
+      "command": [
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2180,
+      "tests": null,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  ],
+  "focusedDevelopmentHistory": [
+    {
+      "label": "observer-focused",
+      "exitCode": 1,
+      "passed": 8,
+      "failed": 3,
+      "historicalDevelopmentProbe": true,
+      "durationMs": 773
+    },
+    {
+      "label": "observer-focused-corrected",
+      "exitCode": 0,
+      "passed": 11,
+      "failed": 0,
+      "historicalDevelopmentProbe": true,
+      "durationMs": 15555
+    },
+    {
+      "label": "diagnosis-completeness",
+      "exitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "historicalDevelopmentProbe": true,
+      "durationMs": 14908
+    },
+    {
+      "label": "observer-release",
+      "exitCode": 0,
+      "passed": 10,
+      "failed": 0,
+      "historicalDevelopmentProbe": true,
+      "durationMs": 698
+    }
+  ],
+  "initialFailure": "Three constructor-only failures attempted to assign an immutable real session provider method. Only the test adapter was corrected to forward the original provider via the gateway reference. No runtime started; private failure manifests retained.",
+  "allFinalRegressionGatesPassed": true,
+  "liveDatabaseAccess": false,
+  "externalConnectionsBlocked": true,
+  "sequentialExecution": true,
+  "requiredTestsDisabledOrWeakened": false
+}

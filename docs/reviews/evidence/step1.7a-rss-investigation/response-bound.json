@@ -1,0 +1,886 @@
+{
+  "diagnostic": "step1.7a-rss",
+  "version": 1,
+  "mode": "response-bound",
+  "operations": 256,
+  "node": "v25.6.1",
+  "v8": "14.1.146.11-node.19",
+  "workloadMs": 3.2850000000000037,
+  "cpuMs": {
+    "user": 0,
+    "system": 0
+  },
+  "checksum": 256,
+  "naturalGC": {
+    "count": 0,
+    "durationMs": 0,
+    "numericKindCounts": {}
+  },
+  "networkConnections": 0,
+  "liveDatabaseAccess": false,
+  "socketsCreated": 0,
+  "fullTierExecuted": false,
+  "forcedGC": false,
+  "ceilings": {
+    "operations": 256,
+    "elapsedMs": 20000,
+    "absoluteRSSMiB": 512,
+    "rssGrowthMiB": 128,
+    "samples": 32
+  },
+  "scope": "Isolated fixed-size units, not acceptance workload or a root-cause attribution. Startup/imports precede initial memory snapshot. Peaks are observed snapshots only; no extrapolated allocation byte count.",
+  "extra": {
+    "pending": 0,
+    "responseCount": 256,
+    "serializedObservationBytes": 241457,
+    "overflowRejected": true
+  },
+  "samples": [
+    {
+      "phase": "before-setup",
+      "completed": 0,
+      "monotonicMs": 0.7667000000000002,
+      "rss": 55123968,
+      "heapTotal": 9048064,
+      "heapUsed": 6040056,
+      "external": 2365374,
+      "arrayBuffers": 77269,
+      "heapSizeLimit": 4496293888,
+      "totalPhysicalHeap": 9048064,
+      "nativeContexts": 2,
+      "detachedContexts": 0,
+      "heapSpaces": [
+        {
+          "name": "read_only_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_space",
+          "size": 2097152,
+          "used": 428288,
+          "physical": 2097152
+        },
+        {
+          "name": "old_space",
+          "size": 4718592,
+          "used": 4238512,
+          "physical": 4718592
+        },
+        {
+          "name": "code_space",
+          "size": 524288,
+          "used": 144640,
+          "physical": 524288
+        },
+        {
+          "name": "shared_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_space",
+          "size": 1572864,
+          "used": 1126800,
+          "physical": 1572864
+        },
+        {
+          "name": "shared_trusted_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "large_object_space",
+          "size": 135168,
+          "used": 131088,
+          "physical": 135168
+        },
+        {
+          "name": "code_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        }
+      ]
+    },
+    {
+      "phase": "after-setup",
+      "completed": 0,
+      "monotonicMs": 1.1377999999999986,
+      "rss": 55148544,
+      "heapTotal": 9048064,
+      "heapUsed": 6083128,
+      "external": 2365374,
+      "arrayBuffers": 77269,
+      "heapSizeLimit": 4496293888,
+      "totalPhysicalHeap": 9048064,
+      "nativeContexts": 2,
+      "detachedContexts": 0,
+      "heapSpaces": [
+        {
+          "name": "read_only_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_space",
+          "size": 2097152,
+          "used": 440424,
+          "physical": 2097152
+        },
+        {
+          "name": "old_space",
+          "size": 4718592,
+          "used": 4241872,
+          "physical": 4718592
+        },
+        {
+          "name": "code_space",
+          "size": 524288,
+          "used": 144640,
+          "physical": 524288
+        },
+        {
+          "name": "shared_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_space",
+          "size": 1572864,
+          "used": 1127528,
+          "physical": 1572864
+        },
+        {
+          "name": "shared_trusted_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "large_object_space",
+          "size": 135168,
+          "used": 131088,
+          "physical": 135168
+        },
+        {
+          "name": "code_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        }
+      ]
+    },
+    {
+      "phase": "work-batch",
+      "completed": 52,
+      "monotonicMs": 3.0595,
+      "rss": 55349248,
+      "heapTotal": 9048064,
+      "heapUsed": 6946200,
+      "external": 2365390,
+      "arrayBuffers": 77285,
+      "heapSizeLimit": 4496293888,
+      "totalPhysicalHeap": 9048064,
+      "nativeContexts": 2,
+      "detachedContexts": 0,
+      "heapSpaces": [
+        {
+          "name": "read_only_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_space",
+          "size": 2097152,
+          "used": 586376,
+          "physical": 2097152
+        },
+        {
+          "name": "old_space",
+          "size": 4718592,
+          "used": 4266080,
+          "physical": 4718592
+        },
+        {
+          "name": "code_space",
+          "size": 524288,
+          "used": 189376,
+          "physical": 524288
+        },
+        {
+          "name": "shared_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_space",
+          "size": 1572864,
+          "used": 1142488,
+          "physical": 1572864
+        },
+        {
+          "name": "shared_trusted_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "large_object_space",
+          "size": 135168,
+          "used": 131088,
+          "physical": 135168
+        },
+        {
+          "name": "code_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        }
+      ]
+    },
+    {
+      "phase": "work-batch",
+      "completed": 104,
+      "monotonicMs": 3.4609000000000023,
+      "rss": 55369728,
+      "heapTotal": 9048064,
+      "heapUsed": 6449560,
+      "external": 2365390,
+      "arrayBuffers": 77285,
+      "heapSizeLimit": 4496293888,
+      "totalPhysicalHeap": 9048064,
+      "nativeContexts": 2,
+      "detachedContexts": 0,
+      "heapSpaces": [
+        {
+          "name": "read_only_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_space",
+          "size": 2097152,
+          "used": 722560,
+          "physical": 2097152
+        },
+        {
+          "name": "old_space",
+          "size": 4718592,
+          "used": 4266128,
+          "physical": 4718592
+        },
+        {
+          "name": "code_space",
+          "size": 524288,
+          "used": 189376,
+          "physical": 524288
+        },
+        {
+          "name": "shared_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_space",
+          "size": 1572864,
+          "used": 1142488,
+          "physical": 1572864
+        },
+        {
+          "name": "shared_trusted_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "large_object_space",
+          "size": 135168,
+          "used": 131088,
+          "physical": 135168
+        },
+        {
+          "name": "code_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        }
+      ]
+    },
+    {
+      "phase": "work-batch",
+      "completed": 156,
+      "monotonicMs": 3.845100000000002,
+      "rss": 55382016,
+      "heapTotal": 9048064,
+      "heapUsed": 6591872,
+      "external": 2365390,
+      "arrayBuffers": 77285,
+      "heapSizeLimit": 4496293888,
+      "totalPhysicalHeap": 9048064,
+      "nativeContexts": 2,
+      "detachedContexts": 0,
+      "heapSpaces": [
+        {
+          "name": "read_only_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_space",
+          "size": 2097152,
+          "used": 860672,
+          "physical": 2097152
+        },
+        {
+          "name": "old_space",
+          "size": 4718592,
+          "used": 4266248,
+          "physical": 4718592
+        },
+        {
+          "name": "code_space",
+          "size": 524288,
+          "used": 191040,
+          "physical": 524288
+        },
+        {
+          "name": "shared_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_space",
+          "size": 1572864,
+          "used": 1144904,
+          "physical": 1572864
+        },
+        {
+          "name": "shared_trusted_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "large_object_space",
+          "size": 135168,
+          "used": 131088,
+          "physical": 135168
+        },
+        {
+          "name": "code_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        }
+      ]
+    },
+    {
+      "phase": "work-batch",
+      "completed": 208,
+      "monotonicMs": 4.109000000000002,
+      "rss": 55382016,
+      "heapTotal": 9048064,
+      "heapUsed": 6726920,
+      "external": 2365390,
+      "arrayBuffers": 77285,
+      "heapSizeLimit": 4496293888,
+      "totalPhysicalHeap": 9048064,
+      "nativeContexts": 2,
+      "detachedContexts": 0,
+      "heapSpaces": [
+        {
+          "name": "read_only_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_space",
+          "size": 2097152,
+          "used": 995720,
+          "physical": 2097152
+        },
+        {
+          "name": "old_space",
+          "size": 4718592,
+          "used": 4266248,
+          "physical": 4718592
+        },
+        {
+          "name": "code_space",
+          "size": 524288,
+          "used": 191040,
+          "physical": 524288
+        },
+        {
+          "name": "shared_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_space",
+          "size": 1572864,
+          "used": 1144904,
+          "physical": 1572864
+        },
+        {
+          "name": "shared_trusted_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "large_object_space",
+          "size": 135168,
+          "used": 131088,
+          "physical": 135168
+        },
+        {
+          "name": "code_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        }
+      ]
+    },
+    {
+      "phase": "work-batch",
+      "completed": 256,
+      "monotonicMs": 4.464399999999998,
+      "rss": 55517184,
+      "heapTotal": 9310208,
+      "heapUsed": 7414624,
+      "external": 2365390,
+      "arrayBuffers": 77285,
+      "heapSizeLimit": 4496293888,
+      "totalPhysicalHeap": 9310208,
+      "nativeContexts": 2,
+      "detachedContexts": 0,
+      "heapSpaces": [
+        {
+          "name": "read_only_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_space",
+          "size": 2359296,
+          "used": 1124960,
+          "physical": 2359296
+        },
+        {
+          "name": "old_space",
+          "size": 4718592,
+          "used": 4457264,
+          "physical": 4718592
+        },
+        {
+          "name": "code_space",
+          "size": 524288,
+          "used": 325536,
+          "physical": 524288
+        },
+        {
+          "name": "shared_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_space",
+          "size": 1572864,
+          "used": 1377856,
+          "physical": 1572864
+        },
+        {
+          "name": "shared_trusted_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "large_object_space",
+          "size": 135168,
+          "used": 131088,
+          "physical": 135168
+        },
+        {
+          "name": "code_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        }
+      ]
+    },
+    {
+      "phase": "after-work-and-release",
+      "completed": 256,
+      "monotonicMs": 7.387799999999999,
+      "rss": 55836672,
+      "heapTotal": 10076160,
+      "heapUsed": 7134296,
+      "external": 2365390,
+      "arrayBuffers": 77285,
+      "heapSizeLimit": 4496293888,
+      "totalPhysicalHeap": 10076160,
+      "nativeContexts": 2,
+      "detachedContexts": 0,
+      "heapSpaces": [
+        {
+          "name": "read_only_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_space",
+          "size": 2359296,
+          "used": 1144576,
+          "physical": 2359296
+        },
+        {
+          "name": "old_space",
+          "size": 4980736,
+          "used": 4271624,
+          "physical": 4980736
+        },
+        {
+          "name": "code_space",
+          "size": 524288,
+          "used": 194688,
+          "physical": 524288
+        },
+        {
+          "name": "shared_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_space",
+          "size": 1835008,
+          "used": 1153152,
+          "physical": 1835008
+        },
+        {
+          "name": "shared_trusted_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_large_object_space",
+          "size": 241664,
+          "used": 241480,
+          "physical": 241664
+        },
+        {
+          "name": "large_object_space",
+          "size": 135168,
+          "used": 131088,
+          "physical": 135168
+        },
+        {
+          "name": "code_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        }
+      ]
+    },
+    {
+      "phase": "after-passive-idle",
+      "completed": 256,
+      "monotonicMs": 1517.9601,
+      "rss": 55906304,
+      "heapTotal": 10076160,
+      "heapUsed": 7159840,
+      "external": 2365390,
+      "arrayBuffers": 77285,
+      "heapSizeLimit": 4496293888,
+      "totalPhysicalHeap": 10076160,
+      "nativeContexts": 2,
+      "detachedContexts": 0,
+      "heapSpaces": [
+        {
+          "name": "read_only_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_space",
+          "size": 2359296,
+          "used": 1159576,
+          "physical": 2359296
+        },
+        {
+          "name": "old_space",
+          "size": 4980736,
+          "used": 4465912,
+          "physical": 4980736
+        },
+        {
+          "name": "code_space",
+          "size": 524288,
+          "used": 325920,
+          "physical": 524288
+        },
+        {
+          "name": "shared_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_space",
+          "size": 1835008,
+          "used": 1345728,
+          "physical": 1835008
+        },
+        {
+          "name": "shared_trusted_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "new_large_object_space",
+          "size": 241664,
+          "used": 241480,
+          "physical": 241664
+        },
+        {
+          "name": "large_object_space",
+          "size": 135168,
+          "used": 131088,
+          "physical": 135168
+        },
+        {
+          "name": "code_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "shared_trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        },
+        {
+          "name": "trusted_large_object_space",
+          "size": 0,
+          "used": 0,
+          "physical": 0
+        }
+      ]
+    }
+  ]
+}

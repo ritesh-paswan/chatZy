@@ -1,0 +1,17 @@
+{
+  "nodeVersion": "v25.6.1",
+  "platform": "win32",
+  "arch": "x64",
+  "branch": "feature/phase1-step1.6",
+  "head": "c69f8ccf119581c90e7ca34f6a9c793d7e590dca",
+  "files": {
+    "backend/tests/helpers/stress-metrics.js": "904cbdb10bcd1e099d21490bc44a7e2b0f66b5350f757822d8285d189945468a",
+    "backend/tests/helpers/stress-observer.js": "7ae3cf3931beeb85b17b9178f149bc8f58961b99cfb75be7f98b1a6822947058",
+    "backend/tests/helpers/offline-stress.js": "b650b0630ea62aae80bfb93566e00dcd20f2a30a12cd74003f893f7651da11d1",
+    "backend/tests/stress/offline-load.js": "7e4ae71ea47e3aa77b7e8f23d18f17a33ec8c1ef20595ef0746354979a684b1e",
+    "backend/tests/offline-stress-telemetry.test.js": "a3d002ce05f99b15f023f85e45ce3122bc5491835fe9013ddd1baac759f7336f",
+    "docs/reviews/evidence/step1.7a-offline-v2/tier-100.json": "e2cac2e233c039bb1d90964a6e46fe62898596f48da1516afbd2e85446f1c68f",
+    "docs/reviews/evidence/step1.7a-offline-v3-diag/tier-250.json": "f28e27593ec519d168577691f1db43e02cbee217a5e63b990596471502e176f2",
+    "docs/reviews/evidence/step1.7a-offline-v3-diag/tier-250-serialization.json": "4306e73c87abfb3335d0d7a0c042234aa11c1a5331f05a84377a288db00f0b4a"
+  }
+}

@@ -1,0 +1,4285 @@
+{
+  "runIdentity": {
+    "measurementVersion": "step1.7a-offline-v3-telemetry",
+    "tier": 250,
+    "seed": 386531578,
+    "verdict": "PASS",
+    "errorCode": null,
+    "diagnosticFailureCodes": [],
+    "durationMs": 253562.0255,
+    "sampleCount": 208,
+    "samplesTruncatedAt400": false
+  },
+  "comparisonWithV2": {
+    "v2Verdict": "FAIL",
+    "v2ErrorCode": "RSS_GROWTH",
+    "v2BaselineRssBytes": 138301440,
+    "v2BaselineRssMiB": 131.8945,
+    "v2PeakOrAbortRssBytes": 273498112,
+    "v2PeakOrAbortRssMiB": 260.8281,
+    "v2RssGrowthAtAbortMiB": 128.9336,
+    "v3BaselineRssBytes": 319156224,
+    "v3BaselineRssMiB": 304.3711,
+    "v3PeakRssBytes": 323088384,
+    "v3PeakRssMiB": 308.1211,
+    "v3PeakGrowthAboveBaselineBytes": 3932160,
+    "v3PeakGrowthAboveBaselineMiB": 3.75,
+    "v3PeakRssSecond": 149,
+    "v3PeakRssPhase": "steady",
+    "rssGrowthLimitMiB": 128,
+    "rssAbsoluteLimitMiB": 512
+  },
+  "baselineMemory": {
+    "rssBytes": 319156224,
+    "rssMiB": 304.3711,
+    "heapUsedBytes": 110723856,
+    "heapUsedMiB": 105.5945,
+    "heapTotalBytes": 248475648,
+    "heapTotalMiB": 236.9648,
+    "externalBytes": 5053970,
+    "externalMiB": 4.8198,
+    "arrayBuffersBytes": 1167682,
+    "arrayBuffersMiB": 1.1136,
+    "nonHeapTotalExternalRssBytes": 65626606,
+    "nonHeapTotalExternalRssMiB": 62.5864
+  },
+  "peakObservedSamples": {
+    "peakRss": {
+      "second": 149,
+      "elapsedMs": 193264.92369999998,
+      "phase": "steady",
+      "memory": {
+        "rssBytes": 323088384,
+        "rssMiB": 308.1211,
+        "heapUsedBytes": 161073904,
+        "heapUsedMiB": 153.612,
+        "heapTotalBytes": 256077824,
+        "heapTotalMiB": 244.2148,
+        "externalBytes": 6209921,
+        "externalMiB": 5.9222,
+        "arrayBuffersBytes": 2323633,
+        "arrayBuffersMiB": 2.216,
+        "nonHeapTotalExternalRssBytes": 60800639,
+        "nonHeapTotalExternalRssMiB": 57.984
+      },
+      "v8Heap": {
+        "totalHeapSize": 256077824,
+        "totalHeapSizeExecutable": 4718592,
+        "totalPhysicalSize": 256077824,
+        "totalAvailableSize": 4336038416,
+        "usedHeapSize": 161077688,
+        "heapSizeLimit": 4496293888,
+        "mallocedMemory": 548912,
+        "peakMallocedMemory": 4785568,
+        "totalAllocatedBytes": 4942789112,
+        "externalMemory": 6209921,
+        "nativeContexts": 2,
+        "detachedContexts": 0,
+        "spacesOverflow": false,
+        "spacesOverflowReasonCode": null,
+        "heapSpaces": [
+          {
+            "name": "read_only_space",
+            "size": 0,
+            "used": 0,
+            "available": 0,
+            "physical": 0
+          },
+          {
+            "name": "new_space",
+            "size": 133169152,
+            "used": 41631848,
+            "available": 25472920,
+            "physical": 133169152
+          },
+          {
+            "name": "old_space",
+            "size": 112459776,
+            "used": 110974216,
+            "available": 1277456,
+            "physical": 112459776
+          },
+          {
+            "name": "code_space",
+            "size": 4718592,
+            "used": 4213120,
+            "available": 504896,
+            "physical": 4718592
+          },
+          {
+            "name": "shared_space",
+            "size": 0,
+            "used": 0,
+            "available": 0,
+            "physical": 0
+          },
+          {
+            "name": "trusted_space",
+            "size": 5242880,
+            "used": 3783728,
+            "available": 1457296,
+            "physical": 5242880
+          },
+          {
+            "name": "shared_trusted_space",
+            "size": 0,
+            "used": 0,
+            "available": 0,
+            "physical": 0
+          },
+          {
+            "name": "new_large_object_space",
+            "size": 0,
+            "used": 0,
+            "available": 67108864,
+            "physical": 0
+          },
+          {
+            "name": "large_object_space",
+            "size": 487424,
+            "used": 475696,
+            "available": 0,
+            "physical": 487424
+          },
+          {
+            "name": "code_large_object_space",
+            "size": 0,
+            "used": 0,
+            "available": 0,
+            "physical": 0
+          },
+          {
+            "name": "shared_large_object_space",
+            "size": 0,
+            "used": 0,
+            "available": 0,
+            "physical": 0
+          },
+          {
+            "name": "shared_trusted_large_object_space",
+            "size": 0,
+            "used": 0,
+            "available": 0,
+            "physical": 0
+          },
+          {
+            "name": "trusted_large_object_space",
+            "size": 0,
+            "used": 0,
+            "available": 0,
+            "physical": 0
+          }
+        ]
+      }
+    },
+    "peakHeapUsed": {
+      "second": 149,
+      "elapsedMs": 193264.92369999998,
+      "phase": "steady",
+      "memory": {
+        "rssBytes": 323088384,
+        "rssMiB": 308.1211,
+        "heapUsedBytes": 161073904,
+        "heapUsedMiB": 153.612,
+        "heapTotalBytes": 256077824,
+        "heapTotalMiB": 244.2148,
+        "externalBytes": 6209921,
+        "externalMiB": 5.9222,
+        "arrayBuffersBytes": 2323633,
+        "arrayBuffersMiB": 2.216,
+        "nonHeapTotalExternalRssBytes": 60800639,
+        "nonHeapTotalExternalRssMiB": 57.984
+      }
+    },
+    "peakHeapTotal": {
+      "second": 147,
+      "elapsedMs": 152107.7317,
+      "phase": "steady",
+      "memory": {
+        "rssBytes": 323055616,
+        "rssMiB": 308.0898,
+        "heapUsedBytes": 128582704,
+        "heapUsedMiB": 122.626,
+        "heapTotalBytes": 256077824,
+        "heapTotalMiB": 244.2148,
+        "externalBytes": 6209591,
+        "externalMiB": 5.9219,
+        "arrayBuffersBytes": 2323303,
+        "arrayBuffersMiB": 2.2157,
+        "nonHeapTotalExternalRssBytes": 60768201,
+        "nonHeapTotalExternalRssMiB": 57.9531
+      }
+    },
+    "peakExternal": {
+      "second": 123,
+      "elapsedMs": 127585.8034,
+      "phase": "steady",
+      "memory": {
+        "rssBytes": 321937408,
+        "rssMiB": 307.0234,
+        "heapUsedBytes": 92509168,
+        "heapUsedMiB": 88.2236,
+        "heapTotalBytes": 239300608,
+        "heapTotalMiB": 228.2148,
+        "externalBytes": 6970281,
+        "externalMiB": 6.6474,
+        "arrayBuffersBytes": 2147456,
+        "arrayBuffersMiB": 2.048,
+        "nonHeapTotalExternalRssBytes": 75666519,
+        "nonHeapTotalExternalRssMiB": 72.1612
+      }
+    },
+    "peakArrayBuffers": {
+      "second": 141,
+      "elapsedMs": 146081.2427,
+      "phase": "steady",
+      "memory": {
+        "rssBytes": 322490368,
+        "rssMiB": 307.5508,
+        "heapUsedBytes": 146690064,
+        "heapUsedMiB": 139.8945,
+        "heapTotalBytes": 246902784,
+        "heapTotalMiB": 235.4648,
+        "externalBytes": 6662305,
+        "externalMiB": 6.3537,
+        "arrayBuffersBytes": 2776017,
+        "arrayBuffersMiB": 2.6474,
+        "nonHeapTotalExternalRssBytes": 68925279,
+        "nonHeapTotalExternalRssMiB": 65.7323
+      }
+    }
+  },
+  "phaseSummary": {
+    "ramp": {
+      "sampleCount": 27,
+      "seconds": [
+        1,
+        27
+      ],
+      "startMemory": {
+        "rssBytes": 113897472,
+        "rssMiB": 108.6211,
+        "heapUsedBytes": 36100616,
+        "heapUsedMiB": 34.4282,
+        "heapTotalBytes": 57634816,
+        "heapTotalMiB": 54.9648,
+        "externalBytes": 4843812,
+        "externalMiB": 4.6194,
+        "arrayBuffersBytes": 957564,
+        "arrayBuffersMiB": 0.9132,
+        "nonHeapTotalExternalRssBytes": 51418844,
+        "nonHeapTotalExternalRssMiB": 49.0368
+      },
+      "endMemory": {
+        "rssBytes": 303136768,
+        "rssMiB": 289.0938,
+        "heapUsedBytes": 157153264,
+        "heapUsedMiB": 149.873,
+        "heapTotalBytes": 241922048,
+        "heapTotalMiB": 230.7148,
+        "externalBytes": 4102926,
+        "externalMiB": 3.9129,
+        "arrayBuffersBytes": 216638,
+        "arrayBuffersMiB": 0.2066,
+        "nonHeapTotalExternalRssBytes": 57111794,
+        "nonHeapTotalExternalRssMiB": 54.4661
+      },
+      "maxRssMiB": 289.0938,
+      "minRssMiB": 108.6211,
+      "maxHeapUsedMiB": 149.873,
+      "maxHeapTotalMiB": 230.7148,
+      "maxExternalMiB": 4.6194,
+      "maxArrayBuffersMiB": 0.9132,
+      "maxGrowthAboveBaselineMiB": -15.2773,
+      "endRetention": {
+        "clientsAndSockets": {
+          "activeClientWrappers": 244,
+          "historicalClientWrappers": 244,
+          "serverSockets": 244,
+          "gatewayConnections": 244,
+          "totalClientConnects": 244,
+          "clientDisconnects": 0,
+          "clientReconnects": 0
+        },
+        "requestHistory": {
+          "clientRequestHistoryEntries": 244,
+          "gatewayLedgerEntries": 244,
+          "gatewayLedgerAccounts": 244,
+          "gatewayRateTrackedAccounts": 244,
+          "gatewayRateTrackedConnections": 244
+        },
+        "searchAndReservation": {
+          "searchObservations": 244,
+          "reservationObservations": 120,
+          "activationTimingSamples": 120,
+          "queueOutcomeSamples": 240,
+          "reservedIdentityPoolTotal": 20000,
+          "reservedIdentitiesConsumed": 848,
+          "manifestReportIntents": 0
+        },
+        "diagnosticsAndSamples": {
+          "recoveryObservationCaptures": 9141,
+          "retainedPeriodicSamples": 26,
+          "responseDiagnosticEntries": 0,
+          "responseInjectedFaultEntries": 0,
+          "responsePendingCorrelationEntries": 0,
+          "recentOutcomeEntries": 100,
+          "ackTimingEntries": 244
+        },
+        "sqlModelAndQueries": {
+          "modelUserRows": 250,
+          "modelSessionRows": 250,
+          "modelMatchRows": 120,
+          "modelBlockRows": 500,
+          "modelReportRows": 0,
+          "modelOtpRows": 0,
+          "modelPrivateLogRingEntries": 64,
+          "admittedQueryHistoryEntries": 4986,
+          "directQueryHistoryEntries": 0,
+          "modelSQLTimingEntries": 6680
+        },
+        "pendingWorkAndAllocations": {
+          "pendingClientRequests": 0,
+          "inFlightPromises": 0,
+          "inFlightSQL": 0,
+          "heldModelLeases": 0,
+          "clientAckCallbacks": 0,
+          "engineQueued": 4,
+          "engineHeld": 0,
+          "engineAllocated": 4,
+          "engineReservations": 0,
+          "engineReservationWorkers": 0,
+          "engineCommands": 0,
+          "engineTasks": 0,
+          "engineMatches": 120,
+          "engineRetainedAccounts": 244,
+          "coordinatorPendingOps": 0,
+          "coordinatorUnresolvedPairs": 0,
+          "coordinatorUnresolvedReports": 0,
+          "sessionFenceContexts": 0,
+          "sessionFenceUnknown": 0,
+          "activeRooms": 120
+        },
+        "runtimeTimers": {
+          "harnessOwnedTimers": 1,
+          "engineSchedulerTimers": 1,
+          "untrackedProcessTimers": {
+            "value": "UNKNOWN",
+            "reasonCode": "UNTRACKED_PROCESS_TIMERS_UNOBSERVABLE",
+            "reason": "Node, HTTP keepAlive, and Socket.IO/Engine.IO internal timers outside injected harness timers are not publicly enumerable."
+          }
+        },
+        "unobservableMetrics": {
+          "nativeAndOsPageAttributionBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "NATIVE_OS_PAGE_ATTRIBUTION_UNAVAILABLE",
+            "reason": "Process RSS mixes V8 heap pages, native allocator fragmentation, code/stacks, and Windows working-set residency without per-subsystem page attribution."
+          },
+          "retainedClosureAndPromiseGraphBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "HEAP_RETAINER_GRAPH_UNAVAILABLE",
+            "reason": "Exact retained byte sizes of closures, promise reactions, and JS subgraphs are unavailable without a V8 heap snapshot."
+          },
+          "socketTransportBuffersBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "SOCKET_TRANSPORT_BUFFERS_UNAVAILABLE",
+            "reason": "Engine.IO and ws internal parser and socket write/read buffers do not expose aggregate byte counters."
+          }
+        }
+      },
+      "endV8HeapSummary": {
+        "totalHeapSizeMiB": 230.7148,
+        "totalPhysicalSizeMiB": 230.7148,
+        "totalAvailableSizeMiB": 4157.7495,
+        "usedHeapSizeMiB": 149.8766,
+        "mallocedMemoryMiB": 0.5235,
+        "peakMallocedMemoryMiB": 3.7131,
+        "totalAllocatedBytes": 1511419664,
+        "externalMemoryMiB": 3.9129,
+        "nativeContexts": 2,
+        "detachedContexts": 0,
+        "spacesOverflow": false,
+        "heapSpaces": [
+          {
+            "name": "read_only_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "new_space",
+            "sizeMiB": 108.25,
+            "usedMiB": 29.7601,
+            "availableMiB": 34.236,
+            "physicalMiB": 108.25
+          },
+          {
+            "name": "old_space",
+            "sizeMiB": 113.25,
+            "usedMiB": 112.3662,
+            "availableMiB": 0.7769,
+            "physicalMiB": 113.25
+          },
+          {
+            "name": "code_space",
+            "sizeMiB": 4,
+            "usedMiB": 3.2778,
+            "availableMiB": 0.7217,
+            "physicalMiB": 4
+          },
+          {
+            "name": "shared_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "trusted_space",
+            "sizeMiB": 4.75,
+            "usedMiB": 4.0198,
+            "availableMiB": 0.7289,
+            "physicalMiB": 4.75
+          },
+          {
+            "name": "shared_trusted_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "new_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 64,
+            "physicalMiB": 0
+          },
+          {
+            "name": "large_object_space",
+            "sizeMiB": 0.4648,
+            "usedMiB": 0.4537,
+            "availableMiB": 0,
+            "physicalMiB": 0.4648
+          },
+          {
+            "name": "code_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "shared_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "shared_trusted_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "trusted_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          }
+        ]
+      }
+    },
+    "warmup": {
+      "sampleCount": 29,
+      "seconds": [
+        28,
+        56
+      ],
+      "startMemory": {
+        "rssBytes": 316174336,
+        "rssMiB": 301.5273,
+        "heapUsedBytes": 51487272,
+        "heapUsedMiB": 49.1021,
+        "heapTotalBytes": 236679168,
+        "heapTotalMiB": 225.7148,
+        "externalBytes": 4074367,
+        "externalMiB": 3.8856,
+        "arrayBuffersBytes": 188079,
+        "arrayBuffersMiB": 0.1794,
+        "nonHeapTotalExternalRssBytes": 75420801,
+        "nonHeapTotalExternalRssMiB": 71.9269
+      },
+      "endMemory": {
+        "rssBytes": 319127552,
+        "rssMiB": 304.3438,
+        "heapUsedBytes": 76258232,
+        "heapUsedMiB": 72.7255,
+        "heapTotalBytes": 248475648,
+        "heapTotalMiB": 236.9648,
+        "externalBytes": 4584731,
+        "externalMiB": 4.3723,
+        "arrayBuffersBytes": 698443,
+        "arrayBuffersMiB": 0.6661,
+        "nonHeapTotalExternalRssBytes": 66067173,
+        "nonHeapTotalExternalRssMiB": 63.0066
+      },
+      "maxRssMiB": 304.3438,
+      "minRssMiB": 301.4492,
+      "maxHeapUsedMiB": 108.6528,
+      "maxHeapTotalMiB": 236.9648,
+      "maxExternalMiB": 5.0639,
+      "maxArrayBuffersMiB": 1.3577,
+      "maxGrowthAboveBaselineMiB": -0.0273,
+      "endRetention": {
+        "clientsAndSockets": {
+          "activeClientWrappers": 250,
+          "historicalClientWrappers": 250,
+          "serverSockets": 250,
+          "gatewayConnections": 250,
+          "totalClientConnects": 250,
+          "clientDisconnects": 0,
+          "clientReconnects": 0
+        },
+        "requestHistory": {
+          "clientRequestHistoryEntries": 268,
+          "gatewayLedgerEntries": 268,
+          "gatewayLedgerAccounts": 250,
+          "gatewayRateTrackedAccounts": 250,
+          "gatewayRateTrackedConnections": 250
+        },
+        "searchAndReservation": {
+          "searchObservations": 258,
+          "reservationObservations": 128,
+          "activationTimingSamples": 128,
+          "queueOutcomeSamples": 257,
+          "reservedIdentityPoolTotal": 20000,
+          "reservedIdentitiesConsumed": 910,
+          "manifestReportIntents": 0
+        },
+        "diagnosticsAndSamples": {
+          "recoveryObservationCaptures": 10631,
+          "retainedPeriodicSamples": 55,
+          "responseDiagnosticEntries": 0,
+          "responseInjectedFaultEntries": 0,
+          "responsePendingCorrelationEntries": 0,
+          "recentOutcomeEntries": 100,
+          "ackTimingEntries": 268
+        },
+        "sqlModelAndQueries": {
+          "modelUserRows": 250,
+          "modelSessionRows": 250,
+          "modelMatchRows": 128,
+          "modelBlockRows": 500,
+          "modelReportRows": 0,
+          "modelOtpRows": 0,
+          "modelPrivateLogRingEntries": 64,
+          "admittedQueryHistoryEntries": 5618,
+          "directQueryHistoryEntries": 0,
+          "modelSQLTimingEntries": 7486
+        },
+        "pendingWorkAndAllocations": {
+          "pendingClientRequests": 0,
+          "inFlightPromises": 0,
+          "inFlightSQL": 0,
+          "heldModelLeases": 0,
+          "clientAckCallbacks": 0,
+          "engineQueued": 1,
+          "engineHeld": 0,
+          "engineAllocated": 1,
+          "engineReservations": 0,
+          "engineReservationWorkers": 0,
+          "engineCommands": 0,
+          "engineTasks": 0,
+          "engineMatches": 114,
+          "engineRetainedAccounts": 250,
+          "coordinatorPendingOps": 0,
+          "coordinatorUnresolvedPairs": 0,
+          "coordinatorUnresolvedReports": 0,
+          "sessionFenceContexts": 0,
+          "sessionFenceUnknown": 0,
+          "activeRooms": 114
+        },
+        "runtimeTimers": {
+          "harnessOwnedTimers": 1,
+          "engineSchedulerTimers": 1,
+          "untrackedProcessTimers": {
+            "value": "UNKNOWN",
+            "reasonCode": "UNTRACKED_PROCESS_TIMERS_UNOBSERVABLE",
+            "reason": "Node, HTTP keepAlive, and Socket.IO/Engine.IO internal timers outside injected harness timers are not publicly enumerable."
+          }
+        },
+        "unobservableMetrics": {
+          "nativeAndOsPageAttributionBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "NATIVE_OS_PAGE_ATTRIBUTION_UNAVAILABLE",
+            "reason": "Process RSS mixes V8 heap pages, native allocator fragmentation, code/stacks, and Windows working-set residency without per-subsystem page attribution."
+          },
+          "retainedClosureAndPromiseGraphBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "HEAP_RETAINER_GRAPH_UNAVAILABLE",
+            "reason": "Exact retained byte sizes of closures, promise reactions, and JS subgraphs are unavailable without a V8 heap snapshot."
+          },
+          "socketTransportBuffersBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "SOCKET_TRANSPORT_BUFFERS_UNAVAILABLE",
+            "reason": "Engine.IO and ws internal parser and socket write/read buffers do not expose aggregate byte counters."
+          }
+        }
+      },
+      "endV8HeapSummary": {
+        "totalHeapSizeMiB": 236.9648,
+        "totalPhysicalSizeMiB": 236.9648,
+        "totalAvailableSizeMiB": 4225.137,
+        "usedHeapSizeMiB": 72.7291,
+        "mallocedMemoryMiB": 0.5235,
+        "peakMallocedMemoryMiB": 4.2765,
+        "totalAllocatedBytes": 2432864800,
+        "externalMemoryMiB": 4.3723,
+        "nativeContexts": 2,
+        "detachedContexts": 0,
+        "spacesOverflow": false,
+        "heapSpaces": [
+          {
+            "name": "read_only_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "new_space",
+            "sizeMiB": 118,
+            "usedMiB": 7.9257,
+            "availableMiB": 56.0704,
+            "physicalMiB": 118
+          },
+          {
+            "name": "old_space",
+            "sizeMiB": 109.5,
+            "usedMiB": 56.3065,
+            "availableMiB": 53.0766,
+            "physicalMiB": 109.5
+          },
+          {
+            "name": "code_space",
+            "sizeMiB": 4.25,
+            "usedMiB": 3.6932,
+            "availableMiB": 0.5562,
+            "physicalMiB": 4.25
+          },
+          {
+            "name": "shared_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "trusted_space",
+            "sizeMiB": 4.75,
+            "usedMiB": 4.3509,
+            "availableMiB": 0.3977,
+            "physicalMiB": 4.75
+          },
+          {
+            "name": "shared_trusted_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "new_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 64,
+            "physicalMiB": 0
+          },
+          {
+            "name": "large_object_space",
+            "sizeMiB": 0.4648,
+            "usedMiB": 0.4537,
+            "availableMiB": 0,
+            "physicalMiB": 0.4648
+          },
+          {
+            "name": "code_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "shared_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "shared_trusted_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "trusted_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          }
+        ]
+      }
+    },
+    "controlled-scenarios": {
+      "sampleCount": 13,
+      "seconds": [
+        57,
+        69
+      ],
+      "startMemory": {
+        "rssBytes": 320937984,
+        "rssMiB": 306.0703,
+        "heapUsedBytes": 109870864,
+        "heapUsedMiB": 104.781,
+        "heapTotalBytes": 249286656,
+        "heapTotalMiB": 237.7383,
+        "externalBytes": 6075538,
+        "externalMiB": 5.7941,
+        "arrayBuffersBytes": 2189250,
+        "arrayBuffersMiB": 2.0878,
+        "nonHeapTotalExternalRssBytes": 65575790,
+        "nonHeapTotalExternalRssMiB": 62.5379
+      },
+      "endMemory": {
+        "rssBytes": 320688128,
+        "rssMiB": 305.832,
+        "heapUsedBytes": 79652080,
+        "heapUsedMiB": 75.9621,
+        "heapTotalBytes": 228552704,
+        "heapTotalMiB": 217.9648,
+        "externalBytes": 5598207,
+        "externalMiB": 5.3389,
+        "arrayBuffersBytes": 1711919,
+        "arrayBuffersMiB": 1.6326,
+        "nonHeapTotalExternalRssBytes": 86537217,
+        "nonHeapTotalExternalRssMiB": 82.5283
+      },
+      "maxRssMiB": 306.2852,
+      "minRssMiB": 303.8984,
+      "maxHeapUsedMiB": 124.6244,
+      "maxHeapTotalMiB": 238.2383,
+      "maxExternalMiB": 5.7941,
+      "maxArrayBuffersMiB": 2.0878,
+      "maxGrowthAboveBaselineMiB": 1.9141,
+      "endRetention": {
+        "clientsAndSockets": {
+          "activeClientWrappers": 250,
+          "historicalClientWrappers": 253,
+          "serverSockets": 250,
+          "gatewayConnections": 250,
+          "totalClientConnects": 253,
+          "clientDisconnects": 3,
+          "clientReconnects": 2
+        },
+        "requestHistory": {
+          "clientRequestHistoryEntries": 313,
+          "gatewayLedgerEntries": 311,
+          "gatewayLedgerAccounts": 250,
+          "gatewayRateTrackedAccounts": 165,
+          "gatewayRateTrackedConnections": 250
+        },
+        "searchAndReservation": {
+          "searchObservations": 291,
+          "reservationObservations": 142,
+          "activationTimingSamples": 142,
+          "queueOutcomeSamples": 287,
+          "reservedIdentityPoolTotal": 20000,
+          "reservedIdentitiesConsumed": 1032,
+          "manifestReportIntents": 3
+        },
+        "diagnosticsAndSamples": {
+          "recoveryObservationCaptures": 11856,
+          "retainedPeriodicSamples": 68,
+          "responseDiagnosticEntries": 3,
+          "responseInjectedFaultEntries": 1,
+          "responsePendingCorrelationEntries": 0,
+          "recentOutcomeEntries": 100,
+          "ackTimingEntries": 314
+        },
+        "sqlModelAndQueries": {
+          "modelUserRows": 250,
+          "modelSessionRows": 250,
+          "modelMatchRows": 142,
+          "modelBlockRows": 500,
+          "modelReportRows": 3,
+          "modelOtpRows": 0,
+          "modelPrivateLogRingEntries": 64,
+          "admittedQueryHistoryEntries": 6290,
+          "directQueryHistoryEntries": 0,
+          "modelSQLTimingEntries": 8360
+        },
+        "pendingWorkAndAllocations": {
+          "pendingClientRequests": 0,
+          "inFlightPromises": 0,
+          "inFlightSQL": 0,
+          "heldModelLeases": 0,
+          "clientAckCallbacks": 0,
+          "engineQueued": 4,
+          "engineHeld": 0,
+          "engineAllocated": 4,
+          "engineReservations": 0,
+          "engineReservationWorkers": 0,
+          "engineCommands": 0,
+          "engineTasks": 0,
+          "engineMatches": 123,
+          "engineRetainedAccounts": 250,
+          "coordinatorPendingOps": 0,
+          "coordinatorUnresolvedPairs": 0,
+          "coordinatorUnresolvedReports": 0,
+          "sessionFenceContexts": 0,
+          "sessionFenceUnknown": 0,
+          "activeRooms": 123
+        },
+        "runtimeTimers": {
+          "harnessOwnedTimers": 1,
+          "engineSchedulerTimers": 1,
+          "untrackedProcessTimers": {
+            "value": "UNKNOWN",
+            "reasonCode": "UNTRACKED_PROCESS_TIMERS_UNOBSERVABLE",
+            "reason": "Node, HTTP keepAlive, and Socket.IO/Engine.IO internal timers outside injected harness timers are not publicly enumerable."
+          }
+        },
+        "unobservableMetrics": {
+          "nativeAndOsPageAttributionBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "NATIVE_OS_PAGE_ATTRIBUTION_UNAVAILABLE",
+            "reason": "Process RSS mixes V8 heap pages, native allocator fragmentation, code/stacks, and Windows working-set residency without per-subsystem page attribution."
+          },
+          "retainedClosureAndPromiseGraphBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "HEAP_RETAINER_GRAPH_UNAVAILABLE",
+            "reason": "Exact retained byte sizes of closures, promise reactions, and JS subgraphs are unavailable without a V8 heap snapshot."
+          },
+          "socketTransportBuffersBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "SOCKET_TRANSPORT_BUFFERS_UNAVAILABLE",
+            "reason": "Engine.IO and ws internal parser and socket write/read buffers do not expose aggregate byte counters."
+          }
+        }
+      },
+      "endV8HeapSummary": {
+        "totalHeapSizeMiB": 217.9648,
+        "totalPhysicalSizeMiB": 217.9648,
+        "totalAvailableSizeMiB": 4222.9536,
+        "usedHeapSizeMiB": 75.9658,
+        "mallocedMemoryMiB": 0.6395,
+        "peakMallocedMemoryMiB": 4.2765,
+        "totalAllocatedBytes": 2711161384,
+        "externalMemoryMiB": 5.3389,
+        "nativeContexts": 2,
+        "detachedContexts": 0,
+        "spacesOverflow": false,
+        "heapSpaces": [
+          {
+            "name": "read_only_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "new_space",
+            "sizeMiB": 117,
+            "usedMiB": 40.9318,
+            "availableMiB": 23.0643,
+            "physicalMiB": 117
+          },
+          {
+            "name": "old_space",
+            "sizeMiB": 91.5,
+            "usedMiB": 28.2397,
+            "availableMiB": 63.197,
+            "physicalMiB": 91.5
+          },
+          {
+            "name": "code_space",
+            "sizeMiB": 4.25,
+            "usedMiB": 3.3419,
+            "availableMiB": 0.9076,
+            "physicalMiB": 4.25
+          },
+          {
+            "name": "shared_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "trusted_space",
+            "sizeMiB": 4.75,
+            "usedMiB": 2.9997,
+            "availableMiB": 1.7486,
+            "physicalMiB": 4.75
+          },
+          {
+            "name": "shared_trusted_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "new_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 64,
+            "physicalMiB": 0
+          },
+          {
+            "name": "large_object_space",
+            "sizeMiB": 0.4648,
+            "usedMiB": 0.4537,
+            "availableMiB": 0,
+            "physicalMiB": 0.4648
+          },
+          {
+            "name": "code_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "shared_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "shared_trusted_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "trusted_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          }
+        ]
+      }
+    },
+    "steady": {
+      "sampleCount": 80,
+      "seconds": [
+        70,
+        149
+      ],
+      "startMemory": {
+        "rssBytes": 320098304,
+        "rssMiB": 305.2695,
+        "heapUsedBytes": 80922592,
+        "heapUsedMiB": 77.1738,
+        "heapTotalBytes": 228552704,
+        "heapTotalMiB": 217.9648,
+        "externalBytes": 5495827,
+        "externalMiB": 5.2412,
+        "arrayBuffersBytes": 1609539,
+        "arrayBuffersMiB": 1.535,
+        "nonHeapTotalExternalRssBytes": 86049773,
+        "nonHeapTotalExternalRssMiB": 82.0635
+      },
+      "endMemory": {
+        "rssBytes": 323088384,
+        "rssMiB": 308.1211,
+        "heapUsedBytes": 161073904,
+        "heapUsedMiB": 153.612,
+        "heapTotalBytes": 256077824,
+        "heapTotalMiB": 244.2148,
+        "externalBytes": 6209921,
+        "externalMiB": 5.9222,
+        "arrayBuffersBytes": 2323633,
+        "arrayBuffersMiB": 2.216,
+        "nonHeapTotalExternalRssBytes": 60800639,
+        "nonHeapTotalExternalRssMiB": 57.984
+      },
+      "maxRssMiB": 308.1211,
+      "minRssMiB": 304.668,
+      "maxHeapUsedMiB": 153.612,
+      "maxHeapTotalMiB": 244.2148,
+      "maxExternalMiB": 6.6474,
+      "maxArrayBuffersMiB": 2.6474,
+      "maxGrowthAboveBaselineMiB": 3.75,
+      "endRetention": {
+        "clientsAndSockets": {
+          "activeClientWrappers": 250,
+          "historicalClientWrappers": 253,
+          "serverSockets": 250,
+          "gatewayConnections": 250,
+          "totalClientConnects": 253,
+          "clientDisconnects": 3,
+          "clientReconnects": 2
+        },
+        "requestHistory": {
+          "clientRequestHistoryEntries": 352,
+          "gatewayLedgerEntries": 98,
+          "gatewayLedgerAccounts": 58,
+          "gatewayRateTrackedAccounts": 32,
+          "gatewayRateTrackedConnections": 250
+        },
+        "searchAndReservation": {
+          "searchObservations": 318,
+          "reservationObservations": 157,
+          "activationTimingSamples": 157,
+          "queueOutcomeSamples": 318,
+          "reservedIdentityPoolTotal": 20000,
+          "reservedIdentitiesConsumed": 1143,
+          "manifestReportIntents": 3
+        },
+        "diagnosticsAndSamples": {
+          "recoveryObservationCaptures": 15026,
+          "retainedPeriodicSamples": 148,
+          "responseDiagnosticEntries": 3,
+          "responseInjectedFaultEntries": 1,
+          "responsePendingCorrelationEntries": 0,
+          "recentOutcomeEntries": 100,
+          "ackTimingEntries": 353
+        },
+        "sqlModelAndQueries": {
+          "modelUserRows": 250,
+          "modelSessionRows": 250,
+          "modelMatchRows": 157,
+          "modelBlockRows": 500,
+          "modelReportRows": 3,
+          "modelOtpRows": 0,
+          "modelPrivateLogRingEntries": 64,
+          "admittedQueryHistoryEntries": 7463,
+          "directQueryHistoryEntries": 0,
+          "modelSQLTimingEntries": 9845
+        },
+        "pendingWorkAndAllocations": {
+          "pendingClientRequests": 0,
+          "inFlightPromises": 0,
+          "inFlightSQL": 0,
+          "heldModelLeases": 0,
+          "clientAckCallbacks": 0,
+          "engineQueued": 0,
+          "engineHeld": 0,
+          "engineAllocated": 0,
+          "engineReservations": 0,
+          "engineReservationWorkers": 0,
+          "engineCommands": 0,
+          "engineTasks": 0,
+          "engineMatches": 110,
+          "engineRetainedAccounts": 250,
+          "coordinatorPendingOps": 0,
+          "coordinatorUnresolvedPairs": 0,
+          "coordinatorUnresolvedReports": 0,
+          "sessionFenceContexts": 0,
+          "sessionFenceUnknown": 0,
+          "activeRooms": 110
+        },
+        "runtimeTimers": {
+          "harnessOwnedTimers": 1,
+          "engineSchedulerTimers": 1,
+          "untrackedProcessTimers": {
+            "value": "UNKNOWN",
+            "reasonCode": "UNTRACKED_PROCESS_TIMERS_UNOBSERVABLE",
+            "reason": "Node, HTTP keepAlive, and Socket.IO/Engine.IO internal timers outside injected harness timers are not publicly enumerable."
+          }
+        },
+        "unobservableMetrics": {
+          "nativeAndOsPageAttributionBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "NATIVE_OS_PAGE_ATTRIBUTION_UNAVAILABLE",
+            "reason": "Process RSS mixes V8 heap pages, native allocator fragmentation, code/stacks, and Windows working-set residency without per-subsystem page attribution."
+          },
+          "retainedClosureAndPromiseGraphBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "HEAP_RETAINER_GRAPH_UNAVAILABLE",
+            "reason": "Exact retained byte sizes of closures, promise reactions, and JS subgraphs are unavailable without a V8 heap snapshot."
+          },
+          "socketTransportBuffersBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "SOCKET_TRANSPORT_BUFFERS_UNAVAILABLE",
+            "reason": "Engine.IO and ws internal parser and socket write/read buffers do not expose aggregate byte counters."
+          }
+        }
+      },
+      "endV8HeapSummary": {
+        "totalHeapSizeMiB": 244.2148,
+        "totalPhysicalSizeMiB": 244.2148,
+        "totalAvailableSizeMiB": 4135.1685,
+        "usedHeapSizeMiB": 153.6157,
+        "mallocedMemoryMiB": 0.5235,
+        "peakMallocedMemoryMiB": 4.5639,
+        "totalAllocatedBytes": 4942789112,
+        "externalMemoryMiB": 5.9222,
+        "nativeContexts": 2,
+        "detachedContexts": 0,
+        "spacesOverflow": false,
+        "heapSpaces": [
+          {
+            "name": "read_only_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "new_space",
+            "sizeMiB": 127,
+            "usedMiB": 39.7032,
+            "availableMiB": 24.2929,
+            "physicalMiB": 127
+          },
+          {
+            "name": "old_space",
+            "sizeMiB": 107.25,
+            "usedMiB": 105.8333,
+            "availableMiB": 1.2183,
+            "physicalMiB": 107.25
+          },
+          {
+            "name": "code_space",
+            "sizeMiB": 4.5,
+            "usedMiB": 4.0179,
+            "availableMiB": 0.4815,
+            "physicalMiB": 4.5
+          },
+          {
+            "name": "shared_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "trusted_space",
+            "sizeMiB": 5,
+            "usedMiB": 3.6084,
+            "availableMiB": 1.3898,
+            "physicalMiB": 5
+          },
+          {
+            "name": "shared_trusted_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "new_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 64,
+            "physicalMiB": 0
+          },
+          {
+            "name": "large_object_space",
+            "sizeMiB": 0.4648,
+            "usedMiB": 0.4537,
+            "availableMiB": 0,
+            "physicalMiB": 0.4648
+          },
+          {
+            "name": "code_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "shared_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "shared_trusted_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "trusted_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          }
+        ]
+      }
+    },
+    "churn": {
+      "sampleCount": 59,
+      "seconds": [
+        150,
+        208
+      ],
+      "startMemory": {
+        "rssBytes": 185942016,
+        "rssMiB": 177.3281,
+        "heapUsedBytes": 61952720,
+        "heapUsedMiB": 59.0827,
+        "heapTotalBytes": 93097984,
+        "heapTotalMiB": 88.7852,
+        "externalBytes": 4006394,
+        "externalMiB": 3.8208,
+        "arrayBuffersBytes": 126983,
+        "arrayBuffersMiB": 0.1211,
+        "nonHeapTotalExternalRssBytes": 88837638,
+        "nonHeapTotalExternalRssMiB": 84.7222
+      },
+      "endMemory": {
+        "rssBytes": 268668928,
+        "rssMiB": 256.2227,
+        "heapUsedBytes": 42520080,
+        "heapUsedMiB": 40.5503,
+        "heapTotalBytes": 155488256,
+        "heapTotalMiB": 148.2852,
+        "externalBytes": 4070808,
+        "externalMiB": 3.8822,
+        "arrayBuffersBytes": 127327,
+        "arrayBuffersMiB": 0.1214,
+        "nonHeapTotalExternalRssBytes": 109109864,
+        "nonHeapTotalExternalRssMiB": 104.0553
+      },
+      "maxRssMiB": 256.2422,
+      "minRssMiB": 177.3281,
+      "maxHeapUsedMiB": 110.5486,
+      "maxHeapTotalMiB": 165.0352,
+      "maxExternalMiB": 4.1452,
+      "maxArrayBuffersMiB": 0.4455,
+      "maxGrowthAboveBaselineMiB": -48.1289,
+      "endRetention": {
+        "clientsAndSockets": {
+          "activeClientWrappers": 250,
+          "historicalClientWrappers": 257,
+          "serverSockets": 80,
+          "gatewayConnections": 80,
+          "totalClientConnects": 257,
+          "clientDisconnects": 177,
+          "clientReconnects": 6
+        },
+        "requestHistory": {
+          "clientRequestHistoryEntries": 372,
+          "gatewayLedgerEntries": 36,
+          "gatewayLedgerAccounts": 31,
+          "gatewayRateTrackedAccounts": 19,
+          "gatewayRateTrackedConnections": 76
+        },
+        "searchAndReservation": {
+          "searchObservations": 332,
+          "reservationObservations": 163,
+          "activationTimingSamples": 163,
+          "queueOutcomeSamples": 331,
+          "reservedIdentityPoolTotal": 20000,
+          "reservedIdentitiesConsumed": 1195,
+          "manifestReportIntents": 3
+        },
+        "diagnosticsAndSamples": {
+          "recoveryObservationCaptures": 17900,
+          "retainedPeriodicSamples": 207,
+          "responseDiagnosticEntries": 3,
+          "responseInjectedFaultEntries": 1,
+          "responsePendingCorrelationEntries": 0,
+          "recentOutcomeEntries": 100,
+          "ackTimingEntries": 373
+        },
+        "sqlModelAndQueries": {
+          "modelUserRows": 250,
+          "modelSessionRows": 250,
+          "modelMatchRows": 163,
+          "modelBlockRows": 500,
+          "modelReportRows": 3,
+          "modelOtpRows": 0,
+          "modelPrivateLogRingEntries": 64,
+          "admittedQueryHistoryEntries": 8449,
+          "directQueryHistoryEntries": 0,
+          "modelSQLTimingEntries": 11303
+        },
+        "pendingWorkAndAllocations": {
+          "pendingClientRequests": 0,
+          "inFlightPromises": 0,
+          "inFlightSQL": 0,
+          "heldModelLeases": 0,
+          "clientAckCallbacks": 0,
+          "engineQueued": 1,
+          "engineHeld": 0,
+          "engineAllocated": 1,
+          "engineReservations": 0,
+          "engineReservationWorkers": 0,
+          "engineCommands": 0,
+          "engineTasks": 0,
+          "engineMatches": 21,
+          "engineRetainedAccounts": 250,
+          "coordinatorPendingOps": 0,
+          "coordinatorUnresolvedPairs": 0,
+          "coordinatorUnresolvedReports": 0,
+          "sessionFenceContexts": 0,
+          "sessionFenceUnknown": 0,
+          "activeRooms": 21
+        },
+        "runtimeTimers": {
+          "harnessOwnedTimers": 1,
+          "engineSchedulerTimers": 1,
+          "untrackedProcessTimers": {
+            "value": "UNKNOWN",
+            "reasonCode": "UNTRACKED_PROCESS_TIMERS_UNOBSERVABLE",
+            "reason": "Node, HTTP keepAlive, and Socket.IO/Engine.IO internal timers outside injected harness timers are not publicly enumerable."
+          }
+        },
+        "unobservableMetrics": {
+          "nativeAndOsPageAttributionBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "NATIVE_OS_PAGE_ATTRIBUTION_UNAVAILABLE",
+            "reason": "Process RSS mixes V8 heap pages, native allocator fragmentation, code/stacks, and Windows working-set residency without per-subsystem page attribution."
+          },
+          "retainedClosureAndPromiseGraphBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "HEAP_RETAINER_GRAPH_UNAVAILABLE",
+            "reason": "Exact retained byte sizes of closures, promise reactions, and JS subgraphs are unavailable without a V8 heap snapshot."
+          },
+          "socketTransportBuffersBytes": {
+            "value": "UNKNOWN",
+            "reasonCode": "SOCKET_TRANSPORT_BUFFERS_UNAVAILABLE",
+            "reason": "Engine.IO and ws internal parser and socket write/read buffers do not expose aggregate byte counters."
+          }
+        }
+      },
+      "endV8HeapSummary": {
+        "totalHeapSizeMiB": 148.2852,
+        "totalPhysicalSizeMiB": 148.2852,
+        "totalAvailableSizeMiB": 4258.6693,
+        "usedHeapSizeMiB": 40.5539,
+        "mallocedMemoryMiB": 0.5235,
+        "peakMallocedMemoryMiB": 4.5639,
+        "totalAllocatedBytes": 5974511520,
+        "externalMemoryMiB": 3.8822,
+        "nativeContexts": 2,
+        "detachedContexts": 0,
+        "spacesOverflow": false,
+        "heapSpaces": [
+          {
+            "name": "read_only_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "new_space",
+            "sizeMiB": 107.5,
+            "usedMiB": 10.9349,
+            "availableMiB": 53.0612,
+            "physicalMiB": 107.5
+          },
+          {
+            "name": "old_space",
+            "sizeMiB": 32.5,
+            "usedMiB": 23.1451,
+            "availableMiB": 0.096,
+            "physicalMiB": 32.5
+          },
+          {
+            "name": "code_space",
+            "sizeMiB": 4.25,
+            "usedMiB": 3.3118,
+            "availableMiB": 0.9377,
+            "physicalMiB": 4.25
+          },
+          {
+            "name": "shared_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "trusted_space",
+            "sizeMiB": 3.75,
+            "usedMiB": 2.8854,
+            "availableMiB": 0.8586,
+            "physicalMiB": 3.75
+          },
+          {
+            "name": "shared_trusted_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "new_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 64,
+            "physicalMiB": 0
+          },
+          {
+            "name": "large_object_space",
+            "sizeMiB": 0.2852,
+            "usedMiB": 0.2776,
+            "availableMiB": 0,
+            "physicalMiB": 0.2852
+          },
+          {
+            "name": "code_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "shared_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "shared_trusted_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          },
+          {
+            "name": "trusted_large_object_space",
+            "sizeMiB": 0,
+            "usedMiB": 0,
+            "availableMiB": 0,
+            "physicalMiB": 0
+          }
+        ]
+      }
+    }
+  },
+  "gcSummary": {
+    "passiveOnly": true,
+    "forcedGC": false,
+    "active": false,
+    "disconnected": true,
+    "disconnectCount": 1,
+    "maxEvents": 2048,
+    "observedCount": 141,
+    "retainedCount": 141,
+    "droppedEvents": 0,
+    "overflow": false,
+    "overflowReasonCode": null,
+    "totalDurationMs": 803.950399890542,
+    "countsByKind": {
+      "minor": 119,
+      "incremental": 11,
+      "major": 11
+    },
+    "durationMsByKind": {
+      "minor": 709.9666999131441,
+      "incremental": 9.51579999923706,
+      "major": 84.46789997816086
+    },
+    "countsByPhase": {
+      "ramp": 37,
+      "warmup": 15,
+      "controlled-scenarios": 6,
+      "steady": 39,
+      "churn": 43,
+      "cleanup": 1
+    },
+    "durationMsByPhase": {
+      "ramp": 351.4915999621153,
+      "warmup": 57.05479995906353,
+      "controlled-scenarios": 46.75490000844002,
+      "steady": 174.59059995412827,
+      "churn": 169.14930000901222,
+      "cleanup": 4.909199997782707
+    },
+    "events": [
+      {
+        "startTimeMs": 553.4132999999999,
+        "durationMs": 3.0276000052690506,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 850.9037000000001,
+        "durationMs": 3.557199999690056,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 1108.9254,
+        "durationMs": 2.770899996161461,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 1809.5611000000001,
+        "durationMs": 4.131099998950958,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 2506.1747000000005,
+        "durationMs": 9.192300006747246,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 3130.8585000000003,
+        "durationMs": 7.502399995923042,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 3142.9392,
+        "durationMs": 0.38579998910427094,
+        "kind": "incremental",
+        "kindCode": 8,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 3154.562,
+        "durationMs": 2.4733999967575073,
+        "kind": "major",
+        "kindCode": 4,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 4778.9164,
+        "durationMs": 9.59350000321865,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 5971.1912999999995,
+        "durationMs": 9.215499997138977,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 7140.1691,
+        "durationMs": 11.707900002598763,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 8279.3287,
+        "durationMs": 13.394899994134903,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 9496.655,
+        "durationMs": 12.28880000114441,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 10651.756800000001,
+        "durationMs": 16.563500002026558,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 10672.627,
+        "durationMs": 0.7792000025510788,
+        "kind": "incremental",
+        "kindCode": 8,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 10689.368900000001,
+        "durationMs": 2.8792000114917755,
+        "kind": "major",
+        "kindCode": 4,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 12152.7741,
+        "durationMs": 6.130700007081032,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 13169.8379,
+        "durationMs": 10.53829999268055,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 14192.5023,
+        "durationMs": 12.943099990487099,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 15324.1599,
+        "durationMs": 18.293599992990494,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 16376.1356,
+        "durationMs": 7.363900005817413,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 17412.2425,
+        "durationMs": 13.102200001478195,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 18486.120499999997,
+        "durationMs": 21.832999989390373,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 19501.6433,
+        "durationMs": 15.846699997782707,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 19524.2636,
+        "durationMs": 0.5138999968767166,
+        "kind": "incremental",
+        "kindCode": 8,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 19541.167699999998,
+        "durationMs": 4.458399996161461,
+        "kind": "major",
+        "kindCode": 4,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 20861.3778,
+        "durationMs": 9.416500002145767,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 21905.4875,
+        "durationMs": 21.93529999256134,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 22927.4852,
+        "durationMs": 17.342700004577637,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 23899.8311,
+        "durationMs": 8.117799997329712,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 24902.2169,
+        "durationMs": 18.748500004410744,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 25900.0473,
+        "durationMs": 15.351599991321564,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 26817.2732,
+        "durationMs": 10.856000006198883,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 27760.1858,
+        "durationMs": 14.009100005030632,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 28666.6285,
+        "durationMs": 10.083700001239777,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 28676.950399999998,
+        "durationMs": 0.5154999941587448,
+        "kind": "incremental",
+        "kindCode": 8,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 28693.512199999997,
+        "durationMs": 4.627899989485741,
+        "kind": "major",
+        "kindCode": 4,
+        "phase": "ramp"
+      },
+      {
+        "startTimeMs": 30175.137199999997,
+        "durationMs": 3.3750999867916107,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 31399.811299999998,
+        "durationMs": 4.991699993610382,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 33699.513699999996,
+        "durationMs": 3.766199991106987,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 35186.2728,
+        "durationMs": 6.283599987626076,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 37993.9361,
+        "durationMs": 3.5920999944210052,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 40288.6576,
+        "durationMs": 2.557000011205673,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 41339.1408,
+        "durationMs": 2.723900005221367,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 44214.208999999995,
+        "durationMs": 3.6685999929904938,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 46903.6851,
+        "durationMs": 2.231900006532669,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 48935.6176,
+        "durationMs": 3.2691999971866608,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 50948.2293,
+        "durationMs": 2.4884999990463257,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 52889.65,
+        "durationMs": 4.222200006246567,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 53828.7507,
+        "durationMs": 2.740699991583824,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 54879.302299999996,
+        "durationMs": 3.0393999963998795,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 57601.9704,
+        "durationMs": 8.10469999909401,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "warmup"
+      },
+      {
+        "startTimeMs": 59087.5362,
+        "durationMs": 4.381999999284744,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "controlled-scenarios"
+      },
+      {
+        "startTimeMs": 59765.598,
+        "durationMs": 9.04050000011921,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "controlled-scenarios"
+      },
+      {
+        "startTimeMs": 62897.9068,
+        "durationMs": 14.723100006580353,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "controlled-scenarios"
+      },
+      {
+        "startTimeMs": 70120.0939,
+        "durationMs": 12.37219999730587,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "controlled-scenarios"
+      },
+      {
+        "startTimeMs": 70151.266,
+        "durationMs": 0.5473000109195709,
+        "kind": "incremental",
+        "kindCode": 8,
+        "phase": "controlled-scenarios"
+      },
+      {
+        "startTimeMs": 70192.4566,
+        "durationMs": 5.68979999423027,
+        "kind": "major",
+        "kindCode": 4,
+        "phase": "controlled-scenarios"
+      },
+      {
+        "startTimeMs": 72690.5237,
+        "durationMs": 2.8871999979019165,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 74023.07470000001,
+        "durationMs": 9.717799991369247,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 75753.7782,
+        "durationMs": 3.4672000110149384,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 78285.25720000001,
+        "durationMs": 4.411500006914139,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 79999.1683,
+        "durationMs": 2.8210999965667725,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 82602.6909,
+        "durationMs": 6.052099987864494,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 84498.3888,
+        "durationMs": 2.894999995827675,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 86297.54500000001,
+        "durationMs": 2.8792000114917755,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 88988.44,
+        "durationMs": 2.137599989771843,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 91817.04460000001,
+        "durationMs": 1.2740000039339066,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 93657.67670000001,
+        "durationMs": 3.9676999896764755,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 96097.7972,
+        "durationMs": 3.859499990940094,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 98152.55570000001,
+        "durationMs": 6.690099999308586,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 100732.23300000001,
+        "durationMs": 9.25739999115467,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 102875.6597,
+        "durationMs": 2.7643000036478043,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 105767.0656,
+        "durationMs": 5.1199000030756,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 107596.69810000001,
+        "durationMs": 8.809300005435944,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 110088.90310000001,
+        "durationMs": 2.8472999930381775,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 112884.4124,
+        "durationMs": 3.558799996972084,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 115847.44540000001,
+        "durationMs": 1.3665000051259995,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 116892.98980000001,
+        "durationMs": 2.216700002551079,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 119518.5194,
+        "durationMs": 2.382100000977516,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 122013.7302,
+        "durationMs": 3.2283999919891357,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 123780.5531,
+        "durationMs": 6.123500004410744,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 125871.44390000001,
+        "durationMs": 2.4661000072956085,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 127459.535,
+        "durationMs": 11.158299997448921,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 129432.9278,
+        "durationMs": 3.3909000009298325,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 131184.6741,
+        "durationMs": 3.4140999913215637,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 133855.39299999998,
+        "durationMs": 6.286899998784065,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 136716.4241,
+        "durationMs": 2.5019999891519547,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 137810.44569999998,
+        "durationMs": 4.145799994468689,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 139671.86239999998,
+        "durationMs": 4.413599997758865,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 141422.7136,
+        "durationMs": 4.8436999917030334,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 143359.039,
+        "durationMs": 10.159199997782707,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 145246.9768,
+        "durationMs": 4.978100001811981,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 146368.6428,
+        "durationMs": 4.981100007891655,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 148966.3699,
+        "durationMs": 4.927400007843971,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 151851.29559999998,
+        "durationMs": 2.1943999975919724,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 193319.3792,
+        "durationMs": 3.9948000013828278,
+        "kind": "incremental",
+        "kindCode": 8,
+        "phase": "steady"
+      },
+      {
+        "startTimeMs": 193374.63509999998,
+        "durationMs": 43.89849999547005,
+        "kind": "major",
+        "kindCode": 4,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193438.34149999998,
+        "durationMs": 1.0410000085830688,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193497.3579,
+        "durationMs": 0.9605000019073486,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193533.76559999998,
+        "durationMs": 1.0210999995470047,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193555.62,
+        "durationMs": 0.9333000034093857,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193574.8717,
+        "durationMs": 1.9609000086784363,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193599.24529999998,
+        "durationMs": 0.863999992609024,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193623.47509999998,
+        "durationMs": 2.5087999999523163,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193667.0859,
+        "durationMs": 1.3680000007152557,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193691.2976,
+        "durationMs": 2.7036000043153763,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193711.6144,
+        "durationMs": 1.763600006699562,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193724.816,
+        "durationMs": 0.9233000129461288,
+        "kind": "incremental",
+        "kindCode": 8,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193756.17979999998,
+        "durationMs": 9.32379999756813,
+        "kind": "major",
+        "kindCode": 4,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193835.3907,
+        "durationMs": 1.745399996638298,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193866.1934,
+        "durationMs": 3.868399992585182,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 193973.54979999998,
+        "durationMs": 3.039800003170967,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 194053.2396,
+        "durationMs": 3.708499997854233,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 194275.0932,
+        "durationMs": 6.266199991106987,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 194412.3107,
+        "durationMs": 7.8357000052928925,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 194866.7991,
+        "durationMs": 11.507799997925758,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 195799.1039,
+        "durationMs": 9.934500008821487,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 195809.1808,
+        "durationMs": 0.5315999984741211,
+        "kind": "incremental",
+        "kindCode": 8,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 195819.8442,
+        "durationMs": 2.6727000027894974,
+        "kind": "major",
+        "kindCode": 4,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 200109.1646,
+        "durationMs": 0.7363000065088272,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 204896.6147,
+        "durationMs": 1.1431000083684921,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 208208.1654,
+        "durationMs": 1.5952999889850616,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 211826.9638,
+        "durationMs": 4.415399998426437,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 215368.5349,
+        "durationMs": 2.5964999943971634,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 215371.48299999998,
+        "durationMs": 0.5190999954938889,
+        "kind": "incremental",
+        "kindCode": 8,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 215384.2445,
+        "durationMs": 4.185699999332428,
+        "kind": "major",
+        "kindCode": 4,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 219931.45799999998,
+        "durationMs": 1.3522000014781952,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 223520.1207,
+        "durationMs": 3.8132000118494034,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 227089.221,
+        "durationMs": 8.025800004601479,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 231104.5227,
+        "durationMs": 3.534400001168251,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 231108.3087,
+        "durationMs": 0.3763999938964844,
+        "kind": "incremental",
+        "kindCode": 8,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 231118.8713,
+        "durationMs": 2.0284999907016754,
+        "kind": "major",
+        "kindCode": 4,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 235767.7328,
+        "durationMs": 1.1227999925613403,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 239299.6202,
+        "durationMs": 2.4404999911785126,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 243433.9222,
+        "durationMs": 3.990899994969368,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 247726.6508,
+        "durationMs": 2.312600001692772,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 251997.09029999998,
+        "durationMs": 1.9206999987363815,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 251999.1353,
+        "durationMs": 0.42890000343322754,
+        "kind": "incremental",
+        "kindCode": 8,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 252010.1131,
+        "durationMs": 2.230000004172325,
+        "kind": "major",
+        "kindCode": 4,
+        "phase": "churn"
+      },
+      {
+        "startTimeMs": 253523.5171,
+        "durationMs": 4.909199997782707,
+        "kind": "minor",
+        "kindCode": 1,
+        "phase": "cleanup"
+      }
+    ],
+    "eventCountStored": 141,
+    "eventsOmittedFromSummary": true
+  },
+  "retentionSummary": {
+    "atPostWarmupBaseline": {
+      "clientsAndSockets.activeClientWrappers": 250,
+      "clientsAndSockets.historicalClientWrappers": 250,
+      "clientsAndSockets.serverSockets": 250,
+      "clientsAndSockets.gatewayConnections": 250,
+      "clientsAndSockets.totalClientConnects": 250,
+      "clientsAndSockets.clientDisconnects": 0,
+      "clientsAndSockets.clientReconnects": 0,
+      "requestHistory.clientRequestHistoryEntries": 269,
+      "requestHistory.gatewayLedgerEntries": 269,
+      "requestHistory.gatewayLedgerAccounts": 250,
+      "requestHistory.gatewayRateTrackedAccounts": 250,
+      "requestHistory.gatewayRateTrackedConnections": 250,
+      "searchAndReservation.searchObservations": 258,
+      "searchAndReservation.reservationObservations": 128,
+      "searchAndReservation.activationTimingSamples": 128,
+      "searchAndReservation.queueOutcomeSamples": 257,
+      "searchAndReservation.reservedIdentityPoolTotal": 20000,
+      "searchAndReservation.reservedIdentitiesConsumed": 911,
+      "searchAndReservation.manifestReportIntents": 0,
+      "diagnosticsAndSamples.recoveryObservationCaptures": 10671,
+      "diagnosticsAndSamples.retainedPeriodicSamples": 56,
+      "diagnosticsAndSamples.responseDiagnosticEntries": 0,
+      "diagnosticsAndSamples.responseInjectedFaultEntries": 0,
+      "diagnosticsAndSamples.responsePendingCorrelationEntries": 0,
+      "diagnosticsAndSamples.recentOutcomeEntries": 100,
+      "diagnosticsAndSamples.ackTimingEntries": 269,
+      "sqlModelAndQueries.modelUserRows": 250,
+      "sqlModelAndQueries.modelSessionRows": 250,
+      "sqlModelAndQueries.modelMatchRows": 128,
+      "sqlModelAndQueries.modelBlockRows": 500,
+      "sqlModelAndQueries.modelReportRows": 0,
+      "sqlModelAndQueries.modelOtpRows": 0,
+      "sqlModelAndQueries.modelPrivateLogRingEntries": 64,
+      "sqlModelAndQueries.admittedQueryHistoryEntries": 5629,
+      "sqlModelAndQueries.directQueryHistoryEntries": 0,
+      "sqlModelAndQueries.modelSQLTimingEntries": 7503,
+      "pendingWorkAndAllocations.pendingClientRequests": 0,
+      "pendingWorkAndAllocations.inFlightPromises": 0,
+      "pendingWorkAndAllocations.inFlightSQL": 0,
+      "pendingWorkAndAllocations.heldModelLeases": 0,
+      "pendingWorkAndAllocations.clientAckCallbacks": 0,
+      "pendingWorkAndAllocations.engineQueued": 1,
+      "pendingWorkAndAllocations.engineHeld": 0,
+      "pendingWorkAndAllocations.engineAllocated": 1,
+      "pendingWorkAndAllocations.engineReservations": 0,
+      "pendingWorkAndAllocations.engineReservationWorkers": 0,
+      "pendingWorkAndAllocations.engineCommands": 0,
+      "pendingWorkAndAllocations.engineTasks": 0,
+      "pendingWorkAndAllocations.engineMatches": 113,
+      "pendingWorkAndAllocations.engineRetainedAccounts": 250,
+      "pendingWorkAndAllocations.coordinatorPendingOps": 0,
+      "pendingWorkAndAllocations.coordinatorUnresolvedPairs": 0,
+      "pendingWorkAndAllocations.coordinatorUnresolvedReports": 0,
+      "pendingWorkAndAllocations.sessionFenceContexts": 0,
+      "pendingWorkAndAllocations.sessionFenceUnknown": 0,
+      "pendingWorkAndAllocations.activeRooms": 113,
+      "runtimeTimers.harnessOwnedTimers": 1,
+      "runtimeTimers.engineSchedulerTimers": 1,
+      "runtimeTimers.untrackedProcessTimers": "UNKNOWN",
+      "unobservableMetrics.nativeAndOsPageAttributionBytes": "UNKNOWN",
+      "unobservableMetrics.retainedClosureAndPromiseGraphBytes": "UNKNOWN",
+      "unobservableMetrics.socketTransportBuffersBytes": "UNKNOWN"
+    },
+    "atFirstPeriodicSample": {
+      "clientsAndSockets.activeClientWrappers": 9,
+      "clientsAndSockets.historicalClientWrappers": 9,
+      "clientsAndSockets.serverSockets": 9,
+      "clientsAndSockets.gatewayConnections": 9,
+      "clientsAndSockets.totalClientConnects": 9,
+      "clientsAndSockets.clientDisconnects": 0,
+      "clientsAndSockets.clientReconnects": 0,
+      "requestHistory.clientRequestHistoryEntries": 9,
+      "requestHistory.gatewayLedgerEntries": 9,
+      "requestHistory.gatewayLedgerAccounts": 9,
+      "requestHistory.gatewayRateTrackedAccounts": 9,
+      "requestHistory.gatewayRateTrackedConnections": 9,
+      "searchAndReservation.searchObservations": 9,
+      "searchAndReservation.reservationObservations": 3,
+      "searchAndReservation.activationTimingSamples": 3,
+      "searchAndReservation.queueOutcomeSamples": 6,
+      "searchAndReservation.reservedIdentityPoolTotal": 20000,
+      "searchAndReservation.reservedIdentitiesConsumed": 27,
+      "searchAndReservation.manifestReportIntents": 0,
+      "diagnosticsAndSamples.recoveryObservationCaptures": 315,
+      "diagnosticsAndSamples.retainedPeriodicSamples": 0,
+      "diagnosticsAndSamples.responseDiagnosticEntries": 0,
+      "diagnosticsAndSamples.responseInjectedFaultEntries": 0,
+      "diagnosticsAndSamples.responsePendingCorrelationEntries": 0,
+      "diagnosticsAndSamples.recentOutcomeEntries": 9,
+      "diagnosticsAndSamples.ackTimingEntries": 9,
+      "sqlModelAndQueries.modelUserRows": 250,
+      "sqlModelAndQueries.modelSessionRows": 250,
+      "sqlModelAndQueries.modelMatchRows": 3,
+      "sqlModelAndQueries.modelBlockRows": 500,
+      "sqlModelAndQueries.modelReportRows": 0,
+      "sqlModelAndQueries.modelOtpRows": 0,
+      "sqlModelAndQueries.modelPrivateLogRingEntries": 64,
+      "sqlModelAndQueries.admittedQueryHistoryEntries": 177,
+      "sqlModelAndQueries.directQueryHistoryEntries": 0,
+      "sqlModelAndQueries.modelSQLTimingEntries": 229,
+      "pendingWorkAndAllocations.pendingClientRequests": 0,
+      "pendingWorkAndAllocations.inFlightPromises": 0,
+      "pendingWorkAndAllocations.inFlightSQL": 0,
+      "pendingWorkAndAllocations.heldModelLeases": 0,
+      "pendingWorkAndAllocations.clientAckCallbacks": 0,
+      "pendingWorkAndAllocations.engineQueued": 3,
+      "pendingWorkAndAllocations.engineHeld": 0,
+      "pendingWorkAndAllocations.engineAllocated": 3,
+      "pendingWorkAndAllocations.engineReservations": 0,
+      "pendingWorkAndAllocations.engineReservationWorkers": 0,
+      "pendingWorkAndAllocations.engineCommands": 0,
+      "pendingWorkAndAllocations.engineTasks": 0,
+      "pendingWorkAndAllocations.engineMatches": 3,
+      "pendingWorkAndAllocations.engineRetainedAccounts": 9,
+      "pendingWorkAndAllocations.coordinatorPendingOps": 0,
+      "pendingWorkAndAllocations.coordinatorUnresolvedPairs": 0,
+      "pendingWorkAndAllocations.coordinatorUnresolvedReports": 0,
+      "pendingWorkAndAllocations.sessionFenceContexts": 0,
+      "pendingWorkAndAllocations.sessionFenceUnknown": 0,
+      "pendingWorkAndAllocations.activeRooms": 3,
+      "runtimeTimers.harnessOwnedTimers": 1,
+      "runtimeTimers.engineSchedulerTimers": 1,
+      "runtimeTimers.untrackedProcessTimers": "UNKNOWN",
+      "unobservableMetrics.nativeAndOsPageAttributionBytes": "UNKNOWN",
+      "unobservableMetrics.retainedClosureAndPromiseGraphBytes": "UNKNOWN",
+      "unobservableMetrics.socketTransportBuffersBytes": "UNKNOWN"
+    },
+    "atPeakRssSample": {
+      "clientsAndSockets.activeClientWrappers": 250,
+      "clientsAndSockets.historicalClientWrappers": 253,
+      "clientsAndSockets.serverSockets": 250,
+      "clientsAndSockets.gatewayConnections": 250,
+      "clientsAndSockets.totalClientConnects": 253,
+      "clientsAndSockets.clientDisconnects": 3,
+      "clientsAndSockets.clientReconnects": 2,
+      "requestHistory.clientRequestHistoryEntries": 352,
+      "requestHistory.gatewayLedgerEntries": 98,
+      "requestHistory.gatewayLedgerAccounts": 58,
+      "requestHistory.gatewayRateTrackedAccounts": 32,
+      "requestHistory.gatewayRateTrackedConnections": 250,
+      "searchAndReservation.searchObservations": 318,
+      "searchAndReservation.reservationObservations": 157,
+      "searchAndReservation.activationTimingSamples": 157,
+      "searchAndReservation.queueOutcomeSamples": 318,
+      "searchAndReservation.reservedIdentityPoolTotal": 20000,
+      "searchAndReservation.reservedIdentitiesConsumed": 1143,
+      "searchAndReservation.manifestReportIntents": 3,
+      "diagnosticsAndSamples.recoveryObservationCaptures": 15026,
+      "diagnosticsAndSamples.retainedPeriodicSamples": 148,
+      "diagnosticsAndSamples.responseDiagnosticEntries": 3,
+      "diagnosticsAndSamples.responseInjectedFaultEntries": 1,
+      "diagnosticsAndSamples.responsePendingCorrelationEntries": 0,
+      "diagnosticsAndSamples.recentOutcomeEntries": 100,
+      "diagnosticsAndSamples.ackTimingEntries": 353,
+      "sqlModelAndQueries.modelUserRows": 250,
+      "sqlModelAndQueries.modelSessionRows": 250,
+      "sqlModelAndQueries.modelMatchRows": 157,
+      "sqlModelAndQueries.modelBlockRows": 500,
+      "sqlModelAndQueries.modelReportRows": 3,
+      "sqlModelAndQueries.modelOtpRows": 0,
+      "sqlModelAndQueries.modelPrivateLogRingEntries": 64,
+      "sqlModelAndQueries.admittedQueryHistoryEntries": 7463,
+      "sqlModelAndQueries.directQueryHistoryEntries": 0,
+      "sqlModelAndQueries.modelSQLTimingEntries": 9845,
+      "pendingWorkAndAllocations.pendingClientRequests": 0,
+      "pendingWorkAndAllocations.inFlightPromises": 0,
+      "pendingWorkAndAllocations.inFlightSQL": 0,
+      "pendingWorkAndAllocations.heldModelLeases": 0,
+      "pendingWorkAndAllocations.clientAckCallbacks": 0,
+      "pendingWorkAndAllocations.engineQueued": 0,
+      "pendingWorkAndAllocations.engineHeld": 0,
+      "pendingWorkAndAllocations.engineAllocated": 0,
+      "pendingWorkAndAllocations.engineReservations": 0,
+      "pendingWorkAndAllocations.engineReservationWorkers": 0,
+      "pendingWorkAndAllocations.engineCommands": 0,
+      "pendingWorkAndAllocations.engineTasks": 0,
+      "pendingWorkAndAllocations.engineMatches": 110,
+      "pendingWorkAndAllocations.engineRetainedAccounts": 250,
+      "pendingWorkAndAllocations.coordinatorPendingOps": 0,
+      "pendingWorkAndAllocations.coordinatorUnresolvedPairs": 0,
+      "pendingWorkAndAllocations.coordinatorUnresolvedReports": 0,
+      "pendingWorkAndAllocations.sessionFenceContexts": 0,
+      "pendingWorkAndAllocations.sessionFenceUnknown": 0,
+      "pendingWorkAndAllocations.activeRooms": 110,
+      "runtimeTimers.harnessOwnedTimers": 1,
+      "runtimeTimers.engineSchedulerTimers": 1,
+      "runtimeTimers.untrackedProcessTimers": "UNKNOWN",
+      "unobservableMetrics.nativeAndOsPageAttributionBytes": "UNKNOWN",
+      "unobservableMetrics.retainedClosureAndPromiseGraphBytes": "UNKNOWN",
+      "unobservableMetrics.socketTransportBuffersBytes": "UNKNOWN"
+    },
+    "atLastPeriodicSample": {
+      "clientsAndSockets.activeClientWrappers": 250,
+      "clientsAndSockets.historicalClientWrappers": 257,
+      "clientsAndSockets.serverSockets": 80,
+      "clientsAndSockets.gatewayConnections": 80,
+      "clientsAndSockets.totalClientConnects": 257,
+      "clientsAndSockets.clientDisconnects": 177,
+      "clientsAndSockets.clientReconnects": 6,
+      "requestHistory.clientRequestHistoryEntries": 372,
+      "requestHistory.gatewayLedgerEntries": 36,
+      "requestHistory.gatewayLedgerAccounts": 31,
+      "requestHistory.gatewayRateTrackedAccounts": 19,
+      "requestHistory.gatewayRateTrackedConnections": 76,
+      "searchAndReservation.searchObservations": 332,
+      "searchAndReservation.reservationObservations": 163,
+      "searchAndReservation.activationTimingSamples": 163,
+      "searchAndReservation.queueOutcomeSamples": 331,
+      "searchAndReservation.reservedIdentityPoolTotal": 20000,
+      "searchAndReservation.reservedIdentitiesConsumed": 1195,
+      "searchAndReservation.manifestReportIntents": 3,
+      "diagnosticsAndSamples.recoveryObservationCaptures": 17900,
+      "diagnosticsAndSamples.retainedPeriodicSamples": 207,
+      "diagnosticsAndSamples.responseDiagnosticEntries": 3,
+      "diagnosticsAndSamples.responseInjectedFaultEntries": 1,
+      "diagnosticsAndSamples.responsePendingCorrelationEntries": 0,
+      "diagnosticsAndSamples.recentOutcomeEntries": 100,
+      "diagnosticsAndSamples.ackTimingEntries": 373,
+      "sqlModelAndQueries.modelUserRows": 250,
+      "sqlModelAndQueries.modelSessionRows": 250,
+      "sqlModelAndQueries.modelMatchRows": 163,
+      "sqlModelAndQueries.modelBlockRows": 500,
+      "sqlModelAndQueries.modelReportRows": 3,
+      "sqlModelAndQueries.modelOtpRows": 0,
+      "sqlModelAndQueries.modelPrivateLogRingEntries": 64,
+      "sqlModelAndQueries.admittedQueryHistoryEntries": 8449,
+      "sqlModelAndQueries.directQueryHistoryEntries": 0,
+      "sqlModelAndQueries.modelSQLTimingEntries": 11303,
+      "pendingWorkAndAllocations.pendingClientRequests": 0,
+      "pendingWorkAndAllocations.inFlightPromises": 0,
+      "pendingWorkAndAllocations.inFlightSQL": 0,
+      "pendingWorkAndAllocations.heldModelLeases": 0,
+      "pendingWorkAndAllocations.clientAckCallbacks": 0,
+      "pendingWorkAndAllocations.engineQueued": 1,
+      "pendingWorkAndAllocations.engineHeld": 0,
+      "pendingWorkAndAllocations.engineAllocated": 1,
+      "pendingWorkAndAllocations.engineReservations": 0,
+      "pendingWorkAndAllocations.engineReservationWorkers": 0,
+      "pendingWorkAndAllocations.engineCommands": 0,
+      "pendingWorkAndAllocations.engineTasks": 0,
+      "pendingWorkAndAllocations.engineMatches": 21,
+      "pendingWorkAndAllocations.engineRetainedAccounts": 250,
+      "pendingWorkAndAllocations.coordinatorPendingOps": 0,
+      "pendingWorkAndAllocations.coordinatorUnresolvedPairs": 0,
+      "pendingWorkAndAllocations.coordinatorUnresolvedReports": 0,
+      "pendingWorkAndAllocations.sessionFenceContexts": 0,
+      "pendingWorkAndAllocations.sessionFenceUnknown": 0,
+      "pendingWorkAndAllocations.activeRooms": 21,
+      "runtimeTimers.harnessOwnedTimers": 1,
+      "runtimeTimers.engineSchedulerTimers": 1,
+      "runtimeTimers.untrackedProcessTimers": "UNKNOWN",
+      "unobservableMetrics.nativeAndOsPageAttributionBytes": "UNKNOWN",
+      "unobservableMetrics.retainedClosureAndPromiseGraphBytes": "UNKNOWN",
+      "unobservableMetrics.socketTransportBuffersBytes": "UNKNOWN"
+    },
+    "maxObservedAcrossSamples": {
+      "clientsAndSockets.activeClientWrappers": 250,
+      "clientsAndSockets.historicalClientWrappers": 257,
+      "clientsAndSockets.serverSockets": 250,
+      "clientsAndSockets.gatewayConnections": 250,
+      "clientsAndSockets.totalClientConnects": 257,
+      "clientsAndSockets.clientDisconnects": 177,
+      "clientsAndSockets.clientReconnects": 6,
+      "requestHistory.clientRequestHistoryEntries": 372,
+      "requestHistory.gatewayLedgerEntries": 327,
+      "requestHistory.gatewayLedgerAccounts": 250,
+      "requestHistory.gatewayRateTrackedAccounts": 250,
+      "requestHistory.gatewayRateTrackedConnections": 250,
+      "searchAndReservation.searchObservations": 332,
+      "searchAndReservation.reservationObservations": 163,
+      "searchAndReservation.activationTimingSamples": 163,
+      "searchAndReservation.queueOutcomeSamples": 331,
+      "searchAndReservation.reservedIdentityPoolTotal": 20000,
+      "searchAndReservation.reservedIdentitiesConsumed": 1195,
+      "searchAndReservation.manifestReportIntents": 3,
+      "diagnosticsAndSamples.recoveryObservationCaptures": 17900,
+      "diagnosticsAndSamples.retainedPeriodicSamples": 207,
+      "diagnosticsAndSamples.responseDiagnosticEntries": 3,
+      "diagnosticsAndSamples.responseInjectedFaultEntries": 1,
+      "diagnosticsAndSamples.responsePendingCorrelationEntries": 1,
+      "diagnosticsAndSamples.recentOutcomeEntries": 100,
+      "diagnosticsAndSamples.ackTimingEntries": 373,
+      "sqlModelAndQueries.modelUserRows": 250,
+      "sqlModelAndQueries.modelSessionRows": 250,
+      "sqlModelAndQueries.modelMatchRows": 163,
+      "sqlModelAndQueries.modelBlockRows": 500,
+      "sqlModelAndQueries.modelReportRows": 3,
+      "sqlModelAndQueries.modelOtpRows": 0,
+      "sqlModelAndQueries.modelPrivateLogRingEntries": 64,
+      "sqlModelAndQueries.admittedQueryHistoryEntries": 8449,
+      "sqlModelAndQueries.directQueryHistoryEntries": 0,
+      "sqlModelAndQueries.modelSQLTimingEntries": 11303,
+      "pendingWorkAndAllocations.pendingClientRequests": 1,
+      "pendingWorkAndAllocations.inFlightPromises": 1,
+      "pendingWorkAndAllocations.inFlightSQL": 0,
+      "pendingWorkAndAllocations.heldModelLeases": 0,
+      "pendingWorkAndAllocations.clientAckCallbacks": 0,
+      "pendingWorkAndAllocations.engineQueued": 24,
+      "pendingWorkAndAllocations.engineHeld": 0,
+      "pendingWorkAndAllocations.engineAllocated": 24,
+      "pendingWorkAndAllocations.engineReservations": 0,
+      "pendingWorkAndAllocations.engineReservationWorkers": 0,
+      "pendingWorkAndAllocations.engineCommands": 0,
+      "pendingWorkAndAllocations.engineTasks": 0,
+      "pendingWorkAndAllocations.engineMatches": 124,
+      "pendingWorkAndAllocations.engineRetainedAccounts": 250,
+      "pendingWorkAndAllocations.coordinatorPendingOps": 0,
+      "pendingWorkAndAllocations.coordinatorUnresolvedPairs": 0,
+      "pendingWorkAndAllocations.coordinatorUnresolvedReports": 0,
+      "pendingWorkAndAllocations.sessionFenceContexts": 0,
+      "pendingWorkAndAllocations.sessionFenceUnknown": 0,
+      "pendingWorkAndAllocations.activeRooms": 124,
+      "runtimeTimers.harnessOwnedTimers": 1,
+      "runtimeTimers.engineSchedulerTimers": 1
+    }
+  },
+  "matchmakingAndWorkload": {
+    "phases": [
+      {
+        "phase": "warmup",
+        "targetMs": 30000,
+        "startedMs": 28957.6869,
+        "actualMs": 30058.7708
+      },
+      {
+        "phase": "steady",
+        "targetMs": 120000,
+        "startedMs": 72622.82860000001,
+        "actualMs": 120704.6383
+      },
+      {
+        "phase": "churn",
+        "targetMs": 60000,
+        "startedMs": 193328.9545,
+        "actualMs": 60044.95569999999
+      },
+      {
+        "phase": "cleanup",
+        "targetMs": 60000,
+        "actualMs": 185.1941999999981
+      }
+    ],
+    "attemptedPairings": 164,
+    "successfulMatches": 164,
+    "failedPairings": 0,
+    "activationMs": {
+      "n": 164,
+      "p50": 7.84059999999954,
+      "p95": 15.590499999998428,
+      "p99": 19.077100000002247,
+      "maximum": 20.512799999996787
+    },
+    "queueMs": {
+      "matched": {
+        "n": 328,
+        "p50": 246.22479999999996,
+        "p95": 2587.8740999999864,
+        "p99": 7324.881800000003,
+        "maximum": 13805.646199999988
+      },
+      "cancelled": {
+        "n": 3,
+        "p50": 2045.2997000000032,
+        "p95": 2549.779999999999,
+        "p99": 2549.779999999999,
+        "maximum": 2549.779999999999
+      },
+      "timeout": {
+        "n": 1,
+        "p50": 120012.17370000001,
+        "p95": 120012.17370000001,
+        "p99": 120012.17370000001,
+        "maximum": 120012.17370000001
+      },
+      "disconnected": {
+        "n": 1,
+        "p50": 45.88930000000255,
+        "p95": 45.88930000000255,
+        "p99": 45.88930000000255,
+        "maximum": 45.88930000000255
+      },
+      "censored": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "maximum": null
+      }
+    },
+    "ackLatencyMs": {
+      "n": 374,
+      "p50": 6.8783000000003085,
+      "p95": 67.7158000000054,
+      "p99": 91.30590000000666,
+      "maximum": 107.73829999999725
+    },
+    "modelSQLLatencyMs": {
+      "n": 11605,
+      "p50": 0.033400000000256114,
+      "p95": 2.819600000002538,
+      "p99": 4.569799999997485,
+      "maximum": 31.54220000001078
+    },
+    "outcomes": {
+      "JOINED": 307,
+      "LEFT": 30,
+      "SKIPPED": 26,
+      "CANCELLED": 3,
+      "REPORTED": 4,
+      "OWNERSHIP_CONFLICT": 1,
+      "STATE": 1,
+      "REQUEST_ID_REUSED": 1,
+      "SERVICE_UNAVAILABLE": 1
+    },
+    "unexpectedErrors": 0,
+    "lostAcknowledgements": 1,
+    "disconnects": 257,
+    "reconnects": 6,
+    "modelOperations": {
+      "read": 7979,
+      "schema": 13,
+      "begin": 1477,
+      "commit": 1477,
+      "write": 659
+    },
+    "modelTransactions": {
+      "begin": 1477,
+      "commit": 1477,
+      "rollback": 0
+    },
+    "peakModelLeases": 3,
+    "peakModelSQL": 3,
+    "peakRequests": 2,
+    "peakConnections": 250,
+    "invariantChecks": 3160,
+    "scenarioResultsCount": 12,
+    "scenariosNonPass": [],
+    "recoveryBacklogPeak": {
+      "sessionUnknownDurable": 0,
+      "safetyUnknownDurable": {
+        "value": "UNKNOWN",
+        "reasonCode": "SAFETY_UNKNOWN_DURABLE_UNAVAILABLE",
+        "reason": "SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count."
+      },
+      "engineUnknownDurable": {
+        "value": "UNKNOWN",
+        "reasonCode": "ENGINE_UNKNOWN_DURABLE_UNAVAILABLE",
+        "reason": "MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts."
+      },
+      "totalUnknownDurable": {
+        "value": "UNKNOWN",
+        "reasonCode": "TOTAL_UNKNOWN_DURABLE_UNAVAILABLE",
+        "reason": "Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted."
+      },
+      "coordinatorPendingReconciliation": 0,
+      "sessionPendingReconciliation": 0,
+      "enginePendingReconciliation": {
+        "value": "UNKNOWN",
+        "reasonCode": "ENGINE_PENDING_RECONCILIATION_UNAVAILABLE",
+        "reason": "MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists."
+      },
+      "totalPendingReconciliation": {
+        "value": "UNKNOWN",
+        "reasonCode": "TOTAL_PENDING_RECONCILIATION_UNAVAILABLE",
+        "reason": "No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed."
+      },
+      "coordinatorPendingRetriedRecords": 0,
+      "sessionPendingRetriedRecords": 0,
+      "coordinatorReconciliationAttempts": 0,
+      "sessionReconciliationAttempts": 0,
+      "coordinatorRecoveryWorker": 0,
+      "sessionActiveRecoveries": 0,
+      "engineRecoveryRetries": {
+        "value": "UNKNOWN",
+        "reasonCode": "ENGINE_RECOVERY_RETRIES_UNAVAILABLE",
+        "reason": "MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries."
+      },
+      "activeRetryExecutions": {
+        "value": "UNKNOWN",
+        "reasonCode": "ACTIVE_RETRY_EXECUTIONS_UNAVAILABLE",
+        "reason": "Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts."
+      },
+      "heldAllocationObligations": 4,
+      "allocatedCapacity": 24,
+      "unknownOnlyAllocationObligations": {
+        "value": "UNKNOWN",
+        "reasonCode": "UNKNOWN_ONLY_OBLIGATIONS_UNAVAILABLE",
+        "reason": "Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders."
+      }
+    },
+    "responseDiagnosticsUnexpectedCount": 0,
+    "responseDiagnosticsInjectedFaults": [
+      {
+        "fault": "candidate-read-failure",
+        "observedAtMs": 71564.5028
+      }
+    ]
+  },
+  "cleanupDisposition": {
+    "cleanup": {
+      "drained": true,
+      "syntheticRowsRemaining": 0,
+      "modelLeases": 0,
+      "runtimeTimers": 0,
+      "requests": 0,
+      "sockets": 0,
+      "recoveryManifestRemoved": true,
+      "retainedAccountRecordsAtShutdown": 250
+    },
+    "resourcesAfterCleanup": {
+      "rss": 267857920,
+      "heapUsed": 59193688
+    },
+    "boundaries": {
+      "postWarmupBaseline": {
+        "boundary": "postWarmupBaseline",
+        "monotonicElapsedMs": 59017.335,
+        "memory": {
+          "rssBytes": 319156224,
+          "rssMiB": 304.3711,
+          "heapUsedBytes": 110723856,
+          "heapUsedMiB": 105.5945,
+          "heapTotalBytes": 248475648,
+          "heapTotalMiB": 236.9648,
+          "externalBytes": 5053970,
+          "externalMiB": 4.8198,
+          "arrayBuffersBytes": 1167682,
+          "arrayBuffersMiB": 1.1136,
+          "nonHeapTotalExternalRssBytes": 65626606,
+          "nonHeapTotalExternalRssMiB": 62.5864
+        },
+        "retention": {
+          "clientsAndSockets.activeClientWrappers": 250,
+          "clientsAndSockets.historicalClientWrappers": 250,
+          "clientsAndSockets.serverSockets": 250,
+          "clientsAndSockets.gatewayConnections": 250,
+          "clientsAndSockets.totalClientConnects": 250,
+          "clientsAndSockets.clientDisconnects": 0,
+          "clientsAndSockets.clientReconnects": 0,
+          "requestHistory.clientRequestHistoryEntries": 269,
+          "requestHistory.gatewayLedgerEntries": 269,
+          "requestHistory.gatewayLedgerAccounts": 250,
+          "requestHistory.gatewayRateTrackedAccounts": 250,
+          "requestHistory.gatewayRateTrackedConnections": 250,
+          "searchAndReservation.searchObservations": 258,
+          "searchAndReservation.reservationObservations": 128,
+          "searchAndReservation.activationTimingSamples": 128,
+          "searchAndReservation.queueOutcomeSamples": 257,
+          "searchAndReservation.reservedIdentityPoolTotal": 20000,
+          "searchAndReservation.reservedIdentitiesConsumed": 911,
+          "searchAndReservation.manifestReportIntents": 0,
+          "diagnosticsAndSamples.recoveryObservationCaptures": 10671,
+          "diagnosticsAndSamples.retainedPeriodicSamples": 56,
+          "diagnosticsAndSamples.responseDiagnosticEntries": 0,
+          "diagnosticsAndSamples.responseInjectedFaultEntries": 0,
+          "diagnosticsAndSamples.responsePendingCorrelationEntries": 0,
+          "diagnosticsAndSamples.recentOutcomeEntries": 100,
+          "diagnosticsAndSamples.ackTimingEntries": 269,
+          "sqlModelAndQueries.modelUserRows": 250,
+          "sqlModelAndQueries.modelSessionRows": 250,
+          "sqlModelAndQueries.modelMatchRows": 128,
+          "sqlModelAndQueries.modelBlockRows": 500,
+          "sqlModelAndQueries.modelReportRows": 0,
+          "sqlModelAndQueries.modelOtpRows": 0,
+          "sqlModelAndQueries.modelPrivateLogRingEntries": 64,
+          "sqlModelAndQueries.admittedQueryHistoryEntries": 5629,
+          "sqlModelAndQueries.directQueryHistoryEntries": 0,
+          "sqlModelAndQueries.modelSQLTimingEntries": 7503,
+          "pendingWorkAndAllocations.pendingClientRequests": 0,
+          "pendingWorkAndAllocations.inFlightPromises": 0,
+          "pendingWorkAndAllocations.inFlightSQL": 0,
+          "pendingWorkAndAllocations.heldModelLeases": 0,
+          "pendingWorkAndAllocations.clientAckCallbacks": 0,
+          "pendingWorkAndAllocations.engineQueued": 1,
+          "pendingWorkAndAllocations.engineHeld": 0,
+          "pendingWorkAndAllocations.engineAllocated": 1,
+          "pendingWorkAndAllocations.engineReservations": 0,
+          "pendingWorkAndAllocations.engineReservationWorkers": 0,
+          "pendingWorkAndAllocations.engineCommands": 0,
+          "pendingWorkAndAllocations.engineTasks": 0,
+          "pendingWorkAndAllocations.engineMatches": 113,
+          "pendingWorkAndAllocations.engineRetainedAccounts": 250,
+          "pendingWorkAndAllocations.coordinatorPendingOps": 0,
+          "pendingWorkAndAllocations.coordinatorUnresolvedPairs": 0,
+          "pendingWorkAndAllocations.coordinatorUnresolvedReports": 0,
+          "pendingWorkAndAllocations.sessionFenceContexts": 0,
+          "pendingWorkAndAllocations.sessionFenceUnknown": 0,
+          "pendingWorkAndAllocations.activeRooms": 113,
+          "runtimeTimers.harnessOwnedTimers": 1,
+          "runtimeTimers.engineSchedulerTimers": 1,
+          "runtimeTimers.untrackedProcessTimers": "UNKNOWN",
+          "unobservableMetrics.nativeAndOsPageAttributionBytes": "UNKNOWN",
+          "unobservableMetrics.retainedClosureAndPromiseGraphBytes": "UNKNOWN",
+          "unobservableMetrics.socketTransportBuffersBytes": "UNKNOWN"
+        }
+      },
+      "lastActiveWorkloadSample": {
+        "boundary": "lastActiveWorkloadSample",
+        "monotonicElapsedMs": 253064.8253,
+        "phase": "churn",
+        "sampleSecond": 208,
+        "memory": {
+          "rssBytes": 268668928,
+          "rssMiB": 256.2227,
+          "heapUsedBytes": 42520080,
+          "heapUsedMiB": 40.5503,
+          "heapTotalBytes": 155488256,
+          "heapTotalMiB": 148.2852,
+          "externalBytes": 4070808,
+          "externalMiB": 3.8822,
+          "arrayBuffersBytes": 127327,
+          "arrayBuffersMiB": 0.1214,
+          "nonHeapTotalExternalRssBytes": 109109864,
+          "nonHeapTotalExternalRssMiB": 104.0553
+        },
+        "v8Heap": {
+          "totalHeapSize": 155488256,
+          "totalHeapSizeExecutable": 4456448,
+          "totalPhysicalSize": 155488256,
+          "totalAvailableSize": 4465538392,
+          "usedHeapSize": 42523864,
+          "heapSizeLimit": 4496293888,
+          "mallocedMemory": 548912,
+          "peakMallocedMemory": 4785568,
+          "totalAllocatedBytes": 5974511520,
+          "externalMemory": 4070808,
+          "nativeContexts": 2,
+          "detachedContexts": 0,
+          "spacesOverflow": false,
+          "spacesOverflowReasonCode": null,
+          "heapSpaces": [
+            {
+              "name": "read_only_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_space",
+              "size": 112721920,
+              "used": 11466072,
+              "available": 55638696,
+              "physical": 112721920
+            },
+            {
+              "name": "old_space",
+              "size": 34078720,
+              "used": 24269416,
+              "available": 100664,
+              "physical": 34078720
+            },
+            {
+              "name": "code_space",
+              "size": 4456448,
+              "used": 3472640,
+              "available": 983264,
+              "physical": 4456448
+            },
+            {
+              "name": "shared_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_space",
+              "size": 3932160,
+              "used": 3025552,
+              "available": 900352,
+              "physical": 3932160
+            },
+            {
+              "name": "shared_trusted_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 67108864,
+              "physical": 0
+            },
+            {
+              "name": "large_object_space",
+              "size": 299008,
+              "used": 291104,
+              "available": 0,
+              "physical": 299008
+            },
+            {
+              "name": "code_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            }
+          ]
+        },
+        "retention": {
+          "clientsAndSockets.activeClientWrappers": 250,
+          "clientsAndSockets.historicalClientWrappers": 257,
+          "clientsAndSockets.serverSockets": 80,
+          "clientsAndSockets.gatewayConnections": 80,
+          "clientsAndSockets.totalClientConnects": 257,
+          "clientsAndSockets.clientDisconnects": 177,
+          "clientsAndSockets.clientReconnects": 6,
+          "requestHistory.clientRequestHistoryEntries": 372,
+          "requestHistory.gatewayLedgerEntries": 36,
+          "requestHistory.gatewayLedgerAccounts": 31,
+          "requestHistory.gatewayRateTrackedAccounts": 19,
+          "requestHistory.gatewayRateTrackedConnections": 76,
+          "searchAndReservation.searchObservations": 332,
+          "searchAndReservation.reservationObservations": 163,
+          "searchAndReservation.activationTimingSamples": 163,
+          "searchAndReservation.queueOutcomeSamples": 331,
+          "searchAndReservation.reservedIdentityPoolTotal": 20000,
+          "searchAndReservation.reservedIdentitiesConsumed": 1195,
+          "searchAndReservation.manifestReportIntents": 3,
+          "diagnosticsAndSamples.recoveryObservationCaptures": 17900,
+          "diagnosticsAndSamples.retainedPeriodicSamples": 207,
+          "diagnosticsAndSamples.responseDiagnosticEntries": 3,
+          "diagnosticsAndSamples.responseInjectedFaultEntries": 1,
+          "diagnosticsAndSamples.responsePendingCorrelationEntries": 0,
+          "diagnosticsAndSamples.recentOutcomeEntries": 100,
+          "diagnosticsAndSamples.ackTimingEntries": 373,
+          "sqlModelAndQueries.modelUserRows": 250,
+          "sqlModelAndQueries.modelSessionRows": 250,
+          "sqlModelAndQueries.modelMatchRows": 163,
+          "sqlModelAndQueries.modelBlockRows": 500,
+          "sqlModelAndQueries.modelReportRows": 3,
+          "sqlModelAndQueries.modelOtpRows": 0,
+          "sqlModelAndQueries.modelPrivateLogRingEntries": 64,
+          "sqlModelAndQueries.admittedQueryHistoryEntries": 8449,
+          "sqlModelAndQueries.directQueryHistoryEntries": 0,
+          "sqlModelAndQueries.modelSQLTimingEntries": 11303,
+          "pendingWorkAndAllocations.pendingClientRequests": 0,
+          "pendingWorkAndAllocations.inFlightPromises": 0,
+          "pendingWorkAndAllocations.inFlightSQL": 0,
+          "pendingWorkAndAllocations.heldModelLeases": 0,
+          "pendingWorkAndAllocations.clientAckCallbacks": 0,
+          "pendingWorkAndAllocations.engineQueued": 1,
+          "pendingWorkAndAllocations.engineHeld": 0,
+          "pendingWorkAndAllocations.engineAllocated": 1,
+          "pendingWorkAndAllocations.engineReservations": 0,
+          "pendingWorkAndAllocations.engineReservationWorkers": 0,
+          "pendingWorkAndAllocations.engineCommands": 0,
+          "pendingWorkAndAllocations.engineTasks": 0,
+          "pendingWorkAndAllocations.engineMatches": 21,
+          "pendingWorkAndAllocations.engineRetainedAccounts": 250,
+          "pendingWorkAndAllocations.coordinatorPendingOps": 0,
+          "pendingWorkAndAllocations.coordinatorUnresolvedPairs": 0,
+          "pendingWorkAndAllocations.coordinatorUnresolvedReports": 0,
+          "pendingWorkAndAllocations.sessionFenceContexts": 0,
+          "pendingWorkAndAllocations.sessionFenceUnknown": 0,
+          "pendingWorkAndAllocations.activeRooms": 21,
+          "runtimeTimers.harnessOwnedTimers": 1,
+          "runtimeTimers.engineSchedulerTimers": 1,
+          "runtimeTimers.untrackedProcessTimers": "UNKNOWN",
+          "unobservableMetrics.nativeAndOsPageAttributionBytes": "UNKNOWN",
+          "unobservableMetrics.retainedClosureAndPromiseGraphBytes": "UNKNOWN",
+          "unobservableMetrics.socketTransportBuffersBytes": "UNKNOWN"
+        }
+      },
+      "cleanupEntry": {
+        "boundary": "cleanupEntry",
+        "monotonicElapsedMs": 253377.28999999998,
+        "memory": {
+          "rssBytes": 266547200,
+          "rssMiB": 254.1992,
+          "heapUsedBytes": 57234128,
+          "heapUsedMiB": 54.5827,
+          "heapTotalBytes": 155488256,
+          "heapTotalMiB": 148.2852,
+          "externalBytes": 4135435,
+          "externalMiB": 3.9439,
+          "arrayBuffersBytes": 256024,
+          "arrayBuffersMiB": 0.2442,
+          "nonHeapTotalExternalRssBytes": 106923509,
+          "nonHeapTotalExternalRssMiB": 101.9702
+        },
+        "retention": {
+          "clientsAndSockets.activeClientWrappers": 250,
+          "clientsAndSockets.historicalClientWrappers": 257,
+          "clientsAndSockets.serverSockets": 80,
+          "clientsAndSockets.gatewayConnections": 80,
+          "clientsAndSockets.totalClientConnects": 257,
+          "clientsAndSockets.clientDisconnects": 177,
+          "clientsAndSockets.clientReconnects": 6,
+          "requestHistory.clientRequestHistoryEntries": 373,
+          "requestHistory.gatewayLedgerEntries": 35,
+          "requestHistory.gatewayLedgerAccounts": 30,
+          "requestHistory.gatewayRateTrackedAccounts": 20,
+          "requestHistory.gatewayRateTrackedConnections": 76,
+          "searchAndReservation.searchObservations": 333,
+          "searchAndReservation.reservationObservations": 164,
+          "searchAndReservation.activationTimingSamples": 164,
+          "searchAndReservation.queueOutcomeSamples": 333,
+          "searchAndReservation.reservedIdentityPoolTotal": 20000,
+          "searchAndReservation.reservedIdentitiesConsumed": 1200,
+          "searchAndReservation.manifestReportIntents": 3,
+          "diagnosticsAndSamples.recoveryObservationCaptures": 17966,
+          "diagnosticsAndSamples.retainedPeriodicSamples": 208,
+          "diagnosticsAndSamples.responseDiagnosticEntries": 3,
+          "diagnosticsAndSamples.responseInjectedFaultEntries": 1,
+          "diagnosticsAndSamples.responsePendingCorrelationEntries": 0,
+          "diagnosticsAndSamples.recentOutcomeEntries": 100,
+          "diagnosticsAndSamples.ackTimingEntries": 374,
+          "sqlModelAndQueries.modelUserRows": 250,
+          "sqlModelAndQueries.modelSessionRows": 250,
+          "sqlModelAndQueries.modelMatchRows": 164,
+          "sqlModelAndQueries.modelBlockRows": 500,
+          "sqlModelAndQueries.modelReportRows": 3,
+          "sqlModelAndQueries.modelOtpRows": 0,
+          "sqlModelAndQueries.modelPrivateLogRingEntries": 64,
+          "sqlModelAndQueries.admittedQueryHistoryEntries": 8485,
+          "sqlModelAndQueries.directQueryHistoryEntries": 0,
+          "sqlModelAndQueries.modelSQLTimingEntries": 11353,
+          "pendingWorkAndAllocations.pendingClientRequests": 0,
+          "pendingWorkAndAllocations.inFlightPromises": 0,
+          "pendingWorkAndAllocations.inFlightSQL": 0,
+          "pendingWorkAndAllocations.heldModelLeases": 0,
+          "pendingWorkAndAllocations.clientAckCallbacks": 0,
+          "pendingWorkAndAllocations.engineQueued": 0,
+          "pendingWorkAndAllocations.engineHeld": 0,
+          "pendingWorkAndAllocations.engineAllocated": 0,
+          "pendingWorkAndAllocations.engineReservations": 0,
+          "pendingWorkAndAllocations.engineReservationWorkers": 0,
+          "pendingWorkAndAllocations.engineCommands": 0,
+          "pendingWorkAndAllocations.engineTasks": 0,
+          "pendingWorkAndAllocations.engineMatches": 21,
+          "pendingWorkAndAllocations.engineRetainedAccounts": 250,
+          "pendingWorkAndAllocations.coordinatorPendingOps": 0,
+          "pendingWorkAndAllocations.coordinatorUnresolvedPairs": 0,
+          "pendingWorkAndAllocations.coordinatorUnresolvedReports": 0,
+          "pendingWorkAndAllocations.sessionFenceContexts": 0,
+          "pendingWorkAndAllocations.sessionFenceUnknown": 0,
+          "pendingWorkAndAllocations.activeRooms": 21,
+          "runtimeTimers.harnessOwnedTimers": 1,
+          "runtimeTimers.engineSchedulerTimers": 1,
+          "runtimeTimers.untrackedProcessTimers": "UNKNOWN",
+          "unobservableMetrics.nativeAndOsPageAttributionBytes": "UNKNOWN",
+          "unobservableMetrics.retainedClosureAndPromiseGraphBytes": "UNKNOWN",
+          "unobservableMetrics.socketTransportBuffersBytes": "UNKNOWN"
+        },
+        "v8Heap": {
+          "totalHeapSize": 155488256,
+          "totalHeapSizeExecutable": 4456448,
+          "totalPhysicalSize": 155488256,
+          "totalAvailableSize": 4460477816,
+          "usedHeapSize": 57236496,
+          "heapSizeLimit": 4496293888,
+          "mallocedMemory": 548912,
+          "peakMallocedMemory": 4785568,
+          "totalAllocatedBytes": 5990462560,
+          "externalMemory": 4135435,
+          "nativeContexts": 2,
+          "detachedContexts": 0,
+          "spacesOverflow": false,
+          "spacesOverflowReasonCode": null,
+          "heapSpaces": [
+            {
+              "name": "read_only_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_space",
+              "size": 112721920,
+              "used": 26103504,
+              "available": 41001264,
+              "physical": 112721920
+            },
+            {
+              "name": "old_space",
+              "size": 34078720,
+              "used": 24299008,
+              "available": 9723128,
+              "physical": 34078720
+            },
+            {
+              "name": "code_space",
+              "size": 4456448,
+              "used": 3493888,
+              "available": 962016,
+              "physical": 4456448
+            },
+            {
+              "name": "shared_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_space",
+              "size": 3932160,
+              "used": 3049912,
+              "available": 875992,
+              "physical": 3932160
+            },
+            {
+              "name": "shared_trusted_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 67108864,
+              "physical": 0
+            },
+            {
+              "name": "large_object_space",
+              "size": 299008,
+              "used": 291104,
+              "available": 0,
+              "physical": 299008
+            },
+            {
+              "name": "code_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            }
+          ]
+        }
+      },
+      "runtimeDrainage": {
+        "boundary": "runtimeDrainage",
+        "monotonicElapsedMs": 253560.5262,
+        "memory": {
+          "rssBytes": 267853824,
+          "rssMiB": 255.4453,
+          "heapUsedBytes": 58854032,
+          "heapUsedMiB": 56.1276,
+          "heapTotalBytes": 155750400,
+          "heapTotalMiB": 148.5352,
+          "externalBytes": 4155512,
+          "externalMiB": 3.963,
+          "arrayBuffersBytes": 182384,
+          "arrayBuffersMiB": 0.1739,
+          "nonHeapTotalExternalRssBytes": 107947912,
+          "nonHeapTotalExternalRssMiB": 102.9472
+        },
+        "retention": {
+          "clientsAndSockets.activeClientWrappers": 250,
+          "clientsAndSockets.historicalClientWrappers": 257,
+          "clientsAndSockets.serverSockets": 0,
+          "clientsAndSockets.gatewayConnections": 0,
+          "clientsAndSockets.totalClientConnects": 257,
+          "clientsAndSockets.clientDisconnects": 257,
+          "clientsAndSockets.clientReconnects": 6,
+          "requestHistory.clientRequestHistoryEntries": 373,
+          "requestHistory.gatewayLedgerEntries": 35,
+          "requestHistory.gatewayLedgerAccounts": 30,
+          "requestHistory.gatewayRateTrackedAccounts": 20,
+          "requestHistory.gatewayRateTrackedConnections": 0,
+          "searchAndReservation.searchObservations": 333,
+          "searchAndReservation.reservationObservations": 164,
+          "searchAndReservation.activationTimingSamples": 164,
+          "searchAndReservation.queueOutcomeSamples": 333,
+          "searchAndReservation.reservedIdentityPoolTotal": 20000,
+          "searchAndReservation.reservedIdentitiesConsumed": 1200,
+          "searchAndReservation.manifestReportIntents": 3,
+          "diagnosticsAndSamples.recoveryObservationCaptures": 18321,
+          "diagnosticsAndSamples.retainedPeriodicSamples": "UNKNOWN",
+          "diagnosticsAndSamples.responseDiagnosticEntries": 3,
+          "diagnosticsAndSamples.responseInjectedFaultEntries": 1,
+          "diagnosticsAndSamples.responsePendingCorrelationEntries": 0,
+          "diagnosticsAndSamples.recentOutcomeEntries": 100,
+          "diagnosticsAndSamples.ackTimingEntries": 374,
+          "sqlModelAndQueries.modelUserRows": 250,
+          "sqlModelAndQueries.modelSessionRows": 250,
+          "sqlModelAndQueries.modelMatchRows": 164,
+          "sqlModelAndQueries.modelBlockRows": 500,
+          "sqlModelAndQueries.modelReportRows": 3,
+          "sqlModelAndQueries.modelOtpRows": 0,
+          "sqlModelAndQueries.modelPrivateLogRingEntries": 64,
+          "sqlModelAndQueries.admittedQueryHistoryEntries": 8653,
+          "sqlModelAndQueries.directQueryHistoryEntries": 0,
+          "sqlModelAndQueries.modelSQLTimingEntries": 11605,
+          "pendingWorkAndAllocations.pendingClientRequests": 0,
+          "pendingWorkAndAllocations.inFlightPromises": 0,
+          "pendingWorkAndAllocations.inFlightSQL": 0,
+          "pendingWorkAndAllocations.heldModelLeases": 0,
+          "pendingWorkAndAllocations.clientAckCallbacks": 0,
+          "pendingWorkAndAllocations.engineQueued": 0,
+          "pendingWorkAndAllocations.engineHeld": 0,
+          "pendingWorkAndAllocations.engineAllocated": 0,
+          "pendingWorkAndAllocations.engineReservations": 0,
+          "pendingWorkAndAllocations.engineReservationWorkers": 0,
+          "pendingWorkAndAllocations.engineCommands": 0,
+          "pendingWorkAndAllocations.engineTasks": 0,
+          "pendingWorkAndAllocations.engineMatches": 0,
+          "pendingWorkAndAllocations.engineRetainedAccounts": 250,
+          "pendingWorkAndAllocations.coordinatorPendingOps": 0,
+          "pendingWorkAndAllocations.coordinatorUnresolvedPairs": 0,
+          "pendingWorkAndAllocations.coordinatorUnresolvedReports": 0,
+          "pendingWorkAndAllocations.sessionFenceContexts": 0,
+          "pendingWorkAndAllocations.sessionFenceUnknown": 0,
+          "pendingWorkAndAllocations.activeRooms": 0,
+          "runtimeTimers.harnessOwnedTimers": 0,
+          "runtimeTimers.engineSchedulerTimers": 0,
+          "runtimeTimers.untrackedProcessTimers": "UNKNOWN",
+          "unobservableMetrics.nativeAndOsPageAttributionBytes": "UNKNOWN",
+          "unobservableMetrics.retainedClosureAndPromiseGraphBytes": "UNKNOWN",
+          "unobservableMetrics.socketTransportBuffersBytes": "UNKNOWN"
+        },
+        "details": {
+          "drained": true,
+          "socketsRemaining": 0,
+          "note": "Logical runtime/sockets/engine drained; synthetic fixture rows and closure histories remain until exactFixtureCleanup."
+        },
+        "v8Heap": {
+          "totalHeapSize": 155750400,
+          "totalHeapSizeExecutable": 4456448,
+          "totalPhysicalSize": 155750400,
+          "totalAvailableSize": 4458597144,
+          "usedHeapSize": 58854952,
+          "heapSizeLimit": 4496293888,
+          "mallocedMemory": 671952,
+          "peakMallocedMemory": 4785568,
+          "totalAllocatedBytes": 6031927336,
+          "externalMemory": 4155512,
+          "nativeContexts": 2,
+          "detachedContexts": 0,
+          "spacesOverflow": false,
+          "spacesOverflowReasonCode": null,
+          "heapSpaces": [
+            {
+              "name": "read_only_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_space",
+              "size": 112984064,
+              "used": 27270752,
+              "available": 39834016,
+              "physical": 112984064
+            },
+            {
+              "name": "old_space",
+              "size": 34078720,
+              "used": 24627152,
+              "available": 9394936,
+              "physical": 34078720
+            },
+            {
+              "name": "code_space",
+              "size": 4456448,
+              "used": 3550400,
+              "available": 905504,
+              "physical": 4456448
+            },
+            {
+              "name": "shared_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_space",
+              "size": 3932160,
+              "used": 3116464,
+              "available": 809416,
+              "physical": 3932160
+            },
+            {
+              "name": "shared_trusted_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 67108864,
+              "physical": 0
+            },
+            {
+              "name": "large_object_space",
+              "size": 299008,
+              "used": 291104,
+              "available": 0,
+              "physical": 299008
+            },
+            {
+              "name": "code_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            }
+          ]
+        }
+      },
+      "exactFixtureCleanup": {
+        "boundary": "exactFixtureCleanup",
+        "monotonicElapsedMs": 253561.9051,
+        "memory": {
+          "rssBytes": 267857920,
+          "rssMiB": 255.4492,
+          "heapUsedBytes": 59173768,
+          "heapUsedMiB": 56.4325,
+          "heapTotalBytes": 155750400,
+          "heapTotalMiB": 148.5352,
+          "externalBytes": 4061995,
+          "externalMiB": 3.8738,
+          "arrayBuffersBytes": 182584,
+          "arrayBuffersMiB": 0.1741,
+          "nonHeapTotalExternalRssBytes": 108045525,
+          "nonHeapTotalExternalRssMiB": 103.0402
+        },
+        "retention": {
+          "clientsAndSockets.activeClientWrappers": 0,
+          "clientsAndSockets.historicalClientWrappers": 0,
+          "clientsAndSockets.serverSockets": 0,
+          "clientsAndSockets.gatewayConnections": 0,
+          "clientsAndSockets.totalClientConnects": 257,
+          "clientsAndSockets.clientDisconnects": 257,
+          "clientsAndSockets.clientReconnects": 6,
+          "requestHistory.clientRequestHistoryEntries": 0,
+          "requestHistory.gatewayLedgerEntries": 35,
+          "requestHistory.gatewayLedgerAccounts": 30,
+          "requestHistory.gatewayRateTrackedAccounts": 20,
+          "requestHistory.gatewayRateTrackedConnections": 0,
+          "searchAndReservation.searchObservations": 333,
+          "searchAndReservation.reservationObservations": 164,
+          "searchAndReservation.activationTimingSamples": 164,
+          "searchAndReservation.queueOutcomeSamples": 333,
+          "searchAndReservation.reservedIdentityPoolTotal": 20000,
+          "searchAndReservation.reservedIdentitiesConsumed": 1200,
+          "searchAndReservation.manifestReportIntents": 3,
+          "diagnosticsAndSamples.recoveryObservationCaptures": 18322,
+          "diagnosticsAndSamples.retainedPeriodicSamples": "UNKNOWN",
+          "diagnosticsAndSamples.responseDiagnosticEntries": 3,
+          "diagnosticsAndSamples.responseInjectedFaultEntries": 1,
+          "diagnosticsAndSamples.responsePendingCorrelationEntries": 0,
+          "diagnosticsAndSamples.recentOutcomeEntries": 100,
+          "diagnosticsAndSamples.ackTimingEntries": 374,
+          "sqlModelAndQueries.modelUserRows": 0,
+          "sqlModelAndQueries.modelSessionRows": 0,
+          "sqlModelAndQueries.modelMatchRows": 0,
+          "sqlModelAndQueries.modelBlockRows": 0,
+          "sqlModelAndQueries.modelReportRows": 0,
+          "sqlModelAndQueries.modelOtpRows": 0,
+          "sqlModelAndQueries.modelPrivateLogRingEntries": 64,
+          "sqlModelAndQueries.admittedQueryHistoryEntries": 8653,
+          "sqlModelAndQueries.directQueryHistoryEntries": 0,
+          "sqlModelAndQueries.modelSQLTimingEntries": 11605,
+          "pendingWorkAndAllocations.pendingClientRequests": 0,
+          "pendingWorkAndAllocations.inFlightPromises": 0,
+          "pendingWorkAndAllocations.inFlightSQL": 0,
+          "pendingWorkAndAllocations.heldModelLeases": 0,
+          "pendingWorkAndAllocations.clientAckCallbacks": 0,
+          "pendingWorkAndAllocations.engineQueued": 0,
+          "pendingWorkAndAllocations.engineHeld": 0,
+          "pendingWorkAndAllocations.engineAllocated": 0,
+          "pendingWorkAndAllocations.engineReservations": 0,
+          "pendingWorkAndAllocations.engineReservationWorkers": 0,
+          "pendingWorkAndAllocations.engineCommands": 0,
+          "pendingWorkAndAllocations.engineTasks": 0,
+          "pendingWorkAndAllocations.engineMatches": 0,
+          "pendingWorkAndAllocations.engineRetainedAccounts": 250,
+          "pendingWorkAndAllocations.coordinatorPendingOps": 0,
+          "pendingWorkAndAllocations.coordinatorUnresolvedPairs": 0,
+          "pendingWorkAndAllocations.coordinatorUnresolvedReports": 0,
+          "pendingWorkAndAllocations.sessionFenceContexts": 0,
+          "pendingWorkAndAllocations.sessionFenceUnknown": 0,
+          "pendingWorkAndAllocations.activeRooms": 0,
+          "runtimeTimers.harnessOwnedTimers": 0,
+          "runtimeTimers.engineSchedulerTimers": 0,
+          "runtimeTimers.untrackedProcessTimers": "UNKNOWN",
+          "unobservableMetrics.nativeAndOsPageAttributionBytes": "UNKNOWN",
+          "unobservableMetrics.retainedClosureAndPromiseGraphBytes": "UNKNOWN",
+          "unobservableMetrics.socketTransportBuffersBytes": "UNKNOWN"
+        },
+        "details": {
+          "syntheticRowsRemaining": 0,
+          "recoveryManifestRemoved": true,
+          "retainedAccountRecordsAtShutdown": 250,
+          "note": "All fixture rows, connections, and manifest removed; logical cleanup does not imply immediate OS RSS reduction."
+        },
+        "v8Heap": {
+          "totalHeapSize": 155750400,
+          "totalHeapSizeExecutable": 4456448,
+          "totalPhysicalSize": 155750400,
+          "totalAvailableSize": 4458277408,
+          "usedHeapSize": 59174688,
+          "heapSizeLimit": 4496293888,
+          "mallocedMemory": 799400,
+          "peakMallocedMemory": 4785568,
+          "totalAllocatedBytes": 6035990296,
+          "externalMemory": 4061995,
+          "nativeContexts": 2,
+          "detachedContexts": 0,
+          "spacesOverflow": false,
+          "spacesOverflowReasonCode": null,
+          "heapSpaces": [
+            {
+              "name": "read_only_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_space",
+              "size": 112984064,
+              "used": 27550720,
+              "available": 39554048,
+              "physical": 112984064
+            },
+            {
+              "name": "old_space",
+              "size": 34078720,
+              "used": 24666592,
+              "available": 9355496,
+              "physical": 34078720
+            },
+            {
+              "name": "code_space",
+              "size": 4456448,
+              "used": 3550400,
+              "available": 905504,
+              "physical": 4456448
+            },
+            {
+              "name": "shared_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_space",
+              "size": 3932160,
+              "used": 3116792,
+              "available": 809088,
+              "physical": 3932160
+            },
+            {
+              "name": "shared_trusted_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 67108864,
+              "physical": 0
+            },
+            {
+              "name": "large_object_space",
+              "size": 299008,
+              "used": 291104,
+              "available": 0,
+              "physical": 299008
+            },
+            {
+              "name": "code_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            }
+          ]
+        }
+      },
+      "resultConstruction": {
+        "boundary": "resultConstruction",
+        "monotonicElapsedMs": 253567.61299999998,
+        "memory": {
+          "rssBytes": 267857920,
+          "rssMiB": 255.4492,
+          "heapUsedBytes": 62558264,
+          "heapUsedMiB": 59.6602,
+          "heapTotalBytes": 155750400,
+          "heapTotalMiB": 148.5352,
+          "externalBytes": 4061995,
+          "externalMiB": 3.8738,
+          "arrayBuffersBytes": 182584,
+          "arrayBuffersMiB": 0.1741,
+          "nonHeapTotalExternalRssBytes": 108045525,
+          "nonHeapTotalExternalRssMiB": 103.0402
+        },
+        "v8Heap": {
+          "totalHeapSize": 155750400,
+          "totalHeapSizeExecutable": 4456448,
+          "totalPhysicalSize": 155750400,
+          "totalAvailableSize": 4454892832,
+          "usedHeapSize": 62559256,
+          "heapSizeLimit": 4496293888,
+          "mallocedMemory": 548912,
+          "peakMallocedMemory": 4785568,
+          "totalAllocatedBytes": 6042513704,
+          "externalMemory": 4061995,
+          "nativeContexts": 2,
+          "detachedContexts": 0,
+          "spacesOverflow": false,
+          "spacesOverflowReasonCode": null,
+          "heapSpaces": [
+            {
+              "name": "read_only_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_space",
+              "size": 112984064,
+              "used": 30909088,
+              "available": 36195680,
+              "physical": 112984064
+            },
+            {
+              "name": "old_space",
+              "size": 34078720,
+              "used": 24683168,
+              "available": 9338912,
+              "physical": 34078720
+            },
+            {
+              "name": "code_space",
+              "size": 4456448,
+              "used": 3553280,
+              "available": 902624,
+              "physical": 4456448
+            },
+            {
+              "name": "shared_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_space",
+              "size": 3932160,
+              "used": 3123536,
+              "available": 802344,
+              "physical": 3932160
+            },
+            {
+              "name": "shared_trusted_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 67108864,
+              "physical": 0
+            },
+            {
+              "name": "large_object_space",
+              "size": 299008,
+              "used": 291104,
+              "available": 0,
+              "physical": 299008
+            },
+            {
+              "name": "code_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            }
+          ]
+        }
+      },
+      "serializationCompletion": {
+        "boundary": "serializationCompletion",
+        "monotonicElapsedMs": 253647.8339,
+        "memory": {
+          "rssBytes": 272900096,
+          "rssMiB": 260.2578,
+          "heapUsedBytes": 67157168,
+          "heapUsedMiB": 64.0461,
+          "heapTotalBytes": 160346112,
+          "heapTotalMiB": 152.918,
+          "externalBytes": 4061995,
+          "externalMiB": 3.8738,
+          "arrayBuffersBytes": 182584,
+          "arrayBuffersMiB": 0.1741,
+          "nonHeapTotalExternalRssBytes": 108491989,
+          "nonHeapTotalExternalRssMiB": 103.466
+        },
+        "details": {
+          "serializedBytes": 2293923,
+          "note": "Captured immediately after JSON serialization completes; logical serialization buffer may remain eligible for later GC."
+        },
+        "v8Heap": {
+          "totalHeapSize": 160346112,
+          "totalHeapSizeExecutable": 4456448,
+          "totalPhysicalSize": 160346112,
+          "totalAvailableSize": 4445698024,
+          "usedHeapSize": 67158352,
+          "heapSizeLimit": 4496293888,
+          "mallocedMemory": 548912,
+          "peakMallocedMemory": 4785568,
+          "totalAllocatedBytes": 6047419680,
+          "externalMemory": 4061995,
+          "nativeContexts": 2,
+          "detachedContexts": 0,
+          "spacesOverflow": false,
+          "spacesOverflowReasonCode": null,
+          "heapSpaces": [
+            {
+              "name": "read_only_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_space",
+              "size": 112984064,
+              "used": 30917640,
+              "available": 36187128,
+              "physical": 112984064
+            },
+            {
+              "name": "old_space",
+              "size": 34078720,
+              "used": 24685024,
+              "available": 9337056,
+              "physical": 34078720
+            },
+            {
+              "name": "code_space",
+              "size": 4456448,
+              "used": 3553280,
+              "available": 902624,
+              "physical": 4456448
+            },
+            {
+              "name": "shared_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_space",
+              "size": 3932160,
+              "used": 3124336,
+              "available": 801544,
+              "physical": 3932160
+            },
+            {
+              "name": "shared_trusted_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_large_object_space",
+              "size": 4595712,
+              "used": 4587888,
+              "available": 62520976,
+              "physical": 4595712
+            },
+            {
+              "name": "large_object_space",
+              "size": 299008,
+              "used": 291104,
+              "available": 0,
+              "physical": 299008
+            },
+            {
+              "name": "code_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            }
+          ]
+        }
+      },
+      "postWriteCompletion": {
+        "boundary": "postWriteCompletion",
+        "monotonicElapsedMs": 253652.6511,
+        "memory": {
+          "rssBytes": 275218432,
+          "rssMiB": 262.4688,
+          "heapUsedBytes": 67199176,
+          "heapUsedMiB": 64.0861,
+          "heapTotalBytes": 160346112,
+          "heapTotalMiB": 152.918,
+          "externalBytes": 6357118,
+          "externalMiB": 6.0626,
+          "arrayBuffersBytes": 2477707,
+          "arrayBuffersMiB": 2.3629,
+          "nonHeapTotalExternalRssBytes": 108515202,
+          "nonHeapTotalExternalRssMiB": 103.4882
+        },
+        "details": {
+          "serializedBytes": 2293923
+        },
+        "v8Heap": {
+          "totalHeapSize": 160346112,
+          "totalHeapSizeExecutable": 4456448,
+          "totalPhysicalSize": 160346112,
+          "totalAvailableSize": 4445656280,
+          "usedHeapSize": 67200096,
+          "heapSizeLimit": 4496293888,
+          "mallocedMemory": 548912,
+          "peakMallocedMemory": 4785568,
+          "totalAllocatedBytes": 6048378672,
+          "externalMemory": 6357118,
+          "nativeContexts": 2,
+          "detachedContexts": 0,
+          "spacesOverflow": false,
+          "spacesOverflowReasonCode": null,
+          "heapSpaces": [
+            {
+              "name": "read_only_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_space",
+              "size": 112984064,
+              "used": 30943848,
+              "available": 36160920,
+              "physical": 112984064
+            },
+            {
+              "name": "old_space",
+              "size": 34078720,
+              "used": 24688904,
+              "available": 9333176,
+              "physical": 34078720
+            },
+            {
+              "name": "code_space",
+              "size": 4456448,
+              "used": 3559488,
+              "available": 896416,
+              "physical": 4456448
+            },
+            {
+              "name": "shared_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_space",
+              "size": 3932160,
+              "used": 3129784,
+              "available": 796096,
+              "physical": 3932160
+            },
+            {
+              "name": "shared_trusted_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "new_large_object_space",
+              "size": 4595712,
+              "used": 4587888,
+              "available": 62520976,
+              "physical": 4595712
+            },
+            {
+              "name": "large_object_space",
+              "size": 299008,
+              "used": 291104,
+              "available": 0,
+              "physical": 299008
+            },
+            {
+              "name": "code_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "shared_trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            },
+            {
+              "name": "trusted_large_object_space",
+              "size": 0,
+              "used": 0,
+              "available": 0,
+              "physical": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "prerequisiteProvenance": {
+    "previousTier": 100,
+    "evidenceRelativePath": "docs/reviews/evidence/step1.7a-offline-v2/tier-100.json",
+    "fileName": "tier-100.json",
+    "sha256": "e2cac2e233c039bb1d90964a6e46fe62898596f48da1516afbd2e85446f1c68f",
+    "sha256Pinned": true,
+    "externalHistoricalReference": true,
+    "measurementVersion": "step1.7a-offline-v2",
+    "seed": 386531428,
+    "verdict": "PASS",
+    "cleanupDrained": true,
+    "recoveryManifestRemoved": true,
+    "verifiedAtUtc": "2026-12-09T08:15:13.602Z"
+  },
+  "serializedBytes": 2293923
+}

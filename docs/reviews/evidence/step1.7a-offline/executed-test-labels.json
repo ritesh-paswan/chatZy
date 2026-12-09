@@ -1,0 +1,3566 @@
+[
+  {
+    "suite": "backend-final",
+    "label": "\u2714 OTP request rejects invalid email before acquiring a DB connection (123.9415ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 OTP request rejects unsupported domain before acquiring a DB connection (21.9742ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 OTP request rejects domain spoofing before acquiring a DB connection (21.7114ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 OTP request rejects empty display name before acquiring a DB connection (14.5753ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 OTP request rejects false age input before acquiring a DB connection (15.7968ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 OTP request rejects string age input before acquiring a DB connection (17.0197ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 new OTP request commits a hashed ten-minute code and releases its connection (18.1132ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 resend cooldown rolls back and sends no new code (15.697ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 three sends in an active window reject a fourth code (14.3085ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 an expired send window resets count and attempts in the update (14.5187ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 connection acquisition failure produces a generic error without a success response (13.4736ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 transaction start failure produces a generic error without a success response (14.3521ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL failure produces a generic error without a success response (10.4606ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 commit failure produces a generic error without a success response (13.3156ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 IP OTP request quota is enforced by the actual middleware (25.4269ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 invalid OTP types and formats are rejected before touching the database (23.2917ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 missing OTP cannot authenticate or consume the OTP (11.508ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 expiry boundary cannot authenticate or consume the OTP (10.1162ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 exhausted attempts cannot authenticate or consume the OTP (14.8846ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 incorrect OTP commits only an incremented attempt count (12.1016ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 successful signup inserts a verified user, consumes OTP and issues a cookie after commit (14.7007ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 returning active account is reused instead of duplicated (13.9502ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 inactive account cannot authenticate even with a correct OTP (11.9707ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 verification commit failure never issues an authentication cookie (11.9873ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 verification IP quota is independently enforced (62.9288ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 protected /me returns a public profile for an active verified session (16.9895ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 logout expires the cookie with matching security attributes (11.0654ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 session insertion failure rolls back signup and never issues a cookie (17.2369ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 logout revokes the current session before clearing its cookie (11.7379ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 database failure during logout returns 500 without clearing the cookie or reporting success (11.8401ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 email parsing and exact-domain allowlist (1.1061ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 display name normalization (0.238ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 OTP generation and HMAC comparisons (1.269ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 email local-part dot placement and length cannot bypass format validation (0.1667ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 email and display-name normalization reject invalid types and boundaries (0.2262ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 OTP formats require exactly six ASCII digits and retain leading zeroes (0.2129ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 OTP digests are bound to the email, exact code and HMAC key (0.2896ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6 T10: controlled synthetic tiers (10 / 50 / 100 / 250), capacity conservation, scheduler budgets, and memory/event-loop telemetry (7388.9724ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6 T11: 8-connection lane isolation under saturated foreground & background, scheduler 4/s & 20/s budgets, and DB outage backoff (1079.0834ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 startup rejects missing DB_HOST (131.2463ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 startup rejects missing DB_USER (150.7588ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 startup rejects missing DB_PASSWORD (176.0928ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 startup rejects missing DB_NAME (195.6208ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 startup rejects missing JWT_SECRET (222.3505ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 startup rejects missing OTP_HMAC_KEY (257.7696ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 startup rejects missing WEB_ORIGINS (194.6116ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 startup rejects missing ALLOWED_COLLEGE_DOMAINS (259.1618ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 short or identical authentication keys are rejected (311.1325ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 empty parsed origins/domains and invalid cookie policies are rejected (469.7501ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 production always disables development OTP logging and secures cookies (179.9394ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 TLS connections require certificate and hostname verification in mysql2 (181.6646ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 proxy trust defaults to zero and requires an explicit bounded integer (799.0643ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 only the supported NODE_ENV values are accepted (1299.3398ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 development and test bind only to IPv4 loopback (2110.9245ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 production exposure requires an explicit valid IP address (1105.0105ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 production refuses disabled TLS and every TLS setting is explicit (993.6275ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-017: four lanes preserve eight total connections and both critical slots (25.2159ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-017: bounded queue rejects excess and timeout removes only its waiter (46.9731ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-017: critical waiters share a bounded total of 32 (126.9702ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-017: work errors release ownership and unknown writes destroy before permit reuse (0.7511ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-017: nested leases across any helper are rejected without another connection (0.4829ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-017: failed connection acquisition and invalid lanes release correctly (0.4802ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-017: timed-out acquisition retains permit until late connection disposal (40.7501ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-017: unconfirmed connection disposal quarantines rather than lending its slot (1.1269ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: read-only callback resolving at 9001ms cannot succeed inside an 8000ms parent (2.5254ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: a late block effect preserves the committed block and reports notification pending (12.5551ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: a read-only callback resolving before the original parent succeeds without timers (0.7742ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: parent cancellation retains pending non-SQL work and rejects its eventual result (9.5345ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: explicit parent cancellation keeps its classification through a pending child (0.6631ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: suspension effects finishing late preserve the account, sessions, review and operation key (7.3574ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: late block fence completion is escalated without rollback (2.5953ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: late review fence completion is escalated without rollback (2.4719ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: committed report followed by admission settlement expiry retains its exact key and original receipt (4.8887ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: service recognizes a commit when repository settlement expires before returning its result (2.2616ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: lost COMMIT response and delayed fence settlement remain unknown with exact ownership (9.6923ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: delayed known-rollback cleanup never becomes a committed or successful result (3.259ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: late effect continuations cannot dispatch privileged SQL (2.5461ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: parent cancellation after COMMIT retains the known outcome and notification fence (2.2628ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: expiry during fence acquisition rolls back only the fence and dispatches no mutation (1.4518ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: context cancellation and earlier search/reservation deadlines survive nesting (0.6065ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: a completion-error hook cannot authorize late success or fresh SQL time (0.6655ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: expiry after the service callback returns still retains its completed fence and commit key (2.4472ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: unknown fence failure preserves the original committed operation for recovery (2.2883ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: timely effects and fence completion still produce one ordinary success (2.1306ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: a late read projection is rejected without treating earlier sibling writes as its mutation (2.3195ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: a compound parent retains every acknowledged operation key on late completion (2.7354ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion: handler timeout sends exactly one response while the real service retains notification ownership (90.2322ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: a SQL call completing below 3s succeeds and releases its lease (10.7533ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: 3s includes driver queue and pending work retains the permit until disposal (2.3054ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: 3s includes statement preparation and pending work retains the permit until disposal (0.9469ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: 3s includes execution and pending work retains the permit until disposal (0.9677ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: multiple individually timely SQL calls can exceed 3s total inside the original 8s parent (7.0309ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: sequential nested transactions never reset the absolute 8s parent (1.8304ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: parent expiry before dispatch performs no SQL or connection acquisition (2.7473ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: an earlier reservation lease clips children and expires an in-flight call without a late write (3.5581ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: an original search deadline wins over reservation and child allowances (1.4635ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: a supplied reservation cannot exceed 5s or be restarted by a nested reservation (0.6828ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: transport disposal must be confirmed before an unresolved driver lease is returned (2.5887ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: cancellation during SQL await retains ownership and prevents later DML (2.7383ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: revocation guard changes during a database await are freshly rejected before mutation (2.4956ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: known rollback and lost COMMIT retain distinct outcomes and stable report identity (5.3484ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: a confirmed late COMMIT is preserved as committed rather than rolled back (1.4329ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: concurrent reports keep one quota insertion and the same original receipt (2.322ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deadline: the handler budget includes authentication and never dispatches work after it expires (114.2797ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 delivery failure is 503 and hash-scoped cleanup preserves any newer OTP (209.3842ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 delivery failure is 503 and hash-scoped cleanup handles its own failure safely (40.9739ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-REG-009 foundation defaults off, empty admin allowlist, optional deployment; incomplete enable rejected (1470.3233ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-018 real Phase 0 startup/HTTP works with only legacy schema responses; no new routes or table queries (672.5279ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: cold Prepare and Execute share the measured SQL-budget entry and one monotonic axis (19.1224ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: a cached statement is a measured HIT on a reused physical connection (4.4454ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: command queue delay remains separate from Prepare and Execute (1.9697ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: the outer watchdog can fire before any Execute starts (4.1869ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: watchdog during pending Execute is distinct from the native Execute timer (2.3134ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: native driver timeout before the watchdog retains its own error and clears the outer timer (2.5941ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: delayed transport close keeps the permit and separates request, close and final destroy (2.4632ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: concurrent transactions retain request/connection/transaction and canonical-row correlation (7.9708ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: overflow is bounded and never prevents the original driver command from executing (4.7049ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: telemetry excludes SQL, UUIDs, emails, credentials and arbitrary phase/error metadata (3.6788ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: recovery intents precede native calls and evidence flush requires settled workers and leases (1.4865ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: inherited parent clipping is measured without restarting the SQL or parent deadline (1.4622ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 shared driver observer: pass-through return/receiver semantics and unknown fields stay intact (0.4911ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SQL observer: event-loop observation is optional, stops idempotently and attributes no per-SQL delay (0.9764ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 timing: concurrent duplicate reporting keeps one receipt/quota, fresh authorization and bounded lock contention (23.5309ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 timing: excessive canonical row contention expires an earlier inherited budget and acknowledges rollback (5.7462ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 timing: driver timeout is separate from a local remaining-budget failure (11.3438ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 timing: lost COMMIT retains operation uncertainty until canonical exact-key reconciliation (9.1028ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 timing: physical acquisition is measured separately and consumes the inherited parent budget (9.0709ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 timing: slow deferred diagnostic persistence consumes zero transaction time (10.3529ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 timing: an authorized duplicate can expire precisely at the read-only pre-COMMIT guard (5.6991ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 observer: bounded per-operation/global buffers explicitly count every dropped observation (0.7857ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 observer: durable intent precedes SQL and diagnostic disk I/O occurs only after settlement/release (33.1717ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 observer: failed recovery registration prevents any SQL/connection acquisition (1.3099ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 observer: flushing is forbidden while a worker or lease remains and is awaited before admission reopens (1.6507ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 observer: failed deferred persistence preserves confirmed database truth and recovery ownership (23.2308ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 observer: timing retains interrupted observations and drops untrusted error contents (0.6955ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-008/SAFE-011 tracker drains two concurrent reports and preserves one receipt/category/quota row (25.7353ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 never-dispatched transaction records worker rejection and no SQL/lease (1.3697ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 acknowledged rollback clears only its own transaction uncertainty after driver timeout (2.6836ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 acknowledged report COMMIT is distinct from request fulfillment and records a safely released lease (2.493ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 lost COMMIT response retains exact operation uncertainty until canonical reconciliation (7.0815ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 unacknowledged rollback remains UNKNOWN; a different request rollback cannot clear it (4.0846ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 reconciliation is operation-specific and cannot settle a still-running writer (2.9778ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 confirmed absence after lost-before-commit is reconciled without creating a replacement row (3.7825ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 concurrent rejection retains each request outcome and awaits delayed peer before returning failure (15.2836ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 late pool acquisition stays accounted for after caller rejection until its connection is disposed (30.6907ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 manifest persists uncertainty and is removed only after exact operation reconciliation and cleanup readiness (5.9153ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safe diagnostic formatting drops SQL, messages, tokens, parameter values and arbitrary error codes (1.3819ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 closing admission rejects new writers while maintenance reads remain available (0.5153ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 autocommit fixture writes distinguish acknowledged commit from response-loss uncertainty (1.0471ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 confirmed COMMIT stays confirmed through failed release followed by acknowledged destruction (0.6723ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: exact schema accepts its documented envelope (4.5799ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects null (0.8423ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects array (0.2034ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects extra identity (0.2104ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects partner (0.2281ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects room (0.2083ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects socket (0.2034ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects reporter (0.2119ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects prototype key (0.2411ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects UUID case (0.2938ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects UUID version (0.179ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects coercion (0.1744ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: rejects oversize (0.1353ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: missing acknowledgement never validates (0.1465ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: exact schema accepts its documented envelope (0.1849ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects null (0.1683ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects array (0.0954ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects extra identity (0.0961ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects partner (0.1116ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects room (0.0905ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects socket (0.1094ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects reporter (0.0856ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects prototype key (0.1059ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects UUID case (0.0921ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects UUID version (0.0811ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects coercion (0.08ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: rejects oversize (0.1077ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: missing acknowledgement never validates (0.0709ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: exact schema accepts its documented envelope (0.1808ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects null (0.321ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects array (0.1483ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects extra identity (0.1915ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects partner (0.134ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects room (0.1133ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects socket (0.1093ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects reporter (0.1473ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects prototype key (0.1543ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects UUID case (0.1292ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects UUID version (0.1111ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects coercion (0.1051ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: rejects oversize (0.1115ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: missing acknowledgement never validates (0.0962ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: exact schema accepts its documented envelope (0.2123ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects null (0.1107ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects array (0.0946ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects extra identity (0.0953ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects partner (0.0936ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects room (0.0939ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects socket (0.1355ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects reporter (0.1209ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects prototype key (0.1767ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects UUID case (0.1272ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects UUID version (0.1538ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects coercion (0.1121ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: rejects oversize (0.1434ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: missing acknowledgement never validates (0.0943ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: exact schema accepts its documented envelope (0.1627ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects null (0.0924ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects array (0.0816ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects extra identity (0.1107ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects partner (0.0941ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects room (0.1185ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects socket (0.1356ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects reporter (0.1606ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects prototype key (0.1444ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects UUID case (0.1211ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects UUID version (0.1106ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects coercion (0.0989ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: rejects oversize (0.1563ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: exact schema accepts its documented envelope (0.1722ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects null (0.0958ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects array (0.1064ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects extra identity (0.1068ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects partner (0.1196ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects room (0.1319ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects socket (0.1201ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects reporter (0.1241ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects prototype key (0.1288ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects UUID case (0.108ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects UUID version (0.1136ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects coercion (0.1181ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: rejects oversize (0.1227ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: missing acknowledgement never validates (0.1033ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: exact schema accepts its documented envelope (0.1774ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects null (0.0952ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects array (0.0952ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects extra identity (0.1699ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects partner (0.1265ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects room (0.1128ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects socket (0.1154ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects reporter (0.1075ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects prototype key (0.1426ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects UUID case (0.1073ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects UUID version (0.1123ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects coercion (0.0968ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: rejects oversize (0.103ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: missing acknowledgement never validates (0.1075ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 revision rejects -1 (0.2497ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 revision rejects 0.5 (0.1675ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 revision rejects 0 (3.2033ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 revision rejects null (0.1969ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 revision rejects Infinity (0.2367ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 revision rejects 9007199254740992 (0.1995ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 leave rejects both resources and report accepts exactly seven categories (0.7532ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 acknowledgements are fixed, exact and redact arbitrary errors (1.6881ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 ledger preserves original result after ownership release and immutable replay (18.3576ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 ledger refuses pending eviction, oversized results and callback overflow (0.628ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 packet flood closes only the offending connection and reconnect retains account quotas (0.9343ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: exact event quota window (0.2167ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: exact event quota window (0.1151ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: exact event quota window (0.1134ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: exact event quota window (0.1628ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: exact event quota window (0.0891ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 account events aggregate across different operations and bounded counters expire safely (0.7136ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 direct-adapter getters and nested non-JSON values are rejected without execution (0.2336ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 equivalent state projections are canonical regardless of property insertion order (0.2017ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 report daily event quota survives many completed short windows (0.3241ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 a completed response never evicts its unsettled or recovery-pinned operation (0.363ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 eligible initialization emits complete IDLE and never searches automatically (57.0219ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 missing Origin has no presence and cannot execute a business event (2.2713ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 schemas precede database work, missing ack has no effect and extra positional fields are rejected (2.7959ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 join/cancel original receipt is replayed after ownership release without affecting a newer search (8.4773ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 changed connection generation cannot replay an old completed request (5.4418ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 same-ID pending duplicates share one engine result and one admission (4.991ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 stale epoch and future revision do not execute mutations; status accepts old epochs (3.6013ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 secondary tabs see redacted state and cannot control another socket (8.3624ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 null-resource leave invalidates only its originating join pending authorization (3.7591ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 session fence denies replays and all current sockets before the write, independent session remains valid (6.2197ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 initialization that crosses logout cannot register after the fence (1.5433ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 fresh SESSION_EXPIRED cannot replay success or leak a snapshot (2.3845ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 fresh SESSION_REVOKED cannot replay success or leak a snapshot (1.6306ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 fresh ACCOUNT_SUSPENDED cannot replay success or leak a snapshot (2.4216ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 fresh ACCOUNT_INELIGIBLE cannot replay success or leak a snapshot (2.3307ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 fresh SERVICE_UNAVAILABLE cannot replay success or leak a snapshot (3.2703ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 healthy pair uses fake-room boundaries and emits only generic partner data (14.9552ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 unavailable safety fails closed; explicit injected safety executes with trusted actor and temporary ownership (2.9273ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 exact-search cancellation accepts 0 known revision without compare-and-swap (4.7517ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 exact-search cancellation accepts current known revision without compare-and-swap (2.7234ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 block created/already-existing acknowledgements and confirmations remain private to the initiator (2.972ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 authorized duplicate report acknowledgement preserves the original receipt across new request IDs (2.5329ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 matched skip ends exactly one pairing and queues only the initiating owner (7.0096ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 skip cooldown rejection preserves the newly active pairing (13.8207ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 matched leave releases the initiator and fresh/replayed termination never repeats persistence (8.2696ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:join: fresh authorization precedes resource/state checks and produces no unauthorized effects (2.0956ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:cancel: fresh authorization precedes resource/state checks and produces no unauthorized effects (1.8268ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:skip: fresh authorization precedes resource/state checks and produces no unauthorized effects (1.8268ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:leave: fresh authorization precedes resource/state checks and produces no unauthorized effects (1.7372ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 match:status: fresh authorization precedes resource/state checks and produces no unauthorized effects (2.2489ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:block: fresh authorization precedes resource/state checks and produces no unauthorized effects (10.2005ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 safety:report: fresh authorization precedes resource/state checks and produces no unauthorized effects (1.9615ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 original eight-second handler deadline responds once while authorization remains owned (39.4113ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completion after original parent expiry cannot dispatch privileged engine work (3.6733ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 local cancel fences an already waiting reservation without acquiring an authorization lease (18.106ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 completed null-resource leave replay cannot cancel a newer pending join (8.5309ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 secondary null-resource leave cannot invalidate another connection pending join (4.1504ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 packet flood includes unknown events and disconnects only the abusive owner (3.2858ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 account quota counts fresh rejected intents across tabs and survives reconnect (19.1291ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 same-ID completed replay requires auth but spends no second business quota (6.1444ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 notification revisions never regress and identical duplicate events are suppressed (2.642ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 distinct safety receipts at an equal revision are delivered independently (3.9609ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 adapter enqueue failure is visible, cancels admission and retains no false queue success (2.4151ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 initialization admission is bounded at sixteen and excess cannot linger initialized (5.8312ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 unknown session recovery after offline record expiry requires a new physical connection baseline (3.4897ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 actual 128/account and 20000/global ledger ceilings preserve unresolved entries (1507.7385ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 known account ineligibility discovered by a secondary cleans every account connection only (4.0254ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 account-fence seam covers idle registered sockets even when no async context remains (4.3171ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 trusted safety error MATCH_NOT_FOUND preserves only the documented public classification (2.9011ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 trusted safety error BLOCK_NOT_PERMITTED preserves only the documented public classification (2.4221ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 trusted safety error BLOCK_LIMIT_REACHED preserves only the documented public classification (4.1179ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 trusted safety error REPORT_NOT_PERMITTED preserves only the documented public classification (2.6204ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 trusted safety error RATE_LIMIT_EXCEEDED preserves only the documented public classification (2.5792ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 unknown safety outcome retains its account gate and exact request, without replay or unrelated effects (8.0905ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 known committed safety completion after deadline retains truth and cannot publish a late confirmation (4.5676ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 business request reference validation never invokes a rejected getter (4.5513ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 handshake identity cannot be replaced by another valid cookie for completed-result replay (4.0912ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 single engine coordinator expires completed ledger/counters with no gateway timer (2.9842ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 search timeout notification has the exact public shape and releases ownership (3.4328ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 ack timeout cannot expire a request entry while its engine work remains unsettled (2.184ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 a non-reading transport has bounded output, is disconnected and cannot leave a false queue admission (2.4398ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 definite non-owner logout failure reinitializes a redacted baseline without disturbing the independent owner (9.1552ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 lost acknowledgement is recovered once and status supersedes the original cached snapshot (3.4451ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 expired initialization entry releases its capture and slot before any authorization work (1.4377ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 expired protected-command entry releases its capture and sends only one safe failure (1.8212ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 definite rollback drained after its HTTP deadline starts a fresh guarded initialization, never the expired continuation (2.2524ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real verifier rejects legacy/malformed tokens without database admission (5.7611ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real current-session inspection uses auth/foreground lanes and current college policy (22.8446ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real structured auth classifies own revoked session safely (1.9755ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real structured auth classifies own expired session safely (2.0554ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real structured auth classifies own disabled session safely (3.384ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real structured auth classifies own unverified session safely (1.6182ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real structured auth classifies own unattested session safely (1.4081ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real structured auth classifies own missing session safely (1.4695ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 expired JWT is classified before any SQL and still permits own-session logout (5.6108ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 logout locks exact user then exact session and coalesces concurrent calls before SQL (12.2502ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 confirmed rollback revalidates under canonical locks before releasing the same fence generation (4.1368ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 lost COMMIT response retains UNKNOWN until exact canonical reconciliation, preserving the committed row (4.8234ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 late acknowledged COMMIT keeps connection ownership after handler expiry and never dispatches rollback (2.837ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 auth compatibility lease uses one shared admission owner through commit/release (2.0862ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 all six noncritical slots cannot consume either critical reservation (3.0063ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 socket initialization stages share one original deadline and release only after non-SQL settlement (5.3951ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 initialization guard crosses a pre-write fence even between separately resumed stages (2.1309ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 shared session fence also guards locked repository authorization outside a gateway continuation (4.2467ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 expired authentication acquisition returns a rejected promise and owns no connection or permit (1.1918ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 polling: signed cookie initializes gateway with unchanged legacy event (227.2058ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 polling: explicit forbidden Origin rejected before session work (36.8057ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 polling: missing Origin retains legacy auth but no matchmaking presence/control (55.3141ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 polling: unauthenticated cookie and legacy missing-record tokens fail generic handshake (79.1845ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 websocket: signed cookie initializes gateway with unchanged legacy event (34.9273ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 websocket: explicit forbidden Origin rejected before session work (15.8433ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 websocket: missing Origin retains legacy auth but no matchmaking presence/control (28.7172ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 websocket: unauthenticated cookie and legacy missing-record tokens fail generic handshake (26.6481ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real HTTP logout coalesces writes, preserves independent sockets and rejects revoked replay (313.3514ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real HTTP definite logout failure retains cookie and safely reinitializes without restoring search (104.0177ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 fresh session revocation returns a safe acknowledgement before closing the real socket (17.7784ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 isolated legacy OTP login shares admission, persists its new session and restores it after refresh (66.6926ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real socket rejects extra arguments and missing acknowledgements before mutation (27.865ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 real auth database error acknowledges safe failure then closes and cleans the owner (19.0805ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 persisted session expiry disconnects a real owner and its same-session tab without another session (2019.9797ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 disabled gateway composition has no business listeners, presence or engine and preserves HTTP health/auth (47.4193ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 actual disabled server starts on loopback with synthetic read-only DB and preserves Phase 0 HTTP/socket behavior (1006.9211ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 denied origin has a safe client-error response (1.4709ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 invalid JSON has a safe client-error response (0.2458ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 oversized JSON has a safe client-error response (0.1533ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 unexpected errors keep raw exception text out of both responses and diagnostics (2.1361ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 diagnostics retain machine-readable error codes and discard arbitrary text (0.4103ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: SQL allowlist excludes DML, schema statements, COMMIT, ANALYZE and multiple statements (7.241ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: statement limit includes controls/cleanup and reserves two cleanup requests (2.0742ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: monotonic workload stop permits only reserved cleanup until the 90s boundary (1.0088ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: one acquisition/lease/worker, no premature release or lost pending ownership (7.1844ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: synthetic identifiers must be unique canonical UUIDs; overlaps and unexpected records stop (2.1969ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: driver messages, SQL, values and server identities never enter operation telemetry (5.2523ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: unknown transaction keeps durable recovery ownership and forbids release/removal (14.2294ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: acknowledged rollback status is required, and no failed rollback is automatically retried (1.9547ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: attempt seal prevents a second run even after verified recovery removal (5.1341ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: bulk schema validation reuses production checks and data fingerprints are bounded/order independent (12.3322ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: real driver command instrumentation observes prepare miss/hit, queue/start/end and timer without a socket (3.4115ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: full offline rehearsal has two rolled-back probes, six plans, two baselines, one connection and preserved fingerprints (32.1227ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: broad estimated block access stops before locking probes and still verifies preservation (8.0084ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: lost rollback response disposes the connection but retains unknown ownership and never starts probe two (18.3688ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 latency diagnostic: production/feature-enabled/wrong-target/insecure-TLS configuration stops before connection (0.4792ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6 T1: account ownership contention, competing candidate workers, explicit release, and zero-residue teardown (335.2769ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6 T2: cancel and disconnect across create/prepare/activate/marker checkpoints, partial room failure, and stale replacement callbacks (419.0737ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6 T3: concurrent block/report/skip on active pair, pending-reservation block, unknown commits, and exact-key recovery (177.2879ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6 T4: logout uncertainty across independent sessions, suspension vs reconnect/OTP races, block-cache saturation, and restart across H.1 states (241.5696ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6 T5: late completion after deadline holds permit until settled, shutdown during active HTTP/socket/room/DB settles cleanly or reports unresolved truthfully (113.9975ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Candidate batch adapter: one parameterized background eligibility read, no private SQL values interpolated (3.3707ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Candidate eligibility fails closed: revoked (0.3645ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Candidate eligibility fails closed: expiry boundary (0.2306ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Candidate eligibility fails closed: disabled (0.2186ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Candidate eligibility fails closed: unverified (0.3612ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Candidate eligibility fails closed: unattested (0.2635ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Candidate eligibility fails closed: domain removed (0.2675ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Candidate eligibility fails closed: wrong session owner (0.194ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Candidate eligibility fails closed: unsafe expiry (0.2527ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Candidate eligibility does not assume a missing row is eligible or cache previous positives (1.4257ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Reciprocal block batch uses both indexed directions and rejects foreign rows (0.6521ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Candidate adapter validates batch bounds and exact actor shape before issuing SQL (0.9089ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Health observation uses one read on the critical maintenance lane (0.361ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Recent expiry during a delayed scan restores the oldest candidate to the preferred pool (0.6085ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-009: rolling one-second limits also constrain the token-bucket burst (5.0879ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006/007/017: disconnect at candidate:eligibility (25.2737ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006/007/017: disconnect at candidate:blocks (6.1523ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006/007/017: disconnect at create:before (21.8137ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006/007/017: disconnect at create:response (6.3751ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006/007/017: disconnect at room:prepare:before (5.9157ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006/007/017: disconnect at room:prepare:response (3.5251ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006/007/017: disconnect at room:verify (3.5863ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006/007/017: disconnect at activate:before (4.8821ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006/007/017: disconnect at activate:response (3.6826ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006/007/017: disconnect at marker:before (5.2863ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006/007/017: disconnect at marker:response (9.1873ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-017/MM-RACE-029 model: second room guard after durable ACTIVE still cannot publish a cancelled generation (4.8684ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-016: a known failed attempt restores the original tickets and deadlines (4.0848ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-015: stale eligibility is removed rather than retried or published (2.3136ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-017: cumulative work inherits one five-second reservation, never a new budget per phase (6.448ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-017: the original search expiry clips the reservation below five seconds (3.845ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-017: background reservations do not inherit an already acknowledged join handler deadline (3.1728ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-007/020 core: same-origin leave invalidates pending join; a secondary cannot cancel it (2.5693ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-007: stale connection generations never restore presence or a search (0.9133ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-016: uncertain terminal write retains RECOVERING until the same original ending is definitive (10.0434ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-017/MM-ROOM-012 model: marker uncertainty preserves published truth and trusted proof (11.2769ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-013 model: extra room member cannot create a visible or safety-eligible match (3.5265ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-006 model: delayed room disposal keeps capacity and prevents premature durable compensation (5.2095ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-007: normal asynchronous commands are bounded at sixteen and duplicate admission is shared (5.5382ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-007/MM-RACE-001: four reservation workers bound overlapping concurrent joins (15.5857ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-011: outage pauses admission/scans and health probes use bounded backoff (4.9964ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-003 completion: a late notification callback cannot leave a successful late queue admission (1.0217ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-018 core: shutdown returns an honest unsettled receipt without discarding an in-flight writer (2.7291ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Step 1.2 composition: unchanged repository, locking, deadlines and publication proof work with the standalone core (25.7313ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-OWN-004 core: a secondary cannot cancel, skip or leave an owner match or see its partner (3.7891ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-006/SEC-005 core: duplicate join is freshly authorized and current ineligibility removes its activity (1.3604ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-009/015 core: token expiry ends the published match and cleans each participant independently (3.292ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-007/017 core: a fence changing after room verification prevents final publication (2.9722ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-017 core: failed found enqueue cannot relabel a locally published match ABORTED (3.6094ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-011 completion: late skip notification preserves the durable ending but cancels its late new queue (5.3272ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-015 core: only canonical reconciliation is consulted; malformed foreign history stays fenced (10.1871ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-018 startup model: scoped old rows become definitive before READY, without restoring owners (4ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-012: an old match reference cannot end or release a newer match or ownership (8.6261ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-017 completion: publication before expiry remains legitimate when notification completes after its deadline (3.1363ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-001/002: empty and single queues make no candidate SQL or self-match (16.8763ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-003/004/005: unique healthy pairing for population 2 (42.3213ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-003/004/005: unique healthy pairing for population 5 (8.617ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-003/004/005: unique healthy pairing for population 6 (12.4607ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-OWN-002/003, MM-QUEUE-006/007: concurrent tabs and duplicate joins cannot steal ownership (7.8461ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-010: incompatible oldest waiter does not prevent a later compatible pair (18.9131ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-012, MM-STATE-007: exact search expiry releases ownership once (1.8283ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-004/007: cancellation while PENDING response waits prevents publication and preserves counterpart priority (13.83ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-011, MM-RACE-003: simultaneous skips have one winner and one new search (4.6581ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-014/015, MM-QUEUE-019: lost creation COMMIT retains stable-key responsibility through locked reconciliation (4.2125ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: constructor rejects async or non-function pairGuard and pairPending synchronously (3.2771ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pairGuard throwing or returning non-boolean fails closed; allowed third party still matches (64.5239ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pairGuard flipping during async candidate:eligibility prevents reservation creation (4.5306ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pairGuard flipping during async candidate:blocks prevents reservation creation (3.7633ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pairGuard denying at create:before aborts reservation before MATCHED (10.82ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pairGuard denying at create:response aborts reservation before MATCHED (5.3468ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pairGuard denying at room:prepare:before aborts reservation before MATCHED (5.7587ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pairGuard denying at room:prepare:response aborts reservation before MATCHED (6.2646ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pairGuard denying at room:verify aborts reservation before MATCHED (6.1322ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pairGuard denying at activate:before aborts reservation before MATCHED (13.3446ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pairGuard denying at activate:response aborts reservation before MATCHED (6.0664ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pairGuard denying synchronously inside rooms.ready prevents publication (5.4738ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: fencePair validates inputs strictly (1.7247ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: fencePair interrupts only exact pending/active pair and preserves unrelated third-party matches (16.2276ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: blocked ending emits left to initiator and partner_left to counterpart, never blocked publicly (4.3402ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: anonymous block ending (no initiator) emits partner_left to both owners and hides identity (4.0625ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: marker-phase active match interrupted by fencePair still promotes to ENDED/PUBLISHED safely (11.978ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: concurrent skip, leave, cancel, disconnect remain idempotent with fencePair (18.9521ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: pending-block race defers H->Q rollback while pairPending is true, then resumes cleanly on wakeJob (6.9815ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: anonymous pending fence restores both eligible participants to Q while keeping pair blocked (8.1073ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: uncertain block outcome (pairPending throwing / always true) keeps H fenced forever and blocks drained shutdown (3.5251ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: real RoomManager delayed socket.join interrupted by fencePair revokes synchronously and drains safely (7.2139ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence: real RoomManager stalled socket.leave keeps RECOVERING and H held until retry confirms disposal (5.7623ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence selection: B1-B10 collected then denied continues cursor intra-batch and multi-batch to select C (68.3547ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence selection: recent-partner fallback is preserved when B1-B10 are denied mid-scan (19.3831ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence selection: exhausted multi-batch scan terminates cleanly without busy loops when all pairs denied (70.3061ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 PairFence integration: real Socket.IO loopback match -> fencePair revokes room and projects blocked safely (345.1168ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-005/010 canonical stable creation, activation, publication and first terminal writer (24.3045ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-004 scope and immutable context validation (3.3418ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-006/016 canonical actor/admin union then sessions then resources, no OTP lock (4.3919ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-005/RACE-027 fresh transactional safety authorization: revoked session (1.6857ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-005/RACE-027 fresh transactional safety authorization: expired session (2.875ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-005/RACE-027 fresh transactional safety authorization: wrong session owner (1.6874ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-005/RACE-027 fresh transactional safety authorization: missing session (1.6713ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-005/RACE-027 fresh transactional safety authorization: disabled account (1.7183ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-005/RACE-027 fresh transactional safety authorization: unverified account (1.6864ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-005/RACE-027 fresh transactional safety authorization: unattested account (1.8341ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-005/RACE-027 fresh transactional safety authorization: ineligible domain (3.1333ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-027 injected session fence and expiry immediately before COMMIT roll back the safety write (2.2294ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-008/022 rejects ABORTED despite started_at and trusted proof (1.7631ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-008/022 rejects UNCERTAIN despite started_at and trusted proof (1.4049ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-008 trusted same-epoch proof promotes atomically; absent/old proof fails closed (2.8777ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-009 exact post-end window minus 1ms and at deadline (4.2594ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-001/002/003 concurrent directed blocks preserve timestamp and reciprocal exclusion after new repository (4.748ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-013 1000 outgoing blocks cap permits duplicates and preserves prior data (17.5694ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-013 exact report category accepted without sanction: spam (1.251ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-013 exact report category accepted without sanction: harassment (1.2991ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-013 exact report category accepted without sanction: hate_or_discrimination (1.0807ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-013 exact report category accepted without sanction: sexual_content (1.1616ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-013 exact report category accepted without sanction: threat_or_safety (1.1797ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-013 exact report category accepted without sanction: suspected_underage (1.0016ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-013 exact report category accepted without sanction: other (1.1256ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-010/011/DB-008 concurrent reports return original receipt; stranger and invalid category denied (4.0982ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-012 persisted rolling quotas survive session rotation and repository restart; duplicates exempt (11.8011ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-015/016/021 default deny, versioned lifecycle, duplicate key and concurrent decisions (21.2521ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-015/RACE-028 revoked administrator and self-suspension are rejected atomically (5.7548ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-018 suspension failure rolls back subject, all sessions and review (4.3257ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-014/DB-007 fenced creation reconciliation: commit-before (3.5704ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-014/DB-007 fenced creation reconciliation: commit-after (1.1612ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-019/020/DB-019 committed block survives actor revocation; reconciliation grants no new write (2.8524ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-019/020/DB-019 committed report survives actor revocation; reconciliation grants no new write (1.8402ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-019 unknown review resolves PRESENT then SUPERSEDED without stale overwrite (8.2088ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-015 scoped stale history: pending abort, ambiguous active uncertain, published remains published (25.0087ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-011/012/SAFE-023 bounded local retention, exact boundaries, holds and escalation (4.8043ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-015 invalid logical match/report relationships and state metadata fail at repository boundary (1.1863ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-015 an absence lookup waits for the original transaction to resolve under its account fence (27.5333ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-006/020 unconfirmed rollback remains unknown and is reconciled without new authority (7.5081ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-002/005 exact JWT expiry and disabled participant prevent creation/activation (1.8325ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-015 publication proof loss before commit rolls back both marker and safety row; abort is irreversible (2.4626ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-028 admin loses local authorization immediately before commit: suspension fully rolls back (1.9978ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-017 explicitly shortened parent budget is cumulative and checked before COMMIT (1.2331ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-006 changed immutable relationships abort outcome lookup and retention instead of extending the lock set (1.8392ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-023 authentication SQL errors fail closed before any safety mutation and omit diagnostics (1.9221ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 RoomManager constructor and input validation reject invalid configuration and non-canonical arguments (4.9831ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-ROOM-001: RoomManager enforces two distinct authorized owners and excludes self/session rooms (4.0879ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-ROOM-001/002/011: secondary, same-account, foreign-room, revoked-generation and expired-deadline owners fail closed (1.2353ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-ROOM-007: partial join failure immediately evicts first owner and retains zero room residue (0.8242ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-ROOM-006/008 and synchronous revoke: authority drops synchronously while delayed/failed leave preserves cleanup obligation (8.8323ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Finding 1: dispose cannot report success or release room while delayed join is still in flight (1.8424ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Finding 1: delayed second join, same-tick revoke, failed late cleanup, and bounded joinSettleMs (36.2312ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Finding 2: RoomManager requires complete reservation authority without undefined state fallback (4.1707ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Finding 3: revoke() and dispose() reject mismatched identifiers without touching active rooms (1.644ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Finding A: stalled socket.leave() and adapter.del() fail boundedly, clear evicting lock, handle late outcomes and recover on retry (4.1132ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Finding B: dispose() validates handle.owners and contradictory identity combinations symmetrically before revoking (1.2889ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 polling: MM-ROOM-001/002/005/006 real Socket.IO loopback room membership, secondary exclusion, privacy and disposal (448.6641ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 websocket: MM-ROOM-001/002/005/006 real Socket.IO loopback room membership, secondary exclusion, privacy and disposal (96.6691ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-ROOM-005/002 loopback: match:skip disposes room, gateway roomAuthority rejects secondary/missing-origin/idle connections (66.5803ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-ROOM-007 loopback: partial room prepare failure cleans first owner and requeues (48.467ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-ROOM-003/010: two active pairs remain isolated and forged room/chat/typing/signaling events have zero effects (339.0602ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-ROOM-004/011: paused prepare/verify prevents premature match:found and revoked/extra member aborts ABORTED (309.5838ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-ROOM-011 loopback: session revocation during activation aborts unpublished ACTIVE row without match:found (21.1113ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-ROOM-008 loopback: simulated Socket.IO leave error disconnects affected socket, keeps RECOVERING and blocks new matches until resolved (1162.152ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Finding 1 loopback: delayed socket.join during cancel keeps H allocated and RECOVERING until join settles and engine recovery cleans up (192.8609ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-020: skip ends durably but cannot take capacity held by 1000 other searches (1057.4131ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-013: recent avoidance searches beyond the first 100-account chunk (58.1887ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-014: two recent partners can match again when no non-recent alternative exists (6.6435ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-008: new arrivals cannot displace original tickets within a captured sweep (12.2967ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-011: skip cooldown leaves the current match intact until its exact two-second boundary (8.0887ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-009: candidate and pass rate bounds apply across repeated ticks with no waiting SQL lease (17.2522ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-009: 100-account slices retain the sweep cursor and never spin through the entire queue (98.9643ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-009: five milliseconds of synchronous candidate cleanup yields with the same batch and no duplicate SQL (7.8297ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-006/011: recovery capacity is reserved before writes and cannot evict active obligations (8.4985ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-011: exact-key reconciliation backoff is 1/2/4 seconds with no silent retry or lost capacity (7.294ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-012/MM-PERF-006: one scheduler timer wakes at search expiry and stops without leaks (2.4725ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-001/007/MM-STATE-014 reproducible operation trace seed=1 (79.3562ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-001/007/MM-STATE-014 reproducible operation trace seed=7 (64.3106ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-001/007/MM-STATE-014 reproducible operation trace seed=42 (55.8667ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-001/007/MM-STATE-014 reproducible operation trace seed=12345 (53.8381ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-001/003: canonical schema contains exactly the same three additive statements (6.5571ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-003: schema verifier detects column/index/uniqueness conflicts for matches (5.6677ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-003: schema verifier detects column/index/uniqueness conflicts for user_blocks (1.4252ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-003: schema verifier detects column/index/uniqueness conflicts for user_reports (1.5892ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-005/015: participant order and publication/state combinations are validated (1.5529ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-DB-002 target and TLS guards stop before opening a database connection (0.6749ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-002/003, MM-OWN-002/003: initialization, first owner and duplicate queue admission (6.1294ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-011/017/018: capacity includes H; rollback preserves original order and allocations at capacity (21.6866ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-004/005, MM-RACE-002: synchronous reservation winner and atomic two-index publication (1.781ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-019, MM-STATE-008/015: cancelled/disconnected reservations retain H until definitive settlement (1.4421ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-006/007/013: counterpart requeue, exact cancellation and stale callbacks do not touch new search (0.9917ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-OWN-007, MM-STATE-010/014: ending retains counterpart idle owner and monotonic revisions (1.421ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-015, MM-OWN-005/006: owner disconnect never promotes/restores; secondary=false (1.0495ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-015, MM-OWN-005/006: owner disconnect never promotes/restores; secondary=true (0.8895ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-016: availability overlay has revisions, draining is irreversible (0.6408ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-OWN-010/MM-PERF-006: presence, retained account bounds and offline reclamation (0.9881ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-020 model: per-connection projections contain no private participant identity (0.9329ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-QUEUE-009/013/014: oldest ten non-recent candidates, deterministic bounded randomness and exact recent expiry (1.3159ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-009: token budgets enforce four passes/s and twenty candidate reads/s with fixed bursts (0.6096ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-006: a full 1000-allocation queue has unique tickets, constant-capacity reserve/rollback (398.2016ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: OFFLINE -> OFFLINE (2.2246ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: OFFLINE -> IDLE (0.4402ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: OFFLINE -> QUEUED (0.4741ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: OFFLINE -> MATCHING (0.3603ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: OFFLINE -> MATCHED (0.3193ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: IDLE -> OFFLINE (0.2049ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: IDLE -> IDLE (0.1873ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: IDLE -> QUEUED (0.2134ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: IDLE -> MATCHING (0.4803ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: IDLE -> MATCHED (0.2703ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: QUEUED -> OFFLINE (0.4089ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: QUEUED -> IDLE (0.473ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: QUEUED -> QUEUED (1.7374ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: QUEUED -> MATCHING (0.3663ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: QUEUED -> MATCHED (0.255ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: MATCHING -> OFFLINE (0.3072ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: MATCHING -> IDLE (0.2955ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: MATCHING -> QUEUED (0.3428ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: MATCHING -> MATCHING (0.311ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: MATCHING -> MATCHED (0.3996ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: MATCHED -> OFFLINE (0.4352ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: MATCHED -> IDLE (0.4211ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: MATCHED -> QUEUED (0.4523ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: MATCHED -> MATCHING (0.8101ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-STATE-001 complete graph: MATCHED -> MATCHED (0.5809ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-006: recent-partner memory is capped at 32 and expires incrementally (14.6622ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 threshold boundaries are inclusive of the approved safe side (1.923ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 integrated resource abort blocks further connections and privileged commands, but exact cleanup still settles (216.2635ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Step 1.7A metrics retain exact phase/tier limits and measured nearest-rank percentiles (3.655ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 offline abort injection: safety stops admissions at the specified threshold (0.4352ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 offline abort injection: absolute memory stops admissions at the specified threshold (0.1888ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 offline abort injection: memory growth stops admissions at the specified threshold (0.1401ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 offline abort injection: one-core CPU stops admissions at the specified threshold (0.1437ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 offline abort injection: event-loop stops admissions at the specified threshold (0.1238ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 offline abort injection: unexpected outcomes stops admissions at the specified threshold (0.2083ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 offline abort injection: model timeouts stops admissions at the specified threshold (0.1382ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 offline abort injection: operation budget stops admissions at the specified threshold (0.1265ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 offline abort injection: elapsed budget stops admissions at the specified threshold (0.2401ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-PERF-008 model slow calls require three actual consecutive windows; insufficient outcome sample is not extrapolated (0.3634ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Step 1.7A harness uses real Socket.IO, JWT/session checks, reducer and engine, and cleans exact owned fixtures (900.1126ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Step 1.7A controlled network scenarios preserve privacy, loss/duplicate truth, concurrent cleanup and recovery (14353.0542ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-001/007/MM-PERF-006 seeded actual-engine model: 1000 operations over 20 synthetic accounts (1319.324ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-RACE-001/007/MM-PERF-006 seeded actual-engine model: 10000 operations over 100 synthetic accounts (27320.149ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Cases 1 & 2: disabled runtime starts without matchmaking tables or deploymentId and preserves Phase 0 HTTP/socket flow (273.1683ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Cases 3 & 4: enabled composition verifies schema under shared admission and rejects invalid feature configs/schemas cleanly (48.6325ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 5: enabled composition enforces singleton engine, coordinator, rooms, session runtime, repository and admission (11.67ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Cases 6, 7 & 8: startup stays RECOVERING until deployment-scoped recovery finishes, never touches foreign deployments, and remains fail-closed on uncertain classification (95.1733ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Cases 9 & 10: two eligible sockets publish a match in an exclusive two-owner private room while isolating secondary/stranger sockets (106.21ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 11: leave, skip, block, and owner disconnect cleanly terminate matches, rooms, and ownership (165.8859ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Cases 12 & 13: unknown block prevents rematch until reconciled while unknown report keeps unrelated matchmaking working (95.7819ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 14: authorized suspension via SafetyCoordinator disconnects all subject sessions and legacy sockets (94.384ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 15: unknown logout outcome installs fail-closed fence, blocks concurrent gateway ops, and reconciles cleanly (36.5978ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 16: bounded maintenance backoff, maxAttempts exhaustion, and confirmed-block cache saturation recovery (42.5274ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 17: shared DatabaseAdmission isolates Phase 0 auth, matchmaking and critical slots under <= 8 total connections (9.7406ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Cases 18 & 19: shutdown during hung room cleanup and uncertain persistence reports truthful non-drained status, preserves pool, and does not duplicate notifications (69.738ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 20: no private emails, roomKeys, foreign userIds, sessionIds or JWTs leak in client traffic (33.8286ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 21: bounded shutdown tracks pending, failing, skipped, active-lease, and IO-timeout pool closure truthfully (244.8986ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 22: enabled and disabled startup clean up completely after HTTP EADDRINUSE before or after recovery and never call engine.start (8.5259ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 23: single authoritative JWT verification policy governs auth HTTP, Socket.IO, and safety admin routes without secret or claim divergence (69.2978ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 24: startup recovery budget exhaustion stays RECOVERING via MatchingEngine.boot() until full backlog is classified (16.5481ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 25: Socket.IO io.close() unexpected errors never masquerade as verified closure and allow safe retries (5.5866ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 26: shutdown tracks real Node HTTP server closure across outstanding requests and HTTP close errors without trusting listening=false (87.1584ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Case 27: gauges(), status(), and shutdown() stay consistent across pending, failed, skipped, and completed pool closure (11.4842ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-005 SafetyCoordinator: block during pending reservation at create, room:prepare, activate, and pre-publication aborts safely and requeues counterpart (372.7901ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-001/002/003/004: block during active match and already-ended match, reciprocal exclusion, and unrelated pair preservation (93.447ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-006 SafetyCoordinator: definite block failure never claims durable success and interrupted match is never restored (38.8278ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-007 SafetyCoordinator: lost block commit response retains pair fence & H allocation until reconciliation settles truth (43.1069ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-014/013/020 SafetyCoordinator: report alone (even suspected_underage or unknown write) never ends active match or fences accounts, and preserves exact reportId (100.1758ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-019 SafetyCoordinator: committed report or block followed by logout or suspension preserves history without granting actor renewed authority (76.293ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SafetyCoordinator: concurrent block vs skip, leave, disconnect, and session revocation remain idempotent with zero double terminal events (96.2896ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-017/SEC-024 SafetyCoordinator: committed administrative suspension revokes all sessions, disconnects allowlisted and legacy missing-Origin sockets, and ends active pairing safely (89.5788ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-018/021 SafetyCoordinator: suspension rollback releases fence safely after DB check; unknown suspension stays fenced until reconciled; superseding version/older completion guarded (52.8867ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SafetyCoordinator: bounded backlog, single worker concurrency, exponential backoff, maxAttempts exhaustion, and shutdown obligation retention (30.2669ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-022 SafetyCoordinator: no counterpart, session, socket, roomKey, email, or private block/report reason leaked in ordinary payloads, and zero leaked resources (25.1671ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SafetyCoordinator: late post-complete deadline uncertainty, per-pair mutex deadline expiry, and critical-maintenance admission saturation remain fail-closed (8.2884ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Correction 1: concurrent report retry waiting on mutex rechecks unresolved gate without dispatching a duplicate write or inventing reportId (30.2679ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Correction 2: confirmed-block cache saturation (maxBlockedPairs=1) fails closed for A-B, C-D, and pre-publication, and recovers safely without stale decisions (73.3672ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Correction 3: reserved recovery capacity, atomic late completion conversion (report & block), no substitute reportId, and fail-closed overflow (64.0127ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Correction 4: settle() obeys explicit and inherited deadlines on non-settling promises and preserves fences across late settlement (10.4827ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Correction 5: concurrent block committed during delayed cache recovery read invalidates stale snapshot and preserves E-F exclusion until clean recovery (72.8611ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Correction 6: bounded retries on repeated races, unknown block outcomes fenced through recovery, and historical disconnected block capacity policy (109.9616ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SafetyCoordinator: constructor default clock initialization, dynamic bind(), explicit now preservation, and invalid clock rejection (2.358ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SafetyCoordinator: atomic bind() across engine/gateway failures, rebinding, timer restoration, and explicit overrides (1.3191ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-015 bounded admin listing with opaque actor/scope/filter/limit-bound cursors and private projection (41.996ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-015 admin list requires fresh authorization on every page (3.2554ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-006 block callbacks fence before durable mutation and only confirm after commit (6.6261ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-007 uncertain commit retains the injected fence; no durable success/rollback callback (8.7326ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-014 reporting invokes no sanction, fence or notification callbacks (8.8848ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-017 suspension is derived from report and revokes every owned session before notification seam (7.3344ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-018 notification error preserves committed suspension and returns uncertainty (4.0049ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-015 self-suspension and revoked administrator rejected before notification/fence seam (3.0183ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-015 administrative mutation rate cap permits exact-operation retries and resets at deadline (1.1237ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SEC-023 signature cookie reader rejects legacy/malformed JWTs and ignores client actor claims (9.4074ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-015 standalone HTTP router default-denies and enforces origin, exact query/body and safe errors (229.6861ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 MM-SAFE-020 HTTP deadline reports unknown; a late completion is not declared rolled back (39.727ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6 T6: strict payload validation, prototype pollution, oversized payloads, missing acks, unknown events, and REQUEST_ID_REUSED (306.0846ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6 T7: Origin/CORS rejection, cookie preservation, proxy-spoofing immunity, and session/eligibility denial (116.6815ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6 T8: privacy envelope, zero PII/SQL/secret leaks in traffic & logs, and cross-pair / foreign-scope isolation (78.1092ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6 T9: default-deny admin authorization, allowlist enforcement, tx-local revocation, and conflict/self-suspension rules (119.7954ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery: INELIGIBLE in reconcile invalidates generations, emits INELIGIBLE, never opens, and drains cleanly (4.2091ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery: ROLLED_BACK -> INELIGIBLE in revoke() transitions to INELIGIBLE and notifies without opening (0.6566ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery: bounded capacity reclaims REVOKED/INELIGIBLE once drained while retaining UNKNOWN (1.3016ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery: runtime.persistence.reconcile distinguishes expired/revoked (REVOKED) from account eligibility (INELIGIBLE) (20.8303ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery: unresolved enumeration hides raw JWTs, preserves tokenExpiresAt, coalesces, and enforces backoff & maxAttempts (4.863ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery: concurrent reconciles while revoke is running coalesce and stale completions cannot release newer fences (8.744ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery: maxRecoveries caps concurrent cross-session reconcile calls safely (1.1131ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery: gateway UNKNOWN -> VALID reinitializes eligible sockets via fresh auth without restoring match/search/ownership (53.1324ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery: account-fence release requires matching generation, reauthorizes cleanly, and never restores ownership or state (8.9991ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery: account-fence release disconnects sockets when DB authorization now denies or offline record expired, and handles sync initialize race (9.9184ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery integration: INELIGIBLE via UNKNOWN reconciliation disconnects sockets, denies still-valid JWT until fresh DB re-auth (284.7454ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery integration: UNKNOWN reconciliation returning REVOKED disconnects gateway + legacy sockets and rejects replay (79.6536ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery Reproduction A: stale VALID reconcile after account-fence install and release stays fail-closed until fresh reconcile (1.8203ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery Reproduction B: stale VALID during revoke ROLLED_BACK reconciliation after account-fence release retains UNKNOWN (2.265ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery Reproduction C: account-fence transition during #release context drainage rejects stale VALID and keeps UNKNOWN (1.3691ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery: pending account fence blocks release, definitive REVOKED/INELIGIBLE remain fail-closed, and DB truth governs reopening (4.4131ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 SessionFenceRecovery integration: stale VALID after account fence never restores socket init, queue ownership, match, or private-room authority (13.8272ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 pre-write session fence invalidates every captured context before persistence starts (10.7967ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 unknown revocation has no TTL release and only explicit canonical reconciliation releases it (5.3673ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 definite rollback waits for locked validity and captured generations to drain (1.5505ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 old completion cannot release a newer fence and account/session fences compose (0.9442ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 known late COMMIT truth disconnects without reporting rollback (0.5319ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 bounded attempts, contexts and coalesced waiters never evict unknown outcomes (0.9565ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 session cookie uses HttpOnly, SameSite=Lax, root path and a seven-day lifetime (4.3629ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 persisted sessions bind a unique JWT id to subject, issuer, audience, HS256 and expiry (9.8831ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 missing sessions are rejected without a database query (0.7017ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 malformed sessions are rejected without a database query (0.4003ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 expired sessions are rejected without a database query (1.379ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 wrong issuer sessions are rejected without a database query (1.3328ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 wrong audience sessions are rejected without a database query (1.0916ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 wrong algorithm sessions are rejected without a database query (0.7072ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 wrong signature sessions are rejected without a database query (0.7849ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 missing subject sessions are rejected without a database query (0.8799ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 legacy without session id sessions are rejected without a database query (0.8399ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 malformed session id sessions are rejected without a database query (2.0062ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 missing expiry sessions are rejected without a database query (0.7285ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 active verified attested sessions expose only the public user fields (1.8819ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 deleted user or missing session account cannot restore a session (0.7682ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 banned account cannot restore a session (0.6184ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 disabled account cannot restore a session (0.6341ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 unverified account cannot restore a session (0.6334ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 unattested account cannot restore a session (0.584ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 revoked session account cannot restore a session (0.49ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 expired database session account cannot restore a session (0.488ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 session id mismatch account cannot restore a session (0.4554ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 session owner mismatch account cannot restore a session (0.4973ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 database errors reach the caller instead of being treated as valid sessions (1.278ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 protected middleware returns 401 when no session exists (0.3369ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 protected middleware forwards database failures to the error handler (0.9034ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 session lookup binds the session id and user id and exposes internal metadata only to middleware (1.3495ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 revocation waits for database success before notifying socket subscribers (0.9272ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 revocation database errors propagate without announcing a revoked session (0.8855ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 missing and invalid logout tokens do not touch the database (0.2706ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 a signed expired token can still revoke its own session (5.3995ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6.5 runtime origin composition (disabled) preserves polling CORS and authenticated transport restrictions (204.4813ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Unit 6.5 runtime origin composition (enabled) preserves polling CORS and authenticated transport restrictions (144.0562ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Socket.IO rejects an unauthenticated polling handshake (96.1402ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Socket.IO accepts a valid session and emits its server-derived user id (29.8444ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Socket.IO rejects a disallowed origin even with a signed session (15.9792ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Socket.IO rejects malformed encoded cookies (14.2652ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Socket.IO rejects an unverified account (21.9563ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Socket.IO treats a database error as an authentication failure (15.7571ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 Socket.IO rejects revoked sessions (15.8265ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 revocation immediately disconnects an already authenticated socket (12.1813ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 a revocation between the handshake lookup and room registration cannot authenticate a socket (15.8193ms)"
+  },
+  {
+    "suite": "backend-final",
+    "label": "\u2714 active sockets disconnect at their session expiry (253.6067ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 safety:report R1 + Leave R2 preserves both outcomes (safety-first) (3.9556ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 safety:report R1 + Leave R2 preserves both outcomes (cleanup-first) (0.3857ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 safety:block R1 + Leave R2 preserves both outcomes (safety-first) (0.4241ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 safety:block R1 + Leave R2 preserves both outcomes (cleanup-first) (0.2876ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Previous-match Report R1 + match:cancel Search B tracks exact targets (safety-first) (0.4865ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Previous-match Report R1 + match:cancel Search B tracks exact targets (cleanup-first) (0.2563ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Previous-match Report R1 + match:leave Search B tracks exact targets (safety-first) (0.228ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Previous-match Report R1 + match:leave Search B tracks exact targets (cleanup-first) (0.2508ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Lost safety ACK survives cleanup success, reaches uncertainty at 10s, and generic status cannot prove reporting (0.52ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Both unknown outcomes retain independent 10s timers/retry state and the original 120s ledger boundary (0.3393ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 No second cleanup or normal mutation is admitted while the cleanup slot is occupied (0.3803ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Cleanup failure frees only its slot, preserving the safety request and another necessary cleanup attempt (0.2268ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Wrong request, event, success code, foreign epoch and old generation cannot settle either request (0.3307ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Completed safety notices cannot survive SOCKET_CONNECTING after overlapping cleanup (0.2257ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Completed safety notices cannot survive AUTH_CHECKING after overlapping cleanup (0.1323ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 reconnect invalidates both operations and never permits a safety retry from the old generation (0.2898ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 epoch invalidates both operations and never permits a safety retry from the old generation (0.1527ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Pre-ack Join + Leave retains null resource coalescing and a confirmed Leave fences a late Join ACK (0.8837ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Skip + Leave also retains both correlations (foreground-first) (0.2133ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 A declined report remains distinct from successful cleanup (foreground-first) (0.1912ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Skip + Leave also retains both correlations (cleanup-first) (0.1187ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 A declined report remains distinct from successful cleanup (cleanup-first) (0.1086ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Each unretried slot expires at its own exact 120-second boundary (0.1499ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Controller owns two ACK callbacks and settles only the matching timer (safety first) (3.3349ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Controller owns two ACK callbacks and settles only the matching timer (cleanup first) (0.5455ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Controller safety timeout remains retryable after cleanup and reconnect never emits an offline replay (0.9404ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Controller cleanup retry retains its exact R2 payload without replacing uncertain safety R1 (0.6256ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Controller rejects swapped callback IDs without settling either timer or claiming a receipt (0.4513ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Rendered UI shows independent safety and cleanup progress, preserves hidden-target retry and exposes no identifiers (84.7115ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Rendered UI also distinguishes an uncertain Skip from its concurrent uncertain Leave (11.4237ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Unit 6.5 server disconnect purges private state before requesting HTTP session revalidation (155.9917ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 Unit 6.5 HTTP 500 logout cannot resurrect the interrupted match through status or delayed notifications (156.2992ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 1 & 2 & 3. Health detection (disabled, enabled READY/RECOVERING/DRAINING, unreachable, stale race), authenticated handshake, and initial sync fallback (341.4336ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 4, 5, 6, 7. Loopback join, queue, match, cancel, skip, leave, IDLE release, pre-ack cancel, and block/report handling (464.186ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 8, 9, 10. Lost join ack recovery, lost safety ack uncertainty, 10s timeout, single retry, attempt-0 timer fence, and 120s TTL (735.1891ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 11, 12, 13, 14, 15. Reconnect without replay, old-gen callbacks, STALE_EPOCH resync, RECOVERING/DRAINING, and two-tab conflict (279.1762ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 16, 17, 18, 19, 20. Fatal auth, HTTP 500 logout purge, 24h inactivity expiry, StrictMode/listener cleanup, and malformed/out-of-order events (431.8083ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E1. Lost initial match:status acknowledgement clears pending status cleanly after 10s without polling loop (68.5871ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E2. Late status acknowledgement after timeout is rejected via requestId and connectionGen correlation (109.0247ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E3. Manual status recovery following timeout succeeds cleanly and preserves original uncertain mutation requestId (171.6023ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E4. Health failure while MATCHED clears active match and invalidates old generation without clearing auth (89.096ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E5. Manual reconnect with delayed health response clears active MATCHED state immediately before health settles (114.8339ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E6. No stale match or enabled action capabilities remain after health timeout or explicit socket teardown (111.6275ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E7. Mismatched authenticated userId rejects silent user switch, closes socket, clears state, and requests session revalidation (63.8514ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E8. Matching authenticated userId preserves normal matchmaking operation without invalidation (182.7148ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E9. Identity mismatch after reconnect while previously MATCHED clears active match and closes socket (97.8231ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E10. Non-cooperative hanging health fetch that ignores AbortSignal times out cleanly and frees timers (0.9885ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E11. Delayed response.json() resolving or rejecting after healthTimeoutMs fails cleanly and leaves no stale snapshot (132.1401ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 E12. Security-critical socket options cannot be overridden while legitimate test options remain intact (3.3249ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 S1 & S2. Active MATCHED safety controls, secondary-tab hiding, Block confirmation, cancellation, and focus/Escape wiring (11.3079ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 S3 & S4. Exact seven report categories, validation, prohibited free-text fields, and confirmed/duplicate Block outcomes (302.5337ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 S5 & S6 & S7. Confirmed/duplicate/error Report outcomes, lost safety ack uncertainty + same-ID single retry + RECOVERING/DRAINING (487.3456ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 S8, S9 & S10. Post-match 24h boundary, missed match:ended, new search target labeling, newer MATCHED switch, cleanup, rapid clicks, and copy fixes (18.711ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 S11. Mounted React 18 lifecycle: batched fast Report/Block completion, rejection, and double-click guard (54.1936ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 S12. Mounted React 18 lifecycle: lost safety ack uncertainty, STATE refusal, and retry completion (5.7512ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 S13. Mounted React 18 lifecycle: target switch and window expiration reset open forms, plus Escape focus return (10.3949ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C1: late match:state, match:found, and ack after socket disconnect cannot restore UI; fresh generation can initialize (3.4474ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C2: unmatched acks and acks with wrong event cannot change revisions, epoch, recentMatch, pending commands, or notices (0.8347ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C3: correlated status may adopt a new epoch, while an unmatched status or unrelated match:state during sync cannot (0.4491ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C4: STALE_EPOCH correlated mutation response fails closed and requests a fresh status; status ack is the only new-epoch authority (0.412ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C5: older match ended with a higher forged revision cannot terminate newer active match (1.6599ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C6: timeout for older search cannot terminate a newer search or matched resource; ordinary timeout for current search works (0.3868ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C7: lost match:found still permits valid server termination snapshot but invents no safety window (0.2009ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C8: one automatic status request after uncertain mutation; no repeat after response, ready-only same-ID retry, no replay after epoch/ledger expiry (0.5722ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C9: an unrelated fatal-auth response from current live connection fails closed; old-generation fatal response is ignored (0.3118ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C10: pre-ack cancellation, 36-code protocol, and logout-500 private safety remain preserved (0.3552ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C11: STATUS_SYNC_TIMEOUT correlates requestId and connectionGen, prevents loop, preserves uncertain mutation requestId, and rejects late ack (0.35ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 C12: SERVER_EVENT authenticated identity mismatch rejects user switch, clears active state, and blocks without inventing ack code (0.254ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 1. All seven client events, seven server events, seven categories, CSPRNG UUIDv4, and strict schema rejection (6.0383ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 2. All 36 Section E acknowledgement codes and invariant envelope enforcement (1.3436ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 3. Valid and invalid snapshot projections and server-event consistency (0.8247ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 4\u20137. Same-epoch revision advance, equal-revision identical vs conflict, old-revision & old-epoch rejection (2.1254ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 8. New epoch accepted ONLY via fresh initialized connection or authoritative match:status / STALE_EPOCH sync (0.5658ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 9\u201310. Delayed match:found after newer termination & delayed match:ended after newer match begins (0.4563ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 11\u201313 & 15. Lost ack 10s uncertainty, single same-requestId retry, connectionGen isolation, and pre-ack join cancellation (1.4675ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 14, 16, 17. Secondary-tab read-only behavior, server search deadline countdown, and skip cooldown/RECOVERING (0.5845ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 18\u201320. Exact 24h recent-match expiry, logout 500 preserving auth without match restoration, and lost match:ended (0.7149ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 21. Review Fix 1: post-disconnect events and acknowledgements from closed generation never restore UI (0.4799ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 22 & 24. Review Fixes 2 & 4: strict ACK correlation, STALE_EPOCH resync, and restricted epoch sync (0.5339ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 23. Review Fix 3: mismatched resource notifications rejected & missed match:found updates safely without window fabrication (0.3913ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 25. Review Fix 5: uncertain status loop prevention, RECOVERING/DRAINING retry block, and stale timeout immunity (0.3382ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 26. Explicit match:leave release from IDLE covers self, none, other, coalesced join leave, and pending exclusivity (0.5428ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 27. Lost match:join ack reconciles authoritatively before QUEUED and MATCHED without discarding safety writes or accepting stale proofs (0.6544ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 28. Older-match termination and late safety:confirmed events are fenced against newer live searches at both higher and lower revisions (0.5299ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 U1. App.jsx preserves Phase 0 authentication & homepage WIP with single useMatchmaking controller (9.9298ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 U2 & U3. Checking, anonymous, Phase 0 disabled, connecting, backend unreachable, origin blocked, and identity conflict states (6.9126ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 U4 & U5. Start/Cancel/Skip/Leave/Release controls and server-deadline countdown without aria-live spam (4.1077ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 U6, U7 & U8. MATCHED privacy, secondary-tab read-only, pending/uncertain/status-timeout, RECOVERING/DRAINING, and cooldowns (4.2613ms)"
+  },
+  {
+    "suite": "frontend-final",
+    "label": "\u2714 U9. Loopback controller + MatchmakingPanel actions and logout 200 / HTTP 500 preservation (305.0381ms)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok  1 e2e\\01-phase0-and-auth.spec.js:15:3 \u203a Section 2A & Section 3: Phase 0 Disabled Runtime & Real Browser Authentication \u203a Config A (real Phase 0 MATCHMAKING_ENABLED=false backend): homepage, real OTP sign-in, cookie/CORS, refresh, expiry 401, and zero matchmaking sockets (6.7s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok  2 e2e\\01-phase0-and-auth.spec.js:119:3 \u203a Section 2A & Section 3: Phase 0 Disabled Runtime & Real Browser Authentication \u203a Config B1 (real enabled offline-pool backend): authenticated session cookie + Socket.IO CORS/withCredentials, revocation revalidation, and logout (5.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok  3 e2e\\01-phase0-and-auth.spec.js:192:3 \u203a Section 2A & Section 3: Phase 0 Disabled Runtime & Real Browser Authentication \u203a Config B2 (simulated fault server): socket identity mismatch, session conflict without silent switch, and HTTP 500 logout without restoring match (5.3s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok  4 e2e\\02-matchmaking.spec.js:3:1 \u203a B2 real UI: IDLE -> QUEUED -> MATCHING -> MATCHED -> Skip -> Cancel -> IDLE (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok  5 e2e\\02-matchmaking.spec.js:27:1 \u203a B2 pre-ack Join cancellation sends null-resource Leave and never guesses a search ID (2.5s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok  6 e2e\\02-matchmaking.spec.js:38:1 \u203a B2 idle ownership release and matched Leave use the real UI (2.7s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok  7 e2e\\02-matchmaking.spec.js:50:1 \u203a B2 server search timeout releases the queue without an automatic Join replay (2.6s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok  8 e2e\\02-matchmaking.spec.js:63:1 \u203a B2 lost acknowledgement becomes uncertain at the real 10-second boundary and retries the same intent once (2.6s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok  9 e2e\\02-matchmaking.spec.js:80:1 \u203a B2 initial status sync timeout has explicit manual recovery (2.5s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 10 e2e\\02-matchmaking.spec.js:97:3 \u203a B2 RECOVERING disables new work until READY (2.5s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 11 e2e\\02-matchmaking.spec.js:97:3 \u203a B2 DRAINING disables new work until READY (2.3s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 12 e2e\\02-matchmaking.spec.js:108:1 \u203a B2 network reconnect establishes a fresh idle generation and never replays an offline mutation (4.0s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 13 e2e\\02-matchmaking.spec.js:121:1 \u203a B2 foreign epochs, stale and duplicate events cannot replace a current match; status alone can synchronize epoch (2.6s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 14 e2e\\02-matchmaking.spec.js:139:3 \u203a B2 HTTP 401 during explicit session revalidation clears authentication and safety state (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 15 e2e\\02-matchmaking.spec.js:139:3 \u203a B2 HTTP 403 during explicit session revalidation clears authentication and safety state (2.6s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 16 e2e\\02-matchmaking.spec.js:151:3 \u203a B2 bounded unreachable health failure permits manual recovery (2.6s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 17 e2e\\02-matchmaking.spec.js:151:3 \u203a B2 bounded hang_request health failure permits manual recovery (6.4s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 18 e2e\\02-matchmaking.spec.js:151:3 \u203a B2 bounded hang_body health failure permits manual recovery (6.4s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 19 e2e\\03-safety.spec.js:5:1 \u203a B2 Block confirmation cancellation, double-click prevention and fast successful acknowledgement (2.6s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 20 e2e\\03-safety.spec.js:22:3 \u203a B2 Report category spam: exact payload, fast success, no sanction and released submission guard (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 21 e2e\\03-safety.spec.js:22:3 \u203a B2 Report category harassment: exact payload, fast success, no sanction and released submission guard (2.7s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 22 e2e\\03-safety.spec.js:22:3 \u203a B2 Report category hate_or_discrimination: exact payload, fast success, no sanction and released submission guard (2.7s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 23 e2e\\03-safety.spec.js:22:3 \u203a B2 Report category sexual_content: exact payload, fast success, no sanction and released submission guard (2.9s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 24 e2e\\03-safety.spec.js:22:3 \u203a B2 Report category threat_or_safety: exact payload, fast success, no sanction and released submission guard (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 25 e2e\\03-safety.spec.js:22:3 \u203a B2 Report category suspected_underage: exact payload, fast success, no sanction and released submission guard (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 26 e2e\\03-safety.spec.js:22:3 \u203a B2 Report category other: exact payload, fast success, no sanction and released submission guard (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 27 e2e\\03-safety.spec.js:40:3 \u203a B2 rejected block is never presented as a saved action (2.6s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 28 e2e\\03-safety.spec.js:55:3 \u203a B2 authorized duplicate block acknowledgement is recognized without exposing the receipt (2.7s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 29 e2e\\03-safety.spec.js:75:3 \u203a B2 uncertain block remains unconfirmed after status and retries the identical requestId (2.9s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 30 e2e\\03-safety.spec.js:40:3 \u203a B2 rejected report is never presented as a saved action (2.7s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 31 e2e\\03-safety.spec.js:55:3 \u203a B2 authorized duplicate report acknowledgement is recognized without exposing the receipt (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 32 e2e\\03-safety.spec.js:75:3 \u203a B2 uncertain report remains unconfirmed after status and retries the identical requestId (3.0s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 33 e2e\\03-safety.spec.js:96:1 \u203a B2 previous-match report targets the ended match while a newer search remains untouched (3.0s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 34 e2e\\03-safety.spec.js:113:1 \u203a B2 a new match closes the previous target form and requires a fresh category choice (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 35 e2e\\03-safety.spec.js:128:1 \u203a B2 exact 24-hour boundary removes previous-match controls and an open form (2.6s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 36 e2e\\03-safety.spec.js:142:1 \u203a B2 logout during an open safety form clears the form, socket and private state (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 37 e2e\\03-safety.spec.js:153:1 \u203a B2 HTTP-confirmed session change clears the old form and never submits for the previous account (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 38 e2e\\04-browser-lifecycle.spec.js:5:3 \u203a B2 real Chromium 320px: safety form, readable labels, no horizontal overflow or overlapping controls (2.7s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 39 e2e\\04-browser-lifecycle.spec.js:5:3 \u203a B2 real Chromium 375px: safety form, readable labels, no horizontal overflow or overlapping controls (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 40 e2e\\04-browser-lifecycle.spec.js:5:3 \u203a B2 real Chromium 768px: safety form, readable labels, no horizontal overflow or overlapping controls (2.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 41 e2e\\04-browser-lifecycle.spec.js:5:3 \u203a B2 real Chromium 1280px: safety form, readable labels, no horizontal overflow or overlapping controls (3.1s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 42 e2e\\04-browser-lifecycle.spec.js:30:1 \u203a B2 native radio keyboard navigation, Escape and focus restoration (2.6s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 43 e2e\\04-browser-lifecycle.spec.js:47:1 \u203a B2 StrictMode mount/unmount releases all owned activity listeners, timers and physical sockets (2.3s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 44 e2e\\05-real-runtime.spec.js:30:1 \u203a B1 real runtime/offline pool: two authenticated browsers pair, publish privately, leave durably and restore only idle after refresh (5.7s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 45 e2e\\05-real-runtime.spec.js:53:1 \u203a B1 real runtime/offline pool: another tab is read-only, receives no private resource, and can acquire after Cancel releases ownership (4.8s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 46 e2e\\06-concurrent-cleanup.spec.js:5:3 \u203a B2 real Chromium Report overlaps active-match-leave, safety-first, retaining receipt and both pending outcomes (3.2s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 47 e2e\\06-concurrent-cleanup.spec.js:5:3 \u203a B2 real Chromium Report overlaps active-match-leave, cleanup-first, retaining receipt and both pending outcomes (3.2s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 48 e2e\\06-concurrent-cleanup.spec.js:5:3 \u203a B2 real Chromium Report overlaps previous-match-cancel, safety-first, retaining receipt and both pending outcomes (3.4s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 49 e2e\\06-concurrent-cleanup.spec.js:5:3 \u203a B2 real Chromium Report overlaps previous-match-cancel, cleanup-first, retaining receipt and both pending outcomes (3.4s)"
+  },
+  {
+    "suite": "chromium-final",
+    "label": "ok 50 e2e\\06-concurrent-cleanup.spec.js:69:1 \u203a B2 real Chromium lost Report ACK after successful Leave remains uncertain after status and retries the exact original request (3.0s)"
+  }
+]

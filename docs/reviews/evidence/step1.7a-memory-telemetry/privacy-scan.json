@@ -1,0 +1,13 @@
+{
+  "scannedFiles": [
+    "abort-equivalence.json",
+    "changed-files-and-hashes.json",
+    "overhead-and-boundaries.json",
+    "preservation.json",
+    "regression-results.json",
+    "telemetry-schema.json",
+    "unknown-metrics.json"
+  ],
+  "findings": [],
+  "clean": true
+}

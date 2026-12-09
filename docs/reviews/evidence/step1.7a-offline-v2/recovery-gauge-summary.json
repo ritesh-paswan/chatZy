@@ -1,0 +1,400 @@
+{
+  "version": 2,
+  "metricDefinitions": "Direct public runtime/coordinator/session fields and complete numeric unresolved projections; no substituted estimates.",
+  "unavailableMetrics": {
+    "safetyUnknownDurable": "SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count.",
+    "engineUnknownDurable": "MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts.",
+    "totalUnknownDurable": "Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted.",
+    "enginePendingReconciliation": "MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists.",
+    "totalPendingReconciliation": "No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed.",
+    "engineRecoveryRetries": "MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries.",
+    "activeRetryExecutions": "Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts.",
+    "unknownOnlyAllocationObligations": "Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders."
+  },
+  "tiers": [
+    {
+      "tier": 10,
+      "current": {
+        "sessionUnknownDurable": 0,
+        "safetyUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count."
+        },
+        "engineUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts."
+        },
+        "totalUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted."
+        },
+        "coordinatorPendingReconciliation": 0,
+        "sessionPendingReconciliation": 0,
+        "enginePendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists."
+        },
+        "totalPendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed."
+        },
+        "coordinatorPendingRetriedRecords": 0,
+        "sessionPendingRetriedRecords": 0,
+        "coordinatorReconciliationAttempts": 0,
+        "sessionReconciliationAttempts": 0,
+        "coordinatorRecoveryWorker": 0,
+        "sessionActiveRecoveries": 0,
+        "engineRecoveryRetries": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries."
+        },
+        "activeRetryExecutions": {
+          "value": "UNKNOWN",
+          "reason": "Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts."
+        },
+        "heldAllocationObligations": 0,
+        "allocatedCapacity": 0,
+        "unknownOnlyAllocationObligations": {
+          "value": "UNKNOWN",
+          "reason": "Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders."
+        }
+      },
+      "peak": {
+        "sessionUnknownDurable": 0,
+        "safetyUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count."
+        },
+        "engineUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts."
+        },
+        "totalUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted."
+        },
+        "coordinatorPendingReconciliation": 0,
+        "sessionPendingReconciliation": 0,
+        "enginePendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists."
+        },
+        "totalPendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed."
+        },
+        "coordinatorPendingRetriedRecords": 0,
+        "sessionPendingRetriedRecords": 0,
+        "coordinatorReconciliationAttempts": 0,
+        "sessionReconciliationAttempts": 0,
+        "coordinatorRecoveryWorker": 0,
+        "sessionActiveRecoveries": 0,
+        "engineRecoveryRetries": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries."
+        },
+        "activeRetryExecutions": {
+          "value": "UNKNOWN",
+          "reason": "Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts."
+        },
+        "heldAllocationObligations": 2,
+        "allocatedCapacity": 5,
+        "unknownOnlyAllocationObligations": {
+          "value": "UNKNOWN",
+          "reason": "Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders."
+        }
+      },
+      "observations": 11449,
+      "peakDefinition": "Maximum directly observed value at command, SQL, state, reconciliation and periodic boundaries; not a claim about unobserved private transitions.",
+      "retryDefinition": "PendingRetriedRecords counts complete public unresolved records with attempts > 0; cumulative Attempts and active recovery workers are separate direct gauges."
+    },
+    {
+      "tier": 50,
+      "current": {
+        "sessionUnknownDurable": 0,
+        "safetyUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count."
+        },
+        "engineUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts."
+        },
+        "totalUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted."
+        },
+        "coordinatorPendingReconciliation": 0,
+        "sessionPendingReconciliation": 0,
+        "enginePendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists."
+        },
+        "totalPendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed."
+        },
+        "coordinatorPendingRetriedRecords": 0,
+        "sessionPendingRetriedRecords": 0,
+        "coordinatorReconciliationAttempts": 0,
+        "sessionReconciliationAttempts": 0,
+        "coordinatorRecoveryWorker": 0,
+        "sessionActiveRecoveries": 0,
+        "engineRecoveryRetries": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries."
+        },
+        "activeRetryExecutions": {
+          "value": "UNKNOWN",
+          "reason": "Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts."
+        },
+        "heldAllocationObligations": 0,
+        "allocatedCapacity": 0,
+        "unknownOnlyAllocationObligations": {
+          "value": "UNKNOWN",
+          "reason": "Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders."
+        }
+      },
+      "peak": {
+        "sessionUnknownDurable": 0,
+        "safetyUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count."
+        },
+        "engineUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts."
+        },
+        "totalUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted."
+        },
+        "coordinatorPendingReconciliation": 0,
+        "sessionPendingReconciliation": 0,
+        "enginePendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists."
+        },
+        "totalPendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed."
+        },
+        "coordinatorPendingRetriedRecords": 0,
+        "sessionPendingRetriedRecords": 0,
+        "coordinatorReconciliationAttempts": 0,
+        "sessionReconciliationAttempts": 0,
+        "coordinatorRecoveryWorker": 0,
+        "sessionActiveRecoveries": 0,
+        "engineRecoveryRetries": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries."
+        },
+        "activeRetryExecutions": {
+          "value": "UNKNOWN",
+          "reason": "Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts."
+        },
+        "heldAllocationObligations": 4,
+        "allocatedCapacity": 12,
+        "unknownOnlyAllocationObligations": {
+          "value": "UNKNOWN",
+          "reason": "Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders."
+        }
+      },
+      "observations": 14106,
+      "peakDefinition": "Maximum directly observed value at command, SQL, state, reconciliation and periodic boundaries; not a claim about unobserved private transitions.",
+      "retryDefinition": "PendingRetriedRecords counts complete public unresolved records with attempts > 0; cumulative Attempts and active recovery workers are separate direct gauges."
+    },
+    {
+      "tier": 100,
+      "current": {
+        "sessionUnknownDurable": 0,
+        "safetyUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count."
+        },
+        "engineUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts."
+        },
+        "totalUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted."
+        },
+        "coordinatorPendingReconciliation": 0,
+        "sessionPendingReconciliation": 0,
+        "enginePendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists."
+        },
+        "totalPendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed."
+        },
+        "coordinatorPendingRetriedRecords": 0,
+        "sessionPendingRetriedRecords": 0,
+        "coordinatorReconciliationAttempts": 0,
+        "sessionReconciliationAttempts": 0,
+        "coordinatorRecoveryWorker": 0,
+        "sessionActiveRecoveries": 0,
+        "engineRecoveryRetries": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries."
+        },
+        "activeRetryExecutions": {
+          "value": "UNKNOWN",
+          "reason": "Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts."
+        },
+        "heldAllocationObligations": 0,
+        "allocatedCapacity": 0,
+        "unknownOnlyAllocationObligations": {
+          "value": "UNKNOWN",
+          "reason": "Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders."
+        }
+      },
+      "peak": {
+        "sessionUnknownDurable": 0,
+        "safetyUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count."
+        },
+        "engineUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts."
+        },
+        "totalUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted."
+        },
+        "coordinatorPendingReconciliation": 0,
+        "sessionPendingReconciliation": 0,
+        "enginePendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists."
+        },
+        "totalPendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed."
+        },
+        "coordinatorPendingRetriedRecords": 0,
+        "sessionPendingRetriedRecords": 0,
+        "coordinatorReconciliationAttempts": 0,
+        "sessionReconciliationAttempts": 0,
+        "coordinatorRecoveryWorker": 0,
+        "sessionActiveRecoveries": 0,
+        "engineRecoveryRetries": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries."
+        },
+        "activeRetryExecutions": {
+          "value": "UNKNOWN",
+          "reason": "Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts."
+        },
+        "heldAllocationObligations": 4,
+        "allocatedCapacity": 6,
+        "unknownOnlyAllocationObligations": {
+          "value": "UNKNOWN",
+          "reason": "Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders."
+        }
+      },
+      "observations": 14744,
+      "peakDefinition": "Maximum directly observed value at command, SQL, state, reconciliation and periodic boundaries; not a claim about unobserved private transitions.",
+      "retryDefinition": "PendingRetriedRecords counts complete public unresolved records with attempts > 0; cumulative Attempts and active recovery workers are separate direct gauges."
+    },
+    {
+      "tier": 250,
+      "current": {
+        "sessionUnknownDurable": 0,
+        "safetyUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count."
+        },
+        "engineUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts."
+        },
+        "totalUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted."
+        },
+        "coordinatorPendingReconciliation": 0,
+        "sessionPendingReconciliation": 0,
+        "enginePendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists."
+        },
+        "totalPendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed."
+        },
+        "coordinatorPendingRetriedRecords": 0,
+        "sessionPendingRetriedRecords": 0,
+        "coordinatorReconciliationAttempts": 0,
+        "sessionReconciliationAttempts": 0,
+        "coordinatorRecoveryWorker": 0,
+        "sessionActiveRecoveries": 0,
+        "engineRecoveryRetries": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries."
+        },
+        "activeRetryExecutions": {
+          "value": "UNKNOWN",
+          "reason": "Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts."
+        },
+        "heldAllocationObligations": 0,
+        "allocatedCapacity": 0,
+        "unknownOnlyAllocationObligations": {
+          "value": "UNKNOWN",
+          "reason": "Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders."
+        }
+      },
+      "peak": {
+        "sessionUnknownDurable": 0,
+        "safetyUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "SafetyCoordinator.gauges/unresolved do not expose per-record COMMITTED versus UNKNOWN outcome; pendingOps is not an unknown-outcome count."
+        },
+        "engineUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges does not expose job phase or durable outcome; jobs/held/recoveries are not unknown-outcome counts."
+        },
+        "totalUnknownDurable": {
+          "value": "UNKNOWN",
+          "reason": "Safety and engine exact unknown-outcome counts are unavailable; no sum or estimate is substituted."
+        },
+        "coordinatorPendingReconciliation": 0,
+        "sessionPendingReconciliation": 0,
+        "enginePendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges.jobs also includes normal active/marker work; no reconciliation-only gauge exists."
+        },
+        "totalPendingReconciliation": {
+          "value": "UNKNOWN",
+          "reason": "No exact engine reconciliation-only gauge or cross-component operation deduplication is exposed."
+        },
+        "coordinatorPendingRetriedRecords": 0,
+        "sessionPendingRetriedRecords": 0,
+        "coordinatorReconciliationAttempts": 0,
+        "sessionReconciliationAttempts": 0,
+        "coordinatorRecoveryWorker": 0,
+        "sessionActiveRecoveries": 0,
+        "engineRecoveryRetries": {
+          "value": "UNKNOWN",
+          "reason": "MatchingEngine.gauges exposes neither per-job failures/due/phase nor a retry-attempt count; metrics.recoveries counts completions, not retries."
+        },
+        "activeRetryExecutions": {
+          "value": "UNKNOWN",
+          "reason": "Public unresolved projections do not identify running retry attempts; activeRecoveries/workerActive include first reconciliation attempts."
+        },
+        "heldAllocationObligations": 4,
+        "allocatedCapacity": 18,
+        "unknownOnlyAllocationObligations": {
+          "value": "UNKNOWN",
+          "reason": "Held capacity includes ordinary reservations; the public engine gauge does not distinguish unknown-only holders."
+        }
+      },
+      "observations": 15122,
+      "peakDefinition": "Maximum directly observed value at command, SQL, state, reconciliation and periodic boundaries; not a claim about unobserved private transitions.",
+      "retryDefinition": "PendingRetriedRecords counts complete public unresolved records with attempts > 0; cumulative Attempts and active recovery workers are separate direct gauges."
+    }
+  ]
+}

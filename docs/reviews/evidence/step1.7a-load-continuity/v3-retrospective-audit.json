@@ -1,0 +1,209 @@
+{
+  "sourceArtifact": "docs/reviews/evidence/step1.7a-offline-v3-diag/tier-250.json",
+  "sourceSha256": "f28e27593ec519d168577691f1db43e02cbee217a5e63b990596471502e176f2",
+  "originalRecordedVerdict": "PASS",
+  "updatedRetrospectiveVerdict": "INCOMPLETE",
+  "primaryErrorCode": "SAMPLING_CONTINUITY_LOST",
+  "diagnosticFailureCodes": [
+    "SAMPLING_GAP_EXCEEDED",
+    "SAMPLING_MISSED_INTERVALS_EXCEEDED",
+    "SAMPLING_PHASE_COVERAGE_LOST",
+    "UNEXPECTED_SOCKET_DISCONNECT",
+    "CHURN_COHORT_ATTRITION"
+  ],
+  "limitsUsed": {
+    "samplingContinuity": {
+      "expectedIntervalMs": 1000,
+      "missedIntervalThresholdMs": 1500,
+      "maxSingleGapMs": 5000,
+      "maxMissedSamplesTotal": 10,
+      "minPhaseCoverageRatio": 0.75,
+      "minPhaseDurationForCoverageMs": 5000
+    },
+    "connectionAttrition": {
+      "maxUnplannedDisconnects": 0,
+      "maxFailedReconnects": 0,
+      "maxChurnConcurrentPlannedDisconnects": 2
+    },
+    "telemetryBounds": {
+      "gcEventsMax": 2048,
+      "v8HeapSpacesMax": 24,
+      "unknownReasonCacheMax": 64,
+      "pendingCorrelationMax": 16,
+      "responseDiagnosticsMax": 256,
+      "injectedFaultsMax": 8,
+      "continuityGapsMax": 64,
+      "disconnectEventsMax": 256,
+      "reconnectEventsMax": 256
+    }
+  },
+  "samplingContinuityEvaluation": {
+    "valid": false,
+    "failureCode": "SAMPLING_CONTINUITY_LOST",
+    "violations": [
+      "SAMPLING_GAP_EXCEEDED",
+      "SAMPLING_MISSED_INTERVALS_EXCEEDED",
+      "SAMPLING_PHASE_COVERAGE_LOST"
+    ],
+    "limits": {
+      "expectedIntervalMs": 1000,
+      "missedIntervalThresholdMs": 1500,
+      "maxSingleGapMs": 5000,
+      "maxMissedSamplesTotal": 10,
+      "minPhaseCoverageRatio": 0.75,
+      "minPhaseDurationForCoverageMs": 5000
+    },
+    "workloadSampleCount": 208,
+    "maxGapMs": 40147.759300000005,
+    "maxGapDetail": {
+      "fromSecond": 148,
+      "toSecond": 149,
+      "fromPhase": "steady",
+      "toPhase": "steady",
+      "fromElapsedMs": 153117.16439999998,
+      "toElapsedMs": 193264.92369999998,
+      "gapMs": 40147.759300000005
+    },
+    "tailGapMs": 312.46469999998226,
+    "totalMissedSamples": 40,
+    "missedSamplesByPhase": {
+      "controlled-scenarios": 1,
+      "steady": 39
+    },
+    "samplesByPhase": {
+      "ramp": 27,
+      "warmup": 29,
+      "controlled-scenarios": 13,
+      "steady": 80,
+      "churn": 59
+    },
+    "phaseCoverage": {
+      "warmup": {
+        "actualMs": 30058.7708,
+        "observedSamples": 29,
+        "expectedSamples": 30,
+        "missedSamples": 0,
+        "coverageRatio": 0.9667,
+        "adequate": true
+      },
+      "steady": {
+        "actualMs": 120704.6383,
+        "observedSamples": 80,
+        "expectedSamples": 120,
+        "missedSamples": 39,
+        "coverageRatio": 0.6667,
+        "adequate": false
+      },
+      "churn": {
+        "actualMs": 60044.95569999999,
+        "observedSamples": 59,
+        "expectedSamples": 60,
+        "missedSamples": 0,
+        "coverageRatio": 0.9833,
+        "adequate": true
+      }
+    },
+    "phaseCoverageViolations": [
+      {
+        "phase": "steady",
+        "observedSamples": 80,
+        "expectedSamples": 120,
+        "coverageRatio": 0.6667
+      }
+    ],
+    "gapsOverflow": false,
+    "droppedGaps": 0,
+    "gaps": [
+      {
+        "fromSecond": 63,
+        "toSecond": 64,
+        "fromPhase": "controlled-scenarios",
+        "toPhase": "controlled-scenarios",
+        "gapMs": 2008.5225000000137,
+        "missedIntervals": 1,
+        "exceedsMaxSingleGap": false
+      },
+      {
+        "fromSecond": 148,
+        "toSecond": 149,
+        "fromPhase": "steady",
+        "toPhase": "steady",
+        "gapMs": 40147.759300000005,
+        "missedIntervals": 39,
+        "exceedsMaxSingleGap": true
+      }
+    ]
+  },
+  "connectionAttritionEvaluation": {
+    "valid": false,
+    "failureCode": "UNEXPECTED_SOCKET_ATTRITION",
+    "violations": [
+      "UNEXPECTED_SOCKET_DISCONNECT",
+      "CHURN_COHORT_ATTRITION"
+    ],
+    "observedSocketTrajectory": {
+      "s148": {
+        "elapsedMs": 153117.16439999998,
+        "phase": "steady",
+        "sockets": 250,
+        "disconnects": 3
+      },
+      "s149": {
+        "elapsedMs": 193264.92369999998,
+        "phase": "steady",
+        "sockets": 250,
+        "disconnects": 3,
+        "cpuOneCorePercent": 4.287533366814024,
+        "eventLoopP95Ms": 25.280511
+      },
+      "s150": {
+        "elapsedMs": 194285.3393,
+        "phase": "churn",
+        "sockets": 80,
+        "disconnects": 173
+      },
+      "s208": {
+        "elapsedMs": 253064.8253,
+        "phase": "churn",
+        "sockets": 80,
+        "disconnects": 177
+      }
+    },
+    "unverifiedV3HistoricalAttributionNote": "Frozen v3 harness socket.on(\"disconnect\") did not record per-socket disconnect reason strings; therefore ping timeout vs transport close vs client/server initiation for those 170 drops remains unverified in the frozen trace, even though Kernel-Power Modern Standby events correlate cleanly in local host logs."
+  },
+  "hostCorrelation": {
+    "runStartUtc": "2026-12-09T08:15:13.602Z",
+    "windowsKernelPowerSystemEventsLocalIST": [
+      {
+        "timeLocal": "2026-12-09T13:47:25+05:30",
+        "id": 506,
+        "provider": "Microsoft-Windows-Kernel-Power",
+        "summary": "The system is entering Modern Standby"
+      },
+      {
+        "timeLocal": "2026-12-09T13:47:48+05:30",
+        "id": 566,
+        "provider": "Microsoft-Windows-Kernel-Power",
+        "summary": "The system session has transitioned from 74 to 75"
+      },
+      {
+        "timeLocal": "2026-12-09T13:47:53+05:30",
+        "id": 172,
+        "provider": "Microsoft-Windows-Kernel-Power",
+        "summary": "Connectivity state in standby: Disconnected, Reason: Adaptive Connected Standby"
+      },
+      {
+        "timeLocal": "2026-12-09T13:48:27+05:30",
+        "id": 172,
+        "provider": "Microsoft-Windows-Kernel-Power",
+        "summary": "Connectivity state in standby: Connected, Reason: None"
+      },
+      {
+        "timeLocal": "2026-12-09T13:48:28+05:30",
+        "id": 507,
+        "provider": "Microsoft-Windows-Kernel-Power",
+        "summary": "The system is exiting Modern Standby"
+      }
+    ]
+  }
+}

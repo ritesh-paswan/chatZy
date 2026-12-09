@@ -1,0 +1,1590 @@
+{
+  "source": "docs/phase1-test-plan.md",
+  "plannedIdentifiers": 198,
+  "cases": [
+    {
+      "id": "MM-QUEUE-001",
+      "requirement": "Empty queue",
+      "expected": "No reservation/query spin or allocation",
+      "type": "U",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-QUEUE-002",
+      "requirement": "Single account",
+      "expected": "One QUEUED entry; no self partner",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-QUEUE-003",
+      "requirement": "Two accounts",
+      "expected": "One distinct paired match; no queue residue",
+      "type": "U/L",
+      "priority": "P0",
+      "stage": "1.3/1.7"
+    },
+    {
+      "id": "MM-QUEUE-004",
+      "requirement": "Odd population",
+      "expected": "Two pairs and one waiter; no duplicates",
+      "type": "U",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-QUEUE-005",
+      "requirement": "Even population",
+      "expected": "Three distinct pairs, empty queue",
+      "type": "U",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-QUEUE-006",
+      "requirement": "Duplicate join",
+      "expected": "Original result or ALREADY_QUEUED; same search/ticket",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-QUEUE-007",
+      "requirement": "Self exclusion",
+      "expected": "At most one entry; never a same-account match",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-QUEUE-008",
+      "requirement": "Waiting priority",
+      "expected": "Old anchors first; new tickets do not jump sweep",
+      "type": "U/C",
+      "priority": "P1",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-QUEUE-009",
+      "requirement": "Bounded random pool",
+      "expected": "Only oldest ten preferred candidates; each selectable, no comparator-random sort; no statistical flake gate",
+      "type": "U",
+      "priority": "P1",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-QUEUE-010",
+      "requirement": "No head-of-line starvation",
+      "expected": "Incompatible anchors skipped; later valid pair selected; impossible users eventually time out",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-QUEUE-011",
+      "requirement": "Queue capacity",
+      "expected": "QUEUE_FULL, no acquired owner/allocation/node or evicted waiter",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-QUEUE-012",
+      "requirement": "Search timeout",
+      "expected": "Removed, owner released, IDLE and one match:timeout",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-QUEUE-013",
+      "requirement": "Recent avoidance",
+      "expected": "Non-recent pool preferred even beyond first blocked/recent chunk",
+      "type": "U",
+      "priority": "P1",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-QUEUE-014",
+      "requirement": "Recent fallback",
+      "expected": "Pair remains possible; preference expires at boundary",
+      "type": "U",
+      "priority": "P1",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-QUEUE-015",
+      "requirement": "Stale entries",
+      "expected": "Stale nodes removed, no found event or repeated unsafe retry",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-QUEUE-016",
+      "requirement": "Retry priority/deadline",
+      "expected": "Original ticket/deadline retained, no timeout extension",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-QUEUE-017",
+      "requirement": "Full capacity during reservation",
+      "expected": "QUEUE_FULL despite shorter list; no capacity freed by reservation",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-QUEUE-018",
+      "requirement": "Rollback/cancel allocation conservation",
+      "expected": "Continuing H -> Q needs no new admission; cancelled slot released once only after definitive settlement",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-QUEUE-019",
+      "requirement": "Unknown outcome retains capacity",
+      "expected": "H allocation survives IDLE/OFFLINE/timeout; only known absence/abort releases it",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.3/1.7"
+    },
+    {
+      "id": "MM-QUEUE-020",
+      "requirement": "Skip at full allocated capacity",
+      "expected": "Old match ends, fresh allocation denied QUEUE_FULL, IDLE/no queued claim or stolen rollback slot",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.5"
+    },
+    {
+      "id": "MM-STATE-001",
+      "requirement": "Complete transition graph",
+      "expected": "Only architecture E edges permitted; omitted edges reject without mutation",
+      "type": "U",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-STATE-002",
+      "requirement": "Presence initialization",
+      "expected": "IDLE on success only; failure stays OFFLINE",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-STATE-003",
+      "requirement": "Admission",
+      "expected": "IDLE -> QUEUED with one owner/revision increment",
+      "type": "U",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-STATE-004",
+      "requirement": "Reservation",
+      "expected": "Both QUEUED -> MATCHING, neither partly reserved",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-STATE-005",
+      "requirement": "Publication",
+      "expected": "Both MATCHING -> MATCHED together before found notifications",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.3/1.5"
+    },
+    {
+      "id": "MM-STATE-006",
+      "requirement": "Safe rollback",
+      "expected": "MATCHING -> QUEUED with original ticket, not a new search",
+      "type": "U",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-STATE-007",
+      "requirement": "Cancel queue",
+      "expected": "IDLE/unowned; no lingering deadline/node",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-STATE-008",
+      "requirement": "Cancel matching",
+      "expected": "IDLE; generation fenced, no late activation",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-STATE-009",
+      "requirement": "Deadline in reservation",
+      "expected": "No activation; IDLE or OFFLINE; counterpart handled independently",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.3/1.5"
+    },
+    {
+      "id": "MM-STATE-010",
+      "requirement": "Both terminal states",
+      "expected": "IDLE/OFFLINE with immediate RECOVERING then confirmed READY; unpublished abort emits no match:ended",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.5"
+    },
+    {
+      "id": "MM-STATE-011",
+      "requirement": "Skip is two transitions",
+      "expected": "MATCHED -> IDLE -> QUEUED for initiator only, revisions monotonic",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.5"
+    },
+    {
+      "id": "MM-STATE-012",
+      "requirement": "Invalid/no-op intents",
+      "expected": "Exact codes; self-transitions cannot create ownership/resources unexpectedly",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-STATE-013",
+      "requirement": "Repeated termination",
+      "expected": "No second end; no control of newer activity; documented stale/no-op outcome",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-STATE-014",
+      "requirement": "Revision ordering",
+      "expected": "Visible changes increment once; equal projections agree; old snapshots ignored",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-STATE-015",
+      "requirement": "Disconnect edges",
+      "expected": "IDLE/unowned or OFFLINE; no restoration, counterpart cleanup",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-STATE-016",
+      "requirement": "Recovery/drain overlay",
+      "expected": "Availability changes revision; reject new work; never invent another lifecycle state",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.5"
+    },
+    {
+      "id": "MM-STATE-017",
+      "requirement": "Publication is separate from history status",
+      "expected": "Pre-publication -> ABORTED, never safety eligible; publication-first ends normally and remains legitimate context",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.3/1.5"
+    },
+    {
+      "id": "MM-OWN-001",
+      "requirement": "Independent sessions",
+      "expected": "One presence account, two connections, no automatic owner",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-OWN-002",
+      "requirement": "First owner wins",
+      "expected": "Exactly one owner/search; secondary conflict",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-OWN-003",
+      "requirement": "Same-owner retry",
+      "expected": "No owner generation transfer or duplicate queue",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-OWN-004",
+      "requirement": "Secondary cannot control",
+      "expected": "OWNERSHIP_CONFLICT; no match/owner change or partner data",
+      "type": "S",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-OWN-005",
+      "requirement": "Owner disconnect",
+      "expected": "Match/queue ends, IDLE/unowned; secondary not silently promoted",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-OWN-006",
+      "requirement": "Reconnect policy",
+      "expected": "IDLE; no old room/search restore or buffered command execution",
+      "type": "S/B",
+      "priority": "P0",
+      "stage": "1.4/1.6"
+    },
+    {
+      "id": "MM-OWN-007",
+      "requirement": "Retained idle owner",
+      "expected": "Conflict until owner explicitly leaves or disconnects",
+      "type": "U/S",
+      "priority": "P1",
+      "stage": "1.3/1.4"
+    },
+    {
+      "id": "MM-OWN-008",
+      "requirement": "Explicit release",
+      "expected": "Old owner released; new generation only on explicit accepted join",
+      "type": "S",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-OWN-009",
+      "requirement": "Session-local logout",
+      "expected": "Owner cleanup only when its session lost; other auth session remains valid",
+      "type": "L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-OWN-010",
+      "requirement": "Presence/memory ceilings",
+      "expected": "Reject excess without stealing state; gauges/maps return to baseline",
+      "type": "S/P",
+      "priority": "P1",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-OWN-011",
+      "requirement": "Session-wide fence coverage",
+      "expected": "Entire session denied/invalidated before SQL outcome; not merely issuing owner socket",
+      "type": "S/C",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-OWN-012",
+      "requirement": "Independent sessions versus account fence",
+      "expected": "Logout leaves other session valid subject to account recovery; suspension denies all subject sessions/new ones, unrelated account unaffected",
+      "type": "S/C",
+      "priority": "P0",
+      "stage": "1.4/1.5"
+    },
+    {
+      "id": "MM-RACE-001",
+      "requirement": "Simultaneous joins",
+      "expected": "At most one owner/node/reservation/match per account",
+      "type": "C",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-RACE-002",
+      "requirement": "Competing pair attempts",
+      "expected": "Single synchronous winner; loser re-evaluates, one creation key",
+      "type": "C",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-RACE-003",
+      "requirement": "Simultaneous skips",
+      "expected": "One ending and one accepted continuation; loser STALE_MATCH, no double queue",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.3/1.5"
+    },
+    {
+      "id": "MM-RACE-004",
+      "requirement": "Cancel during PENDING insert",
+      "expected": "Cancelled generation never publishes; safe counterpart requeue",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.3/1.7"
+    },
+    {
+      "id": "MM-RACE-005",
+      "requirement": "Cancel during ACTIVE transition",
+      "expected": "No found event; committed record compensated/reconciled",
+      "type": "C",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-RACE-006",
+      "requirement": "Disconnect during every await",
+      "expected": "No late restoration or leaked room; counterpart consistent",
+      "type": "C",
+      "priority": "P0",
+      "stage": "1.3/1.5"
+    },
+    {
+      "id": "MM-RACE-007",
+      "requirement": "Late completion generation",
+      "expected": "Cannot mutate new owner/search/match",
+      "type": "C",
+      "priority": "P0",
+      "stage": "1.3"
+    },
+    {
+      "id": "MM-RACE-008",
+      "requirement": "Logout pre-write fence",
+      "expected": "Immediate generation fence; no post-fence publication; cookie only cleared on success",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-RACE-009",
+      "requirement": "Logout DB failure",
+      "expected": "Existing 500/preserved cookie; no false success; no interrupted match restoration",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.4/1.5"
+    },
+    {
+      "id": "MM-RACE-010",
+      "requirement": "Block during reservation",
+      "expected": "Pair fence/DB locks order actions; no pair survives successful block",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-RACE-011",
+      "requirement": "Suspension during creation",
+      "expected": "Admission fenced; no late found; all account sessions disconnected after commit",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-RACE-012",
+      "requirement": "Stale old match event",
+      "expected": "Does not alter unrelated new match; safety block affects only its resolved pair",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.3/1.5"
+    },
+    {
+      "id": "MM-RACE-013",
+      "requirement": "Partial room initialization",
+      "expected": "No visible partial match; both memberships removed or sockets closed",
+      "type": "C",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-RACE-014",
+      "requirement": "Commit succeeds, response lost",
+      "expected": "One history row only; fenced outcome lookup, no alternate key insertion",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-RACE-015",
+      "requirement": "Misleading absent read",
+      "expected": "Absence not trusted until canonical user locks resolve original writer",
+      "type": "C/R",
+      "priority": "P0",
+      "stage": "1.2/1.3"
+    },
+    {
+      "id": "MM-RACE-016",
+      "requirement": "End write uncertain",
+      "expected": "SERVICE_UNAVAILABLE/RECOVERING, no false durable success or new match until fenced resolution",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-RACE-017",
+      "requirement": "Reservation/timeout races",
+      "expected": "Exactly one terminal/activation ordering; no expired publication",
+      "type": "C",
+      "priority": "P0",
+      "stage": "1.3/1.5"
+    },
+    {
+      "id": "MM-RACE-018",
+      "requirement": "Shutdown/restart",
+      "expected": "No transient restore; prior-epoch rows terminal before READY; other scopes untouched",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-RACE-019",
+      "requirement": "Lost/duplicate ack",
+      "expected": "Same-connection cached result after release; changed fingerprint/connection REQUEST_ID_REUSED; no new owner effects",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-RACE-020",
+      "requirement": "Cancel before join admission",
+      "expected": "Pending join generation invalidated; no late queue; fresh ack still authorized",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-RACE-021",
+      "requirement": "Initialization crosses logout",
+      "expected": "Generation/fence recheck prevents stale registration or presence; only fresh safe initialization can proceed",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-RACE-022",
+      "requirement": "Protected command crosses logout",
+      "expected": "No late unauthorized mutation/cached ack/publication; pending SERVICE_UNAVAILABLE has null snapshot",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.4/1.5"
+    },
+    {
+      "id": "MM-RACE-023",
+      "requirement": "Concurrent logout coalescing",
+      "expected": "One shared generation/write/outcome; cookies clear only on known revoke; no waiter can unfence others",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-RACE-024",
+      "requirement": "Old rollback callback versus new attempt",
+      "expected": "New fence remains; generation comparison and drained-waiter rules prevent release",
+      "type": "C",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-RACE-025",
+      "requirement": "Definite rollback recovery",
+      "expected": "Valid session returns only IDLE with fresh initialization; no old owner/queue/room restore; invalid current row stays denied",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-RACE-026",
+      "requirement": "Unknown revocation outcome",
+      "expected": "No TTL/ordinary-read unfence; confirmed revoke closes all session sockets, definite validity requires full safe release checks",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-RACE-027",
+      "requirement": "Safety actor revoked mid-write",
+      "expected": "Prior revocation wins -> reject; legitimate prior safety commit preserved, no rollback by later revocation",
+      "type": "C/R/L",
+      "priority": "P0",
+      "stage": "1.2/1.5/1.7"
+    },
+    {
+      "id": "MM-RACE-028",
+      "requirement": "Administrator loses authority",
+      "expected": "Canonical union includes admin/session; no stale privileged write or out-of-order user lock; issued legitimate commit reconciled",
+      "type": "C/R/L",
+      "priority": "P0",
+      "stage": "1.2/1.5/1.7"
+    },
+    {
+      "id": "MM-RACE-029",
+      "requirement": "Known abort after durable ACTIVE",
+      "expected": "ENDED/ABORTED with precise compensation; no found/ended safety receipt or eligible history",
+      "type": "C",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-RACE-030",
+      "requirement": "Crash between activation/publication/marker",
+      "expected": "PENDING -> ABORTED; ambiguous -> UNCERTAIN/ineligible; marker-confirmed remains eligible; never infer delivery or exactly once",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-SEC-001",
+      "requirement": "Unauthenticated socket",
+      "expected": "No presence/owner/mutation; safe auth error",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-SEC-002",
+      "requirement": "Expired sessions",
+      "expected": "Denied, owner cleanup and socket closure",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-SEC-003",
+      "requirement": "Revoked sessions",
+      "expected": "Denied; no queue, match or cached-success authorization",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-SEC-004",
+      "requirement": "Suspended accounts",
+      "expected": "Denied without altering valid other accounts",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-SEC-005",
+      "requirement": "Current eligibility",
+      "expected": "ACCOUNT_INELIGIBLE; no match using handshake-only eligibility",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-SEC-006",
+      "requirement": "Forged account identity",
+      "expected": "INVALID_PAYLOAD; never impersonation",
+      "type": "S",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-SEC-007",
+      "requirement": "Forged partner identity",
+      "expected": "Reject fields or MATCH_NOT_FOUND; no counterpart oracle",
+      "type": "S",
+      "priority": "P0",
+      "stage": "1.4/1.5"
+    },
+    {
+      "id": "MM-SEC-008",
+      "requirement": "Forged socket/room",
+      "expected": "No arbitrary membership/control or leakage",
+      "type": "S",
+      "priority": "P0",
+      "stage": "1.4/1.5"
+    },
+    {
+      "id": "MM-SEC-009",
+      "requirement": "Cross-resource access",
+      "expected": "No state change or foreign partner data",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-SEC-010",
+      "requirement": "Strict payloads",
+      "expected": "Reject before effects, no coercion or prototype mutation",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-SEC-011",
+      "requirement": "Payload bounds",
+      "expected": "<=2,048-byte valid schema only; transport oversize closes without unsafe allocation",
+      "type": "S",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-SEC-012",
+      "requirement": "Event flooding",
+      "expected": "Stable rate response/backpressure; repeated connection abuse closes and cleans owner",
+      "type": "S/P",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-SEC-013",
+      "requirement": "Multiple-tab quota bypass",
+      "expected": "Account budgets persist; expired slots only reclaimed safely",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-SEC-014",
+      "requirement": "Forwarded-IP bypass",
+      "expected": "No account limiter bypass; Phase 0 proxy test unchanged",
+      "type": "S/G",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-SEC-015",
+      "requirement": "Origin restrictions",
+      "expected": "Preserve legacy missing-Origin handshake; no MM initialization/control without allowed Origin",
+      "type": "S",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-SEC-016",
+      "requirement": "Production safeguards",
+      "expected": "No insecure TLS, external development binding or production OTP printing",
+      "type": "G",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-SEC-017",
+      "requirement": "Auth DB failure",
+      "expected": "Fail closed with null snapshot, no cached success or mutation; disconnect cleanup",
+      "type": "S/C",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-SEC-018",
+      "requirement": "Eligibility changes mid-operation",
+      "expected": "Final transaction/guard rejects; document idle external-edit notification limit",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-SEC-019",
+      "requirement": "Legacy/missing record tokens",
+      "expected": "Reauthentication required, no automatic session enrollment",
+      "type": "S/G",
+      "priority": "P0",
+      "stage": "1.4"
+    },
+    {
+      "id": "MM-SEC-020",
+      "requirement": "Peer privacy",
+      "expected": "No other user's email/account/session/socket/IP/room data; generic partner only",
+      "type": "S/B",
+      "priority": "P0",
+      "stage": "1.4/1.6"
+    },
+    {
+      "id": "MM-SEC-021",
+      "requirement": "Admin authorization",
+      "expected": "Default deny unless fresh authorized admin; target derived from scoped report",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-SEC-022",
+      "requirement": "Private logs/safety notifications",
+      "expected": "No secrets/emails/account IDs/raw SQL/private action disclosure; separate synthetic dev OTP capture excluded from evidence",
+      "type": "U/S/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-SEC-023",
+      "requirement": "Transactional ordinary actor authorization",
+      "expected": "No durable change or authorized cached result from stale actor; fail closed on auth SQL error",
+      "type": "R/C/L",
+      "priority": "P0",
+      "stage": "1.2/1.5/1.7"
+    },
+    {
+      "id": "MM-SEC-024",
+      "requirement": "Transactional admin authority",
+      "expected": "Default deny; fresh locked admin/session and current permission required, no client target identity",
+      "type": "R/C/L",
+      "priority": "P0",
+      "stage": "1.2/1.5/1.7"
+    },
+    {
+      "id": "MM-SEC-025",
+      "requirement": "Suspected-underage safety semantics",
+      "expected": "Category accepted privately; no automatic sanction or verified-age/enrollment claim",
+      "type": "U/S/B",
+      "priority": "P0",
+      "stage": "1.2/1.4/1.6"
+    },
+    {
+      "id": "MM-ROOM-001",
+      "requirement": "Private pair membership",
+      "expected": "Exactly those two sockets in match room; existing self/session rooms excluded from count",
+      "type": "U/S",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-ROOM-002",
+      "requirement": "Secondary exclusion",
+      "expected": "Secondary has no private membership or partner details",
+      "type": "S",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-ROOM-003",
+      "requirement": "Cross-room access",
+      "expected": "No additional member, emission or foreign control",
+      "type": "S",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-ROOM-004",
+      "requirement": "No premature visibility",
+      "expected": "No match:found or MATCHED projection",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-ROOM-005",
+      "requirement": "Normal termination",
+      "expected": "Both memberships removed and indexes detached exactly once",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-ROOM-006",
+      "requirement": "Repeated cleanup",
+      "expected": "No throw, new room mutation or duplicate terminal persistence",
+      "type": "U/C",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-ROOM-007",
+      "requirement": "Adapter join failure",
+      "expected": "Remove first membership and compensate row, no one-person visible room",
+      "type": "C",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-ROOM-008",
+      "requirement": "Adapter leave failure",
+      "expected": "Disconnect affected sockets, RECOVERING/backpressure; no unsafe room reused",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-ROOM-009",
+      "requirement": "Restart behavior",
+      "expected": "Old membership absent; history reconciled; no restore",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-ROOM-010",
+      "requirement": "No transport feature creep",
+      "expected": "No handler with effects, message persistence or third participant",
+      "type": "S",
+      "priority": "P1",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-ROOM-011",
+      "requirement": "All known unpublished room aborts",
+      "expected": "No local publication or safety receipt; disposed membership and irreversible ABORTED history before allocation release",
+      "type": "C/S",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-ROOM-012",
+      "requirement": "Published proof and marker uncertainty",
+      "expected": "Live trusted proof may promote transactionally; no proof after crash -> UNCERTAIN denied; no ABORTED overwrite",
+      "type": "C/S/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-SAFE-001",
+      "requirement": "Persistent block",
+      "expected": "One directed row persists; pair excluded in subsequent selection",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-SAFE-002",
+      "requirement": "Idempotent block",
+      "expected": "BLOCK_ALREADY_EXISTS; original timestamp unchanged, no extra row",
+      "type": "R/S/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-SAFE-003",
+      "requirement": "Reciprocal exclusion",
+      "expected": "Either directed row excludes pair without exposing blocker",
+      "type": "U/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-SAFE-004",
+      "requirement": "Block active pair",
+      "expected": "Both detached; generic peer ending before confirmation; no unrelated pair affected",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-SAFE-005",
+      "requirement": "Block pending pair",
+      "expected": "Pair fenced and cannot publish; safe counterpart requeue only after resolution",
+      "type": "C",
+      "priority": "P0",
+      "stage": "1.5"
+    },
+    {
+      "id": "MM-SAFE-006",
+      "requirement": "Definite block failure",
+      "expected": "No success/confirmed event or durable claim; interrupted match not restored",
+      "type": "R/S",
+      "priority": "P0",
+      "stage": "1.2/1.5"
+    },
+    {
+      "id": "MM-SAFE-007",
+      "requirement": "Unknown block outcome",
+      "expected": "Fence remains; one possible row; no rematch or false confirmation",
+      "type": "C/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-SAFE-008",
+      "requirement": "Post-match safety eligibility",
+      "expected": "Only PUBLISHED or trusted live-proof promotion qualifies; durable ACTIVE/started_at alone is insufficient",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2/1.5/1.7"
+    },
+    {
+      "id": "MM-SAFE-009",
+      "requirement": "Exact window boundary",
+      "expected": "First eligible; second denied; no clock coercion or client timestamps",
+      "type": "U/R",
+      "priority": "P0",
+      "stage": "1.2"
+    },
+    {
+      "id": "MM-SAFE-010",
+      "requirement": "Unauthorized reports",
+      "expected": "MATCH_NOT_FOUND, no subject/report existence leak or row",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-SAFE-011",
+      "requirement": "Duplicate report",
+      "expected": "DUPLICATE_REPORT with original receipt; no additional quota or row",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-SAFE-012",
+      "requirement": "Persistent report limits",
+      "expected": "Quotas remain, window reset exact; duplicate exempt, no bypass",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-SAFE-013",
+      "requirement": "Categories/minimization/block cap",
+      "expected": "Exact enum only; no attachment/text storage or automatic age finding; cap preserves existing blocks",
+      "type": "R/S",
+      "priority": "P1",
+      "stage": "1.2/1.4"
+    },
+    {
+      "id": "MM-SAFE-014",
+      "requirement": "Report does not sanction",
+      "expected": "No automatic end/block/suspension or peer notification",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-SAFE-015",
+      "requirement": "Restricted admin review",
+      "expected": "Only fresh allowlisted admin, bounded output, safe target derivation",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-SAFE-016",
+      "requirement": "Review lifecycle",
+      "expected": "Correct status/reviewer/time/resolution; no reopen or contradictory terminal decision",
+      "type": "R/L",
+      "priority": "P1",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-SAFE-017",
+      "requirement": "Suspension across sessions",
+      "expected": "Existing status disabled, all sessions revoked, all account sockets disconnected, peer generic ending",
+      "type": "S/L",
+      "priority": "P0",
+      "stage": "1.5/1.7"
+    },
+    {
+      "id": "MM-SAFE-018",
+      "requirement": "Suspension persistence failure",
+      "expected": "No false durable success; known rollback can release fence, unknown stays quarantined; no match restore",
+      "type": "C/R",
+      "priority": "P0",
+      "stage": "1.2/1.5"
+    },
+    {
+      "id": "MM-SAFE-019",
+      "requirement": "Preserve valid prior safety writes",
+      "expected": "Legitimate row remains; no compensating delete/unblock, unsafe response withheld/reconciled",
+      "type": "R/C/L",
+      "priority": "P0",
+      "stage": "1.2/1.5/1.7"
+    },
+    {
+      "id": "MM-SAFE-020",
+      "requirement": "Uncertain safety outcome and retry authority",
+      "expected": "Read committed truth under fences; new mutation requires fresh transactional auth, no false success or undo",
+      "type": "R/C/L",
+      "priority": "P0",
+      "stage": "1.2/1.5/1.7"
+    },
+    {
+      "id": "MM-SAFE-021",
+      "requirement": "Review operation versioning",
+      "expected": "last_review_key/version recover known result; stale/superseded action cannot overwrite or reopen terminal state",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-SAFE-022",
+      "requirement": "Known aborted context cannot report",
+      "expected": "BLOCK_NOT_PERMITTED/REPORT_NOT_PERMITTED; no client receipt/ACTIVE inference bypass",
+      "type": "R/S",
+      "priority": "P0",
+      "stage": "1.2/1.5"
+    },
+    {
+      "id": "MM-SAFE-023",
+      "requirement": "Local retention and escalation",
+      "expected": "Unresolved escalated/held with match context, no silent deletion/sanction; real-user policy required before deployment",
+      "type": "R/L",
+      "priority": "P1",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-UI-001",
+      "requirement": "Idle-to-match flow",
+      "expected": "Truthful dashboard/search/generic partner, exact owner controls, no message composer",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-002",
+      "requirement": "Pending UI",
+      "expected": "Visible loading, no duplicate intent, cancel/leave remains usable for pending search",
+      "type": "B",
+      "priority": "P1",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-003",
+      "requirement": "Cancel search",
+      "expected": "IDLE notice or current MATCHED snapshot with safe follow-up leave; no stale UI",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-004",
+      "requirement": "Skip",
+      "expected": "Correct new search only for winner; cooldown/stale failure leaves authoritative state",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-005",
+      "requirement": "Leave/peer end",
+      "expected": "Ended/idle display, no auto-search, no private block/suspension reason",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-006",
+      "requirement": "Timeout",
+      "expected": "Search expired notice, owner released, explicit restart required",
+      "type": "B",
+      "priority": "P1",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-007",
+      "requirement": "Network/service failure",
+      "expected": "Active UI cleared or RECOVERING shown as appropriate; no false safety save",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-008",
+      "requirement": "Ack loss",
+      "expected": "No new ID/duplicate effect; spinner settles safely without snapshot rollback",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-009",
+      "requirement": "Stale events",
+      "expected": "No stale overwrite or wrong current-match dismissal",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-010",
+      "requirement": "Reconnection/restart",
+      "expected": "Fresh state baseline; no buffered mutation/room restore or auto-search",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-011",
+      "requirement": "Secondary-tab conflict",
+      "expected": "Read-only ownership notice with redacted partner; explicit new join only after release",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-012",
+      "requirement": "Block confirmation",
+      "expected": "Accessible confirmation; success only after durable ack; peer receives generic ending",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-013",
+      "requirement": "Report form",
+      "expected": "Private receipt/error; no false ban/block claim or arbitrary subject fields",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-014",
+      "requirement": "Logout while matched",
+      "expected": "Success closes state/socket and signs out; 500 preserves auth and shows error without restoring interrupted match",
+      "type": "B/L",
+      "priority": "P0",
+      "stage": "1.6/1.7"
+    },
+    {
+      "id": "MM-UI-015",
+      "requirement": "Accessibility",
+      "expected": "Labelled controls, focus restoration, live state/errors, no every-second announcements",
+      "type": "B/manual",
+      "priority": "P1",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-016",
+      "requirement": "Layout/auth preservation",
+      "expected": "No overflow or auth redesign/regression; truthful verification/attestation language",
+      "type": "B/G",
+      "priority": "P1",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-017",
+      "requirement": "Ended-screen safety context",
+      "expected": "One memory-only reference, correct controls/categories, no new history event/endpoint or partner ID",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-018",
+      "requirement": "Safety reference expiry",
+      "expected": "Reference/controls cleared or disabled without resetting 24 h from receipt; server expiry remains authoritative",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-019",
+      "requirement": "Auth-bound private-reference cleanup",
+      "expected": "Private context cleared with no browser-storage copy or resurrection",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-UI-020",
+      "requirement": "Lost-reference limitations",
+      "expected": "No reconstructed history/time or replay; controls can remain unavailable despite durable eligible history, limitation explicit",
+      "type": "B",
+      "priority": "P0",
+      "stage": "1.6"
+    },
+    {
+      "id": "MM-DB-001",
+      "requirement": "Additive/idempotent migration",
+      "expected": "Only three new tables/indexes; second application safe, existing data unchanged",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2"
+    },
+    {
+      "id": "MM-DB-002",
+      "requirement": "Target/TLS/schema guards",
+      "expected": "Stop without destructive correction or unrelated table changes",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2"
+    },
+    {
+      "id": "MM-DB-003",
+      "requirement": "Proposed schema",
+      "expected": "Exact architecture I structure and status/time semantics; no private content columns",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2"
+    },
+    {
+      "id": "MM-DB-004",
+      "requirement": "Deployment isolation",
+      "expected": "No ordinary/other-scope match is changed/read into client output",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-DB-005",
+      "requirement": "Canonical participants",
+      "expected": "Canonical distinct ordering, one stable-key row, valid pair may match later with new key",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2"
+    },
+    {
+      "id": "MM-DB-006",
+      "requirement": "Transaction lock ordering",
+      "expected": "Canonical order, no out-of-order counterpart lock; bounded deadlock retry/outcome handling",
+      "type": "R/C/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-DB-007",
+      "requirement": "Definite write reconciliation",
+      "expected": "Absence trusted only after original writer resolved; no duplicate replacement record",
+      "type": "R/C/L",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-DB-008",
+      "requirement": "Report uniqueness",
+      "expected": "Exactly one row/receipt and stable category, persistent quota serialized",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2"
+    },
+    {
+      "id": "MM-DB-009",
+      "requirement": "Block uniqueness",
+      "expected": "One per direction, reciprocal exclusion, first timestamp retained",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2"
+    },
+    {
+      "id": "MM-DB-010",
+      "requirement": "Match lifecycle writes",
+      "expected": "No reopening or overwriting first terminal reason/time; invalid state/time combinations rejected",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2"
+    },
+    {
+      "id": "MM-DB-011",
+      "requirement": "History retention/report window",
+      "expected": "No eligible reporting context lost; active/held rows untouched, exact expired IDs only",
+      "type": "R/L",
+      "priority": "P1",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-DB-012",
+      "requirement": "Report retention/admin access",
+      "expected": "OPEN/REVIEWING escalated/held, not silently expired; no dangling retained context or real-user retention claim",
+      "type": "R/L",
+      "priority": "P1",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-DB-013",
+      "requirement": "Phase 0 data preservation",
+      "expected": "No unrelated record rewrite; only authorized suspension changes its exact account/sessions",
+      "type": "L/G",
+      "priority": "P0",
+      "stage": "1.2/1.7"
+    },
+    {
+      "id": "MM-DB-014",
+      "requirement": "Supported DB behavior",
+      "expected": "No safety dependence on unverified CHECK/FK/default transaction mode; unsupported target stops gate",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2"
+    },
+    {
+      "id": "MM-DB-015",
+      "requirement": "Publication metadata combinations",
+      "expected": "New publication_state guards all contexts; ABORTED/UNCERTAIN irreversible/ineligible; no fourth table",
+      "type": "R/L",
+      "priority": "P0",
+      "stage": "1.2/1.5"
+    },
+    {
+      "id": "MM-DB-016",
+      "requirement": "Actor/admin/Phase 0 lock compatibility",
+      "expected": "Canonical full user union before sessions/resources; new writers never lock OTP; returning login serializes with suspension",
+      "type": "R/C/L",
+      "priority": "P0",
+      "stage": "1.2/1.4/1.7"
+    },
+    {
+      "id": "MM-DB-017",
+      "requirement": "Eight-connection admission",
+      "expected": "Total leases <=8, critical slots unavailable to ordinary work; no nested lease/early release or unbounded pool queue",
+      "type": "U/R",
+      "priority": "P0",
+      "stage": "1.2/1.4"
+    },
+    {
+      "id": "MM-DB-018",
+      "requirement": "Foundation mode without engine/schema",
+      "expected": "No MM startup query/reconciliation/partial routes; only explicitly opted-in foundation tests need new schema",
+      "type": "U/G",
+      "priority": "P0",
+      "stage": "1.2"
+    },
+    {
+      "id": "MM-DB-019",
+      "requirement": "Unknown safety/review result lookup",
+      "expected": "Preserve committed truth; no fabricated original result, stale rewrite, auto undo or fresh unauthorized mutation",
+      "type": "R/C/L",
+      "priority": "P0",
+      "stage": "1.2/1.5/1.7"
+    },
+    {
+      "id": "MM-PERF-001",
+      "requirement": "10 clients",
+      "expected": "Record all E metrics, no duplicate/memory residue; live tier only after mock pass",
+      "type": "P",
+      "priority": "P1",
+      "stage": "1.7"
+    },
+    {
+      "id": "MM-PERF-002",
+      "requirement": "50 clients",
+      "expected": "Measured distributions and zero safety defects; live 50 needs separate explicit approval",
+      "type": "P",
+      "priority": "P1",
+      "stage": "1.7"
+    },
+    {
+      "id": "MM-PERF-003",
+      "requirement": "100 clients",
+      "expected": "Metrics recorded, no capacity claim; abort thresholds enforced",
+      "type": "P",
+      "priority": "P1",
+      "stage": "1.7"
+    },
+    {
+      "id": "MM-PERF-004",
+      "requirement": "250 clients",
+      "expected": "Invariants/cleanup remain correct; report measured limits, never silently load cloud",
+      "type": "P",
+      "priority": "P1",
+      "stage": "1.7"
+    },
+    {
+      "id": "MM-PERF-005",
+      "requirement": "Optional 500 clients",
+      "expected": "Exploratory evidence or explicitly not run; not required capacity target",
+      "type": "P",
+      "priority": "P2",
+      "stage": "1.7"
+    },
+    {
+      "id": "MM-PERF-006",
+      "requirement": "Memory/counter bounds",
+      "expected": "No eviction of live fences/counters, bounded rejection, maps/timers reclaim when allowed",
+      "type": "U/P",
+      "priority": "P0",
+      "stage": "1.3/1.7"
+    },
+    {
+      "id": "MM-PERF-007",
+      "requirement": "Query/worker bounds",
+      "expected": "O(N) pass bound, <=4 reservation workers, <=16 async commands, backpressure before unsafe growth",
+      "type": "U/P",
+      "priority": "P0",
+      "stage": "1.3/1.7"
+    },
+    {
+      "id": "MM-PERF-008",
+      "requirement": "Abort and recovery",
+      "expected": "Stop new work, exact cleanup/recovery manifest, no wildcard deletion or unreported partial pass",
+      "type": "P/L",
+      "priority": "P0",
+      "stage": "1.7"
+    },
+    {
+      "id": "MM-PERF-009",
+      "requirement": "Scheduler read budget/yield",
+      "expected": "<=4 passes/s, <=20 candidate statements/s with defined bursts; yield per 100 accounts/5 ms, no connection held for tokens",
+      "type": "U/P",
+      "priority": "P0",
+      "stage": "1.3/1.7"
+    },
+    {
+      "id": "MM-PERF-010",
+      "requirement": "Critical access under saturation",
+      "expected": "Two reserved critical slots progress without pool starvation; lock contention still times out/fails closed, never claimed instant DB access",
+      "type": "U/P/L",
+      "priority": "P0",
+      "stage": "1.4/1.7"
+    },
+    {
+      "id": "MM-PERF-011",
+      "requirement": "Outage backpressure/recovery",
+      "expected": "No new selection storm, bounded queues/leases/counters, retained allocations/fences, priority recovery before safe resume",
+      "type": "C/P",
+      "priority": "P0",
+      "stage": "1.3/1.5/1.7"
+    },
+    {
+      "id": "MM-REG-001",
+      "requirement": "Complete backend unit suite",
+      "expected": "No dropped/relaxed checks; all pass",
+      "type": "G",
+      "priority": "P0",
+      "stage": "1.2-1.8"
+    },
+    {
+      "id": "MM-REG-002",
+      "requirement": "Complete live/browser suite",
+      "expected": "No required skips; exact cleanup, old login/revocation/browser behavior preserved",
+      "type": "G/L",
+      "priority": "P0",
+      "stage": "1.4-1.8"
+    },
+    {
+      "id": "MM-REG-003",
+      "requirement": "Frontend build",
+      "expected": "Pass; auth and favicon preserved",
+      "type": "G",
+      "priority": "P0",
+      "stage": "1.6-1.8"
+    },
+    {
+      "id": "MM-REG-004",
+      "requirement": "Backend audit",
+      "expected": "No unresolved high/critical; capture all severities accurately",
+      "type": "G",
+      "priority": "P0",
+      "stage": "1.2-1.8"
+    },
+    {
+      "id": "MM-REG-005",
+      "requirement": "Full frontend audit",
+      "expected": "Findings recorded, high/critical gate not silently ignored as dev-only",
+      "type": "G",
+      "priority": "P0",
+      "stage": "1.6-1.8"
+    },
+    {
+      "id": "MM-REG-006",
+      "requirement": "Production frontend audit",
+      "expected": "Findings accurately reported, no speculative forced fixes",
+      "type": "G",
+      "priority": "P0",
+      "stage": "1.6-1.8"
+    },
+    {
+      "id": "MM-REG-007",
+      "requirement": "Secret/privacy scan",
+      "expected": "No live secret/private artifact; fixtures synthetic; original env files preserved",
+      "type": "G",
+      "priority": "P0",
+      "stage": "1.2-1.8"
+    },
+    {
+      "id": "MM-REG-008",
+      "requirement": "Git diff/inventory checks",
+      "expected": "Only authorized scope, no generated/log/private files; approval before commit/push",
+      "type": "G",
+      "priority": "P0",
+      "stage": "1.2-1.8"
+    },
+    {
+      "id": "MM-REG-009",
+      "requirement": "Sequential feature-enable gate",
+      "expected": "Phase 0 usable without new tables; incomplete system cannot enable MM/reconciliation/routes or claim full safety/socket coverage",
+      "type": "G",
+      "priority": "P0",
+      "stage": "1.2-1.5"
+    }
+  ]
+}

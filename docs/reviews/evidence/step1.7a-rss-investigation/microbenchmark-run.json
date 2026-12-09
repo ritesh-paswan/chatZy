@@ -1,0 +1,66 @@
+{
+  "results": [
+    {
+      "mode": "public-reads",
+      "exitCode": 0,
+      "signal": null,
+      "spawnedOnce": true,
+      "resultFile": "public-reads.json"
+    },
+    {
+      "mode": "recovery-capture",
+      "exitCode": 0,
+      "signal": null,
+      "spawnedOnce": true,
+      "resultFile": "recovery-capture.json"
+    },
+    {
+      "mode": "recovery-samples",
+      "exitCode": 0,
+      "signal": null,
+      "spawnedOnce": true,
+      "resultFile": "recovery-samples.json"
+    },
+    {
+      "mode": "response-control",
+      "exitCode": 0,
+      "signal": null,
+      "spawnedOnce": true,
+      "resultFile": "response-control.json"
+    },
+    {
+      "mode": "response-observed",
+      "exitCode": 0,
+      "signal": null,
+      "spawnedOnce": true,
+      "resultFile": "response-observed.json"
+    },
+    {
+      "mode": "response-bound",
+      "exitCode": 0,
+      "signal": null,
+      "spawnedOnce": true,
+      "resultFile": "response-bound.json"
+    },
+    {
+      "mode": "model-empty",
+      "exitCode": 0,
+      "signal": null,
+      "spawnedOnce": true,
+      "resultFile": "model-empty.json"
+    },
+    {
+      "mode": "model-populated",
+      "exitCode": 0,
+      "signal": null,
+      "spawnedOnce": true,
+      "resultFile": "model-populated.json"
+    }
+  ],
+  "stoppedOnFailure": false,
+  "retries": 0,
+  "sequentialFreshProcesses": true,
+  "fullLoadTierRun": false,
+  "forcedGC": false,
+  "liveDatabaseAccess": false
+}

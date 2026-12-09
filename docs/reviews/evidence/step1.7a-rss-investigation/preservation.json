@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "reportDate": "2026-12-09",
+  "branch": "feature/phase1-step1.6",
+  "head": "c69f8ccf119581c90e7ca34f6a9c793d7e590dca",
+  "indexEmpty": true,
+  "indexByteIdentical": true,
+  "checkpointedFilesByteIdentical": 197,
+  "trackedDiffEmpty": true,
+  "allOriginalAndV2EvidenceAndArchivesByteIdentical": true,
+  "allSevenFrozenHarnessFilesByteIdentical": true,
+  "realEnvironmentsIgnoredUntrackedAndByteIdentical": true,
+  "normalMatchmakingEnabled": false,
+  "unrelatedPatchByteIdentical": true,
+  "noStagingCommitPushMergeOrDeployment": true,
+  "syntaxAndWhitespace": "PASS",
+  "newArtifactSecretAndPrivacyScan": "PASS",
+  "privacyFindingCount": 0,
+  "rawIdentityEmailAndSQLObservationsExported": false,
+  "liveDatabaseAccess": false,
+  "forcedGC": false,
+  "activeFixtureManifests": 0,
+  "ownedWorkers": 0,
+  "fullTierRun": false,
+  "newArtifacts": [
+    {
+      "path": "docs/reviews/STEP1.7A-RSS-INVESTIGATION.md",
+      "sha256": "51b84473603862b6ef011a354794373701432e8b047ea5a7ee8d779b0b3b62b6"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/analysis.json",
+      "sha256": "70edd16055a398910485cc9eb49abe8e777777fb3df4cb5b989f4c55599f0fb6"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/analyze.py",
+      "sha256": "a0d6f1e5b87a8ad01bb714b57f119f1c4c3cbaac49d9e9218e8ba80c4ef6d8fc"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/microbenchmark-run.json",
+      "sha256": "15775f8f8f510ee3972567f83cd6c56822424ec59bf58a61f9334b77978b22c9"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/microbenchmark.mjs",
+      "sha256": "e6d6f8406245eac80f5f104d17366a9936f774c00d2371aded989e7c0cbf3855"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/model-empty.json",
+      "sha256": "05235cd214b2d153edb55961ce87159becb58a32c7243401c18cf0d183efce33"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/model-populated.json",
+      "sha256": "dffb2317225c31bd9502285c0fcab1374f5cb79889047243daf0087bbed91dad"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/public-reads.json",
+      "sha256": "44698c8e080235e2629d29a45820f3fd7c2f86d510af93ad96ae0f278d629266"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/recovery-capture.json",
+      "sha256": "7e27c975e94769d0aff82408d7646f64a68bedadfcc8c70be1440c20249308ea"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/recovery-samples.json",
+      "sha256": "4dfc7d67f7e600e92cfa021f280b2f9fa8e6075787c1f6a5ece43b9f15913d40"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/response-bound.json",
+      "sha256": "5ce8b2f0fc94bec9052d0d799881b5e872d582942cda6bb27dc83dc3fb4d2460"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/response-control.json",
+      "sha256": "5cac3cbdc1455ec9957cf2f47840cebf3cb2df892afd429aadd47cdd11eb58e5"
+    },
+    {
+      "path": "docs/reviews/evidence/step1.7a-rss-investigation/response-observed.json",
+      "sha256": "1f78a3ceee01c2ba3f5936e5b3317fe6accf3c0846d65c23e4a989cbdb4d36d8"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "executedAfterFinalCodeEdits": true,
+  "suites": [
+    {
+      "name": "telemetry unit & review regression tests",
+      "command": "node --test --test-reporter=spec tests/offline-stress-telemetry.test.js",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "stress observer regression tests",
+      "command": "node --test --test-reporter=spec tests/offline-stress-observer.test.js",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "stress abort boundary tests",
+      "command": "node --test --test-reporter=spec tests/offline-stress-abort.test.js",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "Step 1.7A deterministic stress tests",
+      "command": "node --test --test-reporter=spec tests/offline-stress.test.js",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "complete backend offline suite",
+      "command": "npm.cmd --prefix backend test",
+      "passed": 774,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "frontend unit tests",
+      "command": "npm.cmd --prefix frontend test",
+      "passed": 89,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "Chromium browser E2E suite",
+      "command": "npm.cmd --prefix frontend run test:e2e",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "Vite production build",
+      "command": "npm.cmd --prefix frontend run build",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    }
+  ]
+}

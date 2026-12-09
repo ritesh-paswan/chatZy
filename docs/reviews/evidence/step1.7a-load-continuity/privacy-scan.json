@@ -1,0 +1,10 @@
+{
+  "scannedFiles": [
+    "v3-retrospective-audit.json",
+    "source-hashes.json",
+    "regression-results.json",
+    "preservation.json"
+  ],
+  "findings": [],
+  "clean": true
+}

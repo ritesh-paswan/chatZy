@@ -1,0 +1,70 @@
+﻿{
+    "activeRecoveryManifests":  0,
+    "liveDatabaseAccess":  false,
+    "ownedWorkers":  0,
+    "unrelatedProcessesNotStopped":  true,
+    "constructorFailureProcessLocalDataDiscarded":  true,
+    "tiers":  [
+                  {
+                      "cleanup":  {
+                                      "drained":  true,
+                                      "syntheticRowsRemaining":  0,
+                                      "modelLeases":  0,
+                                      "runtimeTimers":  0,
+                                      "requests":  0,
+                                      "sockets":  0,
+                                      "recoveryManifestRemoved":  true,
+                                      "retainedAccountRecordsAtShutdown":  10
+                                  },
+                      "verdict":  "PASS",
+                      "tier":  10
+                  },
+                  {
+                      "cleanup":  {
+                                      "drained":  true,
+                                      "syntheticRowsRemaining":  0,
+                                      "modelLeases":  0,
+                                      "runtimeTimers":  0,
+                                      "requests":  0,
+                                      "sockets":  0,
+                                      "recoveryManifestRemoved":  true,
+                                      "retainedAccountRecordsAtShutdown":  50
+                                  },
+                      "verdict":  "PASS",
+                      "tier":  50
+                  },
+                  {
+                      "cleanup":  {
+                                      "drained":  true,
+                                      "syntheticRowsRemaining":  0,
+                                      "modelLeases":  0,
+                                      "runtimeTimers":  0,
+                                      "requests":  0,
+                                      "sockets":  0,
+                                      "recoveryManifestRemoved":  true,
+                                      "retainedAccountRecordsAtShutdown":  100
+                                  },
+                      "verdict":  "PASS",
+                      "tier":  100
+                  },
+                  {
+                      "cleanup":  {
+                                      "drained":  true,
+                                      "syntheticRowsRemaining":  0,
+                                      "modelLeases":  0,
+                                      "runtimeTimers":  0,
+                                      "requests":  0,
+                                      "sockets":  0,
+                                      "recoveryManifestRemoved":  true,
+                                      "retainedAccountRecordsAtShutdown":  250
+                                  },
+                      "verdict":  "FAIL",
+                      "tier":  250
+                  }
+              ],
+    "constructorFailureRuntimeStarted":  false,
+    "constructorFailureModelsPrivatelyRetained":  3,
+    "constructorFailureGracefulCleanupClaimed":  false,
+    "taskCreatedBrowserProfiles":  0,
+    "historicalVersion1PrivateFailureModels":  2
+}

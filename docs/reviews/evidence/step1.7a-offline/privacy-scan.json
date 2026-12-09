@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "filesScanned": 24,
+  "configuredPrivateValueAndEncodingScan": true,
+  "credentialSignatureScan": true,
+  "excludedArtifactScan": true,
+  "newFileWhitespaceCheck": true,
+  "findingCount": 0,
+  "findings": [],
+  "rawLogsTracesAndRecoveryManifestsIncluded": false
+}

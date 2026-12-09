@@ -1,0 +1,20 @@
+{
+  "productionBaseline": "c69f8ccf119581c90e7ca34f6a9c793d7e590dca",
+  "timedLoadSourceHashes": {
+    "backend/tests/helpers/stress-metrics.js": "904cbdb10bcd1e099d21490bc44a7e2b0f66b5350f757822d8285d189945468a",
+    "backend/tests/helpers/offline-stress.js": "a5583a7e965cf202645fa9a8f81d4cbb4e5c307a0e318d36d9cea9a0be5cbb93",
+    "backend/tests/offline-stress.test.js": "f843df0eb1c3d376e6ec373c2e9e5e8b0a9105c73242390565ad7acd18e6ffc7",
+    "backend/tests/stress/offline-load.js": "72299551af60bc5b7db89f29148dfd3caecc0b14ad2f1bed3c09ec9b8dd01608"
+  },
+  "finalHarnessSourceHashes": {
+    "backend/tests/helpers/stress-metrics.js": "904cbdb10bcd1e099d21490bc44a7e2b0f66b5350f757822d8285d189945468a",
+    "backend/tests/helpers/offline-stress.js": "ef4bbdd8da2e0f3d47d0db39f974842866aef17cc51e7bdfd24080aac60e0b05",
+    "backend/tests/offline-stress.test.js": "f843df0eb1c3d376e6ec373c2e9e5e8b0a9105c73242390565ad7acd18e6ffc7",
+    "backend/tests/stress/offline-load.js": "72299551af60bc5b7db89f29148dfd3caecc0b14ad2f1bed3c09ec9b8dd01608",
+    "backend/tests/offline-stress-abort.test.js": "8f5e9a2d72ca6968528b068d24120b7094a081bd7ab63d7414ee92e044bd26e1"
+  },
+  "timedMeasurementsPredateAbortOnlyGuard": true,
+  "onlyHelperChangeAfterMeasurements": "Refuse new commands when stopping is true; existing in-flight operations and internal cleanup are preserved.",
+  "timedTiersNotRepeated": true,
+  "productionSourceModified": false
+}

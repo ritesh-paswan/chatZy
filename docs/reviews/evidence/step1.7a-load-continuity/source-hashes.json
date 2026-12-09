@@ -1,0 +1,46 @@
+{
+  "branch": "feature/phase1-step1.6",
+  "head": "c69f8ccf119581c90e7ca34f6a9c793d7e590dca",
+  "files": {
+    "backend/tests/helpers/stress-metrics.js": {
+      "beforeSha256": "904cbdb10bcd1e099d21490bc44a7e2b0f66b5350f757822d8285d189945468a",
+      "afterSha256": "904cbdb10bcd1e099d21490bc44a7e2b0f66b5350f757822d8285d189945468a",
+      "status": "unchanged"
+    },
+    "backend/tests/helpers/stress-observer.js": {
+      "beforeSha256": "7ae3cf3931beeb85b17b9178f149bc8f58961b99cfb75be7f98b1a6822947058",
+      "afterSha256": "f30c8bbcfc66f6690bf0bc25b09483dc128b32fcbf928fe36d0372a43a43f019",
+      "status": "modified"
+    },
+    "backend/tests/helpers/offline-stress.js": {
+      "beforeSha256": "b650b0630ea62aae80bfb93566e00dcd20f2a30a12cd74003f893f7651da11d1",
+      "afterSha256": "3483cdf9356728a8380d331dd1ea33da8a758a0bbb47f24b5720224db9f1e392",
+      "status": "modified"
+    },
+    "backend/tests/stress/offline-load.js": {
+      "beforeSha256": "7e4ae71ea47e3aa77b7e8f23d18f17a33ec8c1ef20595ef0746354979a684b1e",
+      "afterSha256": "7e4ae71ea47e3aa77b7e8f23d18f17a33ec8c1ef20595ef0746354979a684b1e",
+      "status": "unchanged"
+    },
+    "backend/tests/offline-stress-telemetry.test.js": {
+      "beforeSha256": "a3d002ce05f99b15f023f85e45ce3122bc5491835fe9013ddd1baac759f7336f",
+      "afterSha256": "41cd6ec2047e7be51160bdb54b32121481d5e96939ee5c2dfe42bb2b6009cbee",
+      "status": "modified"
+    },
+    "backend/tests/offline-stress.test.js": {
+      "beforeSha256": "b6df87b2024f8373f12bdfdb4f84a0a5cd2e216372fb5a3c0da565b4dcba1a36",
+      "afterSha256": "b6df87b2024f8373f12bdfdb4f84a0a5cd2e216372fb5a3c0da565b4dcba1a36",
+      "status": "unchanged"
+    },
+    "backend/tests/offline-stress-abort.test.js": {
+      "beforeSha256": "8f5e9a2d72ca6968528b068d24120b7094a081bd7ab63d7414ee92e044bd26e1",
+      "afterSha256": "8f5e9a2d72ca6968528b068d24120b7094a081bd7ab63d7414ee92e044bd26e1",
+      "status": "unchanged"
+    },
+    "backend/tests/offline-stress-observer.test.js": {
+      "beforeSha256": "4c6656e776132d6026e243295f75b53903e537e4395c1d9c4c2314d63a5a9d7b",
+      "afterSha256": "4c6656e776132d6026e243295f75b53903e537e4395c1d9c4c2314d63a5a9d7b",
+      "status": "unchanged"
+    }
+  }
+}

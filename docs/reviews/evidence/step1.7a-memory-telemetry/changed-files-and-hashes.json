@@ -1,0 +1,50 @@
+{
+  "branch": "feature/phase1-step1.6",
+  "head": "c69f8ccf119581c90e7ca34f6a9c793d7e590dca",
+  "files": {
+    "backend/tests/helpers/offline-stress.js": {
+      "beforeSha256": "ed03e3a84d659dd0163f80f83eac6e7e3f3cf4d5c4222baab544a86e53bbb670",
+      "afterSha256": "b650b0630ea62aae80bfb93566e00dcd20f2a30a12cd74003f893f7651da11d1",
+      "status": "modified"
+    },
+    "backend/tests/helpers/stress-metrics.js": {
+      "beforeSha256": "904cbdb10bcd1e099d21490bc44a7e2b0f66b5350f757822d8285d189945468a",
+      "afterSha256": "904cbdb10bcd1e099d21490bc44a7e2b0f66b5350f757822d8285d189945468a",
+      "status": "unchanged"
+    },
+    "backend/tests/helpers/stress-observer.js": {
+      "beforeSha256": "28bc6837e2fc6a576206942c9e1593544626de961d93cc9ac7b7857324571d9c",
+      "afterSha256": "7ae3cf3931beeb85b17b9178f149bc8f58961b99cfb75be7f98b1a6822947058",
+      "status": "modified"
+    },
+    "backend/tests/stress/offline-load.js": {
+      "beforeSha256": "72299551af60bc5b7db89f29148dfd3caecc0b14ad2f1bed3c09ec9b8dd01608",
+      "afterSha256": "7e4ae71ea47e3aa77b7e8f23d18f17a33ec8c1ef20595ef0746354979a684b1e",
+      "status": "modified"
+    },
+    "backend/tests/offline-stress.test.js": {
+      "beforeSha256": "b6df87b2024f8373f12bdfdb4f84a0a5cd2e216372fb5a3c0da565b4dcba1a36",
+      "afterSha256": "b6df87b2024f8373f12bdfdb4f84a0a5cd2e216372fb5a3c0da565b4dcba1a36",
+      "status": "unchanged"
+    },
+    "backend/tests/offline-stress-abort.test.js": {
+      "beforeSha256": "8f5e9a2d72ca6968528b068d24120b7094a081bd7ab63d7414ee92e044bd26e1",
+      "afterSha256": "8f5e9a2d72ca6968528b068d24120b7094a081bd7ab63d7414ee92e044bd26e1",
+      "status": "unchanged"
+    },
+    "backend/tests/offline-stress-observer.test.js": {
+      "beforeSha256": "4c6656e776132d6026e243295f75b53903e537e4395c1d9c4c2314d63a5a9d7b",
+      "afterSha256": "4c6656e776132d6026e243295f75b53903e537e4395c1d9c4c2314d63a5a9d7b",
+      "status": "unchanged"
+    },
+    "backend/tests/offline-stress-telemetry.test.js": {
+      "beforeSha256": null,
+      "afterSha256": "a3d002ce05f99b15f023f85e45ce3122bc5491835fe9013ddd1baac759f7336f",
+      "status": "added"
+    }
+  },
+  "productionCodeModified": false,
+  "preservedUntrackedFiles": [
+    "chatzy-unit6.1-corrections.patch"
+  ]
+}
