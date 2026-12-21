@@ -1,5 +1,15 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import { isIP } from 'node:net';
+
+// Prevent live-test, diagnostic, or disposable-DB runs from silently falling back to backend/.env.
+const isolatedTestMode = process.env.CHATZY_DISABLE_DOTENV === '1'
+  || process.env.CHATZY_DISPOSABLE_TEST_DB === '1'
+  || process.env.CHATZY_INTEGRATION === '1'
+  || process.env.CHATZY_FOUNDATION_INTEGRATION === '1'
+  || process.env.CHATZY_LATENCY_DIAGNOSTIC === '1';
+if (!isolatedTestMode) {
+  dotenv.config();
+}
 
 const nodeEnv = process.env.NODE_ENV ?? 'development';
 if (!['development', 'test', 'production'].includes(nodeEnv)) {

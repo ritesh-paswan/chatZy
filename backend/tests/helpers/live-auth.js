@@ -7,14 +7,68 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { createRequire } from 'node:module';
 import { randomBytes, randomUUID } from 'node:crypto';
-import dotenv from 'dotenv';
 import mysql from 'mysql2/promise';
 import jwt from 'jsonwebtoken';
+import { resolveIsolatedTestDbConfig, assertApprovedDisposableTargetProof, buildSanitizedChildEnv, envFileSnapshotHash, toMysqlConnectionOptions } from '../../src/test-db-env.js';
+import { defaultIntegrationStateDirectory, ensureRestrictedIntegrationDirectory, writeRestrictedIntegrationFile } from './integration-acl.js';
 
 export const integrationEnabled = process.env.CHATZY_INTEGRATION === '1';
 export const backendDirectory = fileURLToPath(new URL('../..', import.meta.url));
 const frontendRequire = createRequire(new URL('../../../frontend/package.json', import.meta.url));
 export const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+export const DEFAULT_INTEGRATION_LIMITS = Object.freeze({
+  workloadQueries: 180,
+  cleanupQueries: 80,
+  campaignQueries: 1600,
+  poolConnectionLimit: 8,
+  sqlTimeoutMs: 45000
+});
+
+const CAMPAIGN_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
+
+function readCounterState(filePath, key, { expectedCampaignId = null } = {}) {
+  let raw;
+  try {
+    raw = fs.readFileSync(filePath, 'utf8');
+  } catch (error) {
+    if (error?.code === 'ENOENT') {
+      return { exists: false, value: 0, parsed: null };
+    }
+    const readError = new Error('Integration SQL accounting file could not be read.');
+    readError.code = 'INTEGRATION_ACCOUNTING_CORRUPTED';
+    throw readError;
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    const parseError = new Error('Integration SQL accounting file is corrupted.');
+    parseError.code = 'INTEGRATION_ACCOUNTING_CORRUPTED';
+    throw parseError;
+  }
+  if (!parsed || typeof parsed !== 'object' || !Number.isInteger(parsed[key]) || parsed[key] < 0) {
+    const invalidError = new Error('Integration SQL accounting state is invalid.');
+    invalidError.code = 'INTEGRATION_ACCOUNTING_CORRUPTED';
+    throw invalidError;
+  }
+  if (expectedCampaignId !== null && parsed.campaignId !== undefined && parsed.campaignId !== expectedCampaignId) {
+    const mismatchError = new Error('Integration SQL campaign ledger identity mismatch.');
+    mismatchError.code = 'INTEGRATION_ACCOUNTING_CORRUPTED';
+    throw mismatchError;
+  }
+  return { exists: true, value: parsed[key], parsed };
+}
+
+function boundedIntegrationCap(value, fallback, maxAllowed) {
+  if (value === undefined) return fallback;
+  if (!Number.isInteger(value) || value < 1 || value > maxAllowed) {
+    const error = new Error('Integration budget configuration is invalid.');
+    error.code = 'INTEGRATION_CONFIGURATION_INVALID';
+    throw error;
+  }
+  return value;
+}
 
 export async function freePort() {
   const server = net.createServer();
@@ -25,19 +79,31 @@ export async function freePort() {
 }
 
 export async function liveAuth(options = {}) {
-  if (!integrationEnabled) throw new Error('Set CHATZY_INTEGRATION=1 to authorize isolated database fixtures.');
-  if (fs.readdirSync(os.tmpdir()).some(name => /^chatzy-auth-fixtures-[a-f0-9-]+\.json$/.test(name))) {
+  const isEnabled = options.integrationEnabled ?? integrationEnabled;
+  if (!isEnabled) throw new Error('Set CHATZY_INTEGRATION=1 to authorize isolated database fixtures.');
+  const env = options.env || process.env;
+  const dir = options.backendDirectory || backendDirectory;
+  const aclDirState = ensureRestrictedIntegrationDirectory(
+    options.manifestDirectory || defaultIntegrationStateDirectory(),
+    { env, backendDirectory: dir }
+  );
+  const manifestDirectory = aclDirState.path;
+  if (fs.readdirSync(manifestDirectory).some(name => /^chatzy-auth-fixtures-[a-f0-9-]+\.json$/.test(name))) {
     throw new Error('A previous synthetic-fixture cleanup manifest remains; recover its exact records before another live run.');
   }
-  const envPath = path.join(backendDirectory, '.env');
-  const envBefore = fs.readFileSync(envPath);
-  const local = dotenv.parse(envBefore);
-  if (local.DB_NAME !== 'chatzy' || local.DB_SSL !== 'true' || !local.DB_PASSWORD || /^(your-|replace-)/i.test(local.DB_PASSWORD)) {
-    throw new Error('Integration requires configured TLS credentials for the dedicated chatzy database.');
-  }
+  const resolveDb = options.resolveIsolatedDb || resolveIsolatedTestDbConfig;
+  const isolated = resolveDb({
+    env,
+    backendDirectory: dir,
+    ...(options.protectedFiles ? { protectedFiles: options.protectedFiles } : {})
+  });
+  assertApprovedDisposableTargetProof(isolated.targetProof, isolated.db);
+  const envPath = path.join(dir, '.env');
+  const envHashBefore = envFileSnapshotHash(envPath);
   const runId = randomUUID();
   const domain = `auth-${runId}.test`;
-  const port = await freePort();
+  const nextFreePort = options.freePort || freePort;
+  const port = await nextFreePort();
   const origin = options.origin || 'http://localhost:5174';
   const jwtSecret = randomBytes(32).toString('hex');
   const otpHmacKey = randomBytes(32).toString('hex');
@@ -45,27 +111,191 @@ export async function liveAuth(options = {}) {
   const ownedUsers = new Map();
   const ownedSessions = new Map();
   const openSockets = new Set();
-  const manifestPath = path.join(os.tmpdir(), `chatzy-auth-fixtures-${runId}.json`);
+  const manifestPath = path.join(manifestDirectory, `chatzy-auth-fixtures-${runId}.json`);
   const codes = new Map();
   const serverErrors = [];
+  const mysqlLib = options.mysql || mysql;
+  const spawnFn = options.spawn || spawn;
+  const workloadLimit = boundedIntegrationCap(options.workloadLimit, DEFAULT_INTEGRATION_LIMITS.workloadQueries, 500);
+  const cleanupLimit = boundedIntegrationCap(options.cleanupLimit, DEFAULT_INTEGRATION_LIMITS.cleanupQueries, 200);
+  const campaignLimit = boundedIntegrationCap(options.campaignLimit, DEFAULT_INTEGRATION_LIMITS.campaignQueries, 3000);
+  const poolConnectionLimit = boundedIntegrationCap(options.poolConnectionLimit, DEFAULT_INTEGRATION_LIMITS.poolConnectionLimit, 8);
+  const rawCampaignId = options.campaignId ?? env.CHATZY_INTEGRATION_CAMPAIGN_ID;
+  if (rawCampaignId === undefined || rawCampaignId === null || rawCampaignId === '') {
+    const error = new Error('Set CHATZY_INTEGRATION_CAMPAIGN_ID to enforce cumulative SQL budgeting across integration tests.');
+    error.code = 'INTEGRATION_CAMPAIGN_REQUIRED';
+    throw error;
+  }
+  if (typeof rawCampaignId !== 'string' || !CAMPAIGN_ID_PATTERN.test(rawCampaignId)) {
+    const error = new Error('Invalid CHATZY_INTEGRATION_CAMPAIGN_ID; use 1-64 alphanumeric, hyphen, or underscore characters.');
+    error.code = 'INTEGRATION_CONFIGURATION_INVALID';
+    throw error;
+  }
+  const campaignId = rawCampaignId;
+  const ledgerPath = options.ledgerPath || path.join(manifestDirectory, `chatzy-integration-ledger-${campaignId}.json`);
+  if (typeof ledgerPath !== 'string' || !ledgerPath.trim()) {
+    const error = new Error('Invalid integration campaign ledger path.');
+    error.code = 'INTEGRATION_CONFIGURATION_INVALID';
+    throw error;
+  }
+  if (options.ledgerPath) {
+    const resolvedDir = fs.realpathSync(manifestDirectory);
+    const parentReal = fs.existsSync(path.dirname(ledgerPath)) ? fs.realpathSync(path.dirname(ledgerPath)) : path.resolve(path.dirname(ledgerPath));
+    if (parentReal !== resolvedDir) {
+      const error = new Error('Integration campaign ledger path must remain within manifestDirectory.');
+      error.code = 'INTEGRATION_CONFIGURATION_INVALID';
+      throw error;
+    }
+  }
+  const meterPath = path.join(manifestDirectory, `chatzy-auth-meter-${runId}.json`);
+  const parentMeterPath = path.join(manifestDirectory, `chatzy-auth-parent-meter-${runId}.json`);
+  const initialLedger = readCounterState(ledgerPath, 'totalQueries', { expectedCampaignId: campaignId });
+  if (initialLedger.value >= campaignLimit) {
+    const error = new Error('Integration campaign SQL budget already exhausted.');
+    error.code = 'INTEGRATION_CAMPAIGN_BUDGET_EXCEEDED';
+    throw error;
+  }
   let db;
   let child;
   let listenHost;
   let cleaned = false;
+  let inCleanup = false;
+  let ledgerRecorded = false;
+  let parentMeterVerified = false;
+  let manifestVerified = false;
+  let parentWorkloadQueries = 0;
+  let cleanupQueries = 0;
   let setupStage = 'TLS fixture connection';
+  function saveParentMeter() {
+    if (fs.existsSync(parentMeterPath) || parentWorkloadQueries > 0) {
+      writeRestrictedIntegrationFile(
+        parentMeterPath,
+        JSON.stringify({ parentQueries: parentWorkloadQueries }),
+        { verify: !parentMeterVerified }
+      );
+      parentMeterVerified = true;
+    }
+  }
   function saveManifest() {
-    fs.writeFileSync(manifestPath, JSON.stringify({ database: 'chatzy', runId, domain, emails: [...owned], users: [...ownedUsers].map(([id, email]) => ({ id, email })), sessions: [...ownedSessions].map(([id, userId]) => ({ id, userId })) }), { mode: 0o600 });
+    writeRestrictedIntegrationFile(
+      manifestPath,
+      JSON.stringify({ database: 'chatzy', runId, domain, emails: [...owned], users: [...ownedUsers].map(([id, email]) => ({ id, email })), sessions: [...ownedSessions].map(([id, userId]) => ({ id, userId })) }),
+      { verify: !manifestVerified }
+    );
+    manifestVerified = true;
+  }
+  function currentServerQueries() {
+    return readCounterState(meterPath, 'serverQueries').value;
+  }
+  function readCampaignPriorTotal() {
+    return readCounterState(ledgerPath, 'totalQueries', { expectedCampaignId: campaignId }).value;
+  }
+  function recordCampaignLedger() {
+    if (ledgerRecorded) return;
+    const statsSnapshot = currentStats();
+    const prior = readCounterState(ledgerPath, 'totalQueries', { expectedCampaignId: campaignId });
+    const priorWorkload = Number.isInteger(prior.parsed?.workloadQueries) && prior.parsed.workloadQueries >= 0 ? prior.parsed.workloadQueries : 0;
+    const priorCleanup = Number.isInteger(prior.parsed?.cleanupQueries) && prior.parsed.cleanupQueries >= 0 ? prior.parsed.cleanupQueries : 0;
+    const priorRuns = Number.isInteger(prior.parsed?.runs) && prior.parsed.runs >= 0 ? prior.parsed.runs : 0;
+    writeRestrictedIntegrationFile(ledgerPath, JSON.stringify({
+      campaignId,
+      campaignLimit,
+      totalQueries: prior.value + statsSnapshot.totalQueries,
+      workloadQueries: priorWorkload + statsSnapshot.workloadQueries,
+      cleanupQueries: priorCleanup + statsSnapshot.cleanupQueries,
+      runs: priorRuns + 1
+    }), { verify: true });
+    ledgerRecorded = true;
+  }
+  function currentStats() {
+    const serverWorkloadQueries = currentServerQueries();
+    const workloadQueries = parentWorkloadQueries + serverWorkloadQueries;
+    return {
+      runId,
+      campaignId,
+      parentWorkloadQueries,
+      serverWorkloadQueries,
+      workloadQueries,
+      cleanupQueries,
+      totalQueries: workloadQueries + cleanupQueries,
+      limits: {
+        workloadQueries: workloadLimit,
+        cleanupQueries: cleanupLimit,
+        campaignQueries: campaignLimit,
+        poolConnectionLimit
+      },
+      campaignQueriesPrior: initialLedger.value,
+      campaignQueriesCumulative: readCampaignPriorTotal()
+    };
+  }
+  function checkAndCountDbSql() {
+    if (inCleanup) {
+      if (cleanupQueries >= cleanupLimit) {
+        const error = new Error('Integration cleanup SQL budget exceeded.');
+        error.code = 'INTEGRATION_CLEANUP_BUDGET_EXCEEDED';
+        throw error;
+      }
+      cleanupQueries++;
+      return;
+    }
+    const serverQueries = currentServerQueries();
+    if (parentWorkloadQueries + serverQueries >= workloadLimit) {
+      const error = new Error('Integration SQL workload budget exceeded.');
+      error.code = 'INTEGRATION_SQL_BUDGET_EXCEEDED';
+      throw error;
+    }
+    const campaignPrior = readCampaignPriorTotal();
+    if (campaignPrior + parentWorkloadQueries + serverQueries >= campaignLimit) {
+      const error = new Error('Integration campaign SQL budget exceeded.');
+      error.code = 'INTEGRATION_CAMPAIGN_BUDGET_EXCEEDED';
+      throw error;
+    }
+    parentWorkloadQueries++;
+    saveParentMeter();
   }
   try {
-    db = await mysql.createConnection({ host: local.DB_HOST.trim(), port: Number(local.DB_PORT || 4000), user: local.DB_USER.trim(), password: local.DB_PASSWORD.trim(), database: 'chatzy', ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true, verifyIdentity: true }, connectTimeout: 30000 });
+    db = await mysqlLib.createConnection(toMysqlConnectionOptions(isolated.db, { connectTimeout: 30000 }));
     if (!db.connection.stream.encrypted || !db.connection.stream.authorized) throw new Error('TLS verification failed.');
-    const execute = db.execute.bind(db);
-    db.execute = async (sql, values) => {
-      try { return await execute({ sql, timeout: 45000 }, values); }
-      catch (error) { throw new Error('Isolated fixture SQL failed: ' + (/^[A-Z0-9_]+$/.test(error.code || '') ? error.code : 'DATABASE_ERROR')); }
-    };
+    for (const method of ['execute', 'query']) {
+      if (typeof db[method] !== 'function') continue;
+      const baseMethod = db[method].bind(db);
+      db[method] = async (sql, values) => {
+        checkAndCountDbSql();
+        try { return await baseMethod({ sql, timeout: DEFAULT_INTEGRATION_LIMITS.sqlTimeoutMs }, values); }
+        catch (error) {
+          if (error?.code && /^INTEGRATION_/.test(error.code)) throw error;
+          throw new Error('Isolated fixture SQL failed: ' + (/^[A-Z0-9_]+$/.test(error.code || '') ? error.code : 'DATABASE_ERROR'));
+        }
+      };
+    }
     setupStage = 'isolated backend startup';
-    child = spawn(process.execPath, ['src/server.js'], { cwd: backendDirectory, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...local, PORT: String(port), HOST: '127.0.0.1', NODE_ENV: options.nodeEnv || 'development', TRUST_PROXY_HOPS: '0', COOKIE_SAMESITE: 'lax', WEB_ORIGINS: origin, ALLOWED_COLLEGE_DOMAINS: domain, DEV_PRINT_OTP: 'true', RESEND_API_KEY: '', EMAIL_FROM: '', JWT_SECRET: jwtSecret, OTP_HMAC_KEY: otpHmacKey } });
+    writeRestrictedIntegrationFile(parentMeterPath, JSON.stringify({ parentQueries: parentWorkloadQueries }), { verify: true });
+    parentMeterVerified = true;
+    const childEnv = buildSanitizedChildEnv(env, isolated, {
+      PORT: String(port),
+      HOST: '127.0.0.1',
+      NODE_ENV: options.nodeEnv || 'development',
+      TRUST_PROXY_HOPS: '0',
+      COOKIE_SAMESITE: 'lax',
+      WEB_ORIGINS: origin,
+      ALLOWED_COLLEGE_DOMAINS: domain,
+      DEV_PRINT_OTP: 'true',
+      RESEND_API_KEY: '',
+      EMAIL_FROM: '',
+      JWT_SECRET: jwtSecret,
+      OTP_HMAC_KEY: otpHmacKey,
+      MATCHMAKING_ENABLED: 'false',
+      SAFETY_ADMIN_USER_IDS: '',
+      MATCHMAKING_DEPLOYMENT_ID: '',
+      CHATZY_INTEGRATION: '1',
+      CHATZY_INTEGRATION_SQL_LIMIT: String(workloadLimit),
+      CHATZY_INTEGRATION_POOL_LIMIT: String(poolConnectionLimit),
+      CHATZY_INTEGRATION_METER_PATH: meterPath,
+      CHATZY_INTEGRATION_PARENT_METER_PATH: parentMeterPath,
+      CHATZY_INTEGRATION_LEDGER_PATH: ledgerPath,
+      CHATZY_INTEGRATION_CAMPAIGN_LIMIT: String(campaignLimit)
+    });
+    child = spawnFn(process.execPath, ['--import', './tests/helpers/integration-sql-meter.js', 'src/server.js'], { cwd: dir, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: childEnv });
     createInterface({ input: child.stdout }).on('line', line => {
       const listener = /^chatZy API listening at http:\/\/([^:]+):\d+$/.exec(line);
       if (listener) listenHost = listener[1];
@@ -127,9 +357,13 @@ export async function liveAuth(options = {}) {
     async function cleanup() {
       if (cleaned) return;
       cleaned = true;
+      inCleanup = true;
       for (const socket of openSockets) socket.disconnect();
-      if (child.exitCode === null) child.kill();
-      await Promise.race([new Promise(resolve => child.once('exit', resolve)), pause(1000)]);
+      if (child.exitCode === null) {
+        const exited = new Promise(resolve => child.once('exit', resolve));
+        child.kill();
+        if (child.exitCode === null) await Promise.race([exited, pause(2000)]);
+      }
       try {
         let remaining = 0;
         for (const email of owned) {
@@ -150,20 +384,62 @@ export async function liveAuth(options = {}) {
         for (const [id, userId] of ownedSessions) {
           const [rows] = await db.execute('SELECT id FROM auth_sessions WHERE id=? AND user_id=?', [id, userId]); remaining += rows.length;
         }
-        const envPreserved = fs.readFileSync(envPath).equals(envBefore);
-        console.info(JSON.stringify({ integrationCleanup: { runId, exactSyntheticAccountsTracked: owned.size, exactSessionsTracked: ownedSessions.size, remainingRecords: remaining, originalEnvironmentFilePreserved: envPreserved } }));
+        recordCampaignLedger();
+        const finalStats = currentStats();
+        const envPreserved = envFileSnapshotHash(envPath) === envHashBefore;
+        console.info(JSON.stringify({
+          integrationCleanup: {
+            runId,
+            campaignId,
+            exactSyntheticAccountsTracked: owned.size,
+            exactSessionsTracked: ownedSessions.size,
+            remainingRecords: remaining,
+            originalEnvironmentFilePreserved: envPreserved,
+            parentWorkloadQueries: finalStats.parentWorkloadQueries,
+            serverWorkloadQueries: finalStats.serverWorkloadQueries,
+            workloadQueries: finalStats.workloadQueries,
+            cleanupQueries: finalStats.cleanupQueries,
+            totalQueries: finalStats.totalQueries,
+            campaignQueriesTotal: finalStats.campaignQueriesCumulative,
+            limits: finalStats.limits
+          }
+        }));
         if (remaining || !envPreserved) throw new Error('Integration cleanup or environment preservation failed.');
         if (fs.existsSync(manifestPath)) fs.unlinkSync(manifestPath);
-      } catch {
-        console.error(JSON.stringify({ integrationCleanupIncomplete: true, runId, exactFixtureManifest: manifestPath }));
+      } catch (error) {
+        let accountingFailed = false;
+        try {
+          if (!ledgerRecorded) recordCampaignLedger();
+        } catch {
+          accountingFailed = true;
+        }
+        console.error(JSON.stringify({ integrationCleanupIncomplete: true, accountingFailed, runId, campaignId, exactFixtureManifest: manifestPath }));
+        if (error?.code === 'INTEGRATION_ACCOUNTING_CORRUPTED') throw error;
         throw new Error('Fixture cleanup is incomplete; recover only the exact identifiers in the retained manifest.');
-      } finally { await db.end().catch(() => {}); }
+      } finally {
+        await db.end().catch(() => {});
+        try { if (fs.existsSync(meterPath)) fs.unlinkSync(meterPath); } catch {}
+        try { if (fs.existsSync(parentMeterPath)) fs.unlinkSync(parentMeterPath); } catch {}
+      }
     }
-    return { db, base, origin, domain, runId, listenHost, jwtSecret, otpHmacKey, account, requireOwned, request, code, socket, sessionFixture, cleanup, serverErrors, codes };
+    return { db, base, origin, domain, runId, campaignId, listenHost, jwtSecret, otpHmacKey, account, requireOwned, request, code, socket, sessionFixture, cleanup, serverErrors, codes, stats: currentStats };
   } catch (error) {
-    if (child && child.exitCode === null) child.kill();
+    if (child && child.exitCode === null) {
+      const exited = new Promise(resolve => child.once('exit', resolve));
+      child.kill();
+      if (child.exitCode === null) await Promise.race([exited, pause(500)]);
+    }
+    try {
+      if (!ledgerRecorded && (parentWorkloadQueries > 0 || currentServerQueries() > 0)) {
+        recordCampaignLedger();
+      }
+    } catch {}
     if (db) await db.end().catch(() => {});
-    const code = /^[A-Z0-9_]+$/.test(error.code || '') ? error.code : 'SETUP_FAILED';
-    throw new Error(`Live integration setup failed at ${setupStage}: ${code}; credentials suppressed.`);
+    try { if (fs.existsSync(meterPath)) fs.unlinkSync(meterPath); } catch {}
+    try { if (fs.existsSync(parentMeterPath)) fs.unlinkSync(parentMeterPath); } catch {}
+    const code = /^[A-Z][A-Z0-9_]{0,63}$/.test(error?.code || '') ? error.code : 'SETUP_FAILED';
+    const wrapped = new Error(`Live integration setup failed at ${setupStage}: ${code}; credentials suppressed.`);
+    wrapped.code = code;
+    throw wrapped;
   }
 }

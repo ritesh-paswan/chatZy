@@ -5,65 +5,97 @@ import { createHash, randomUUID } from 'node:crypto';
 import mysql from 'mysql2/promise';
 import { FoundationError } from './validation.js';
 import { TABLES, verifyTable } from './schema.js';
+import { assertApprovedDisposableTargetProof, toMysqlConnectionOptions } from '../test-db-env.js';
 
-export function assertNoFixtureRecovery() {
-  if (fs.readdirSync(os.tmpdir()).some(name => /^chatzy-.*fixtures.*\.json$/i.test(name))) throw new FoundationError('FIXTURE_RECOVERY_REQUIRED', 500);
+export const PHASE0_REQUIRED_TABLES = Object.freeze({
+  users: {
+    columns: ['id', 'email', 'display_name', 'college_domain', 'email_verified', 'adult_attested', 'status', 'created_at'],
+    types: ['char(36)', 'varchar(254)', 'varchar(60)', 'varchar(253)', 'tinyint(1)', 'tinyint(1)', 'varchar(20)', 'timestamp']
+  },
+  verification_otps: {
+    columns: ['email', 'display_name', 'otp_hash', 'expires_at', 'attempts', 'sent_count', 'sent_window_started_at', 'last_sent_at'],
+    types: ['varchar(254)', 'varchar(60)', 'char(64)', 'bigint', 'int', 'int', 'bigint', 'bigint']
+  },
+  auth_sessions: {
+    columns: ['id', 'user_id', 'created_at', 'expires_at', 'revoked_at'],
+    types: ['char(36)', 'char(36)', 'bigint', 'bigint', 'bigint']
+  }
+});
+
+export function assertNoFixtureRecovery(directory = os.tmpdir()) {
+  if (fs.readdirSync(directory).some(name => /^chatzy-.*fixtures.*\.json$/i.test(name))) throw new FoundationError('FIXTURE_RECOVERY_REQUIRED', 500);
 }
-export async function verifiedConnection(db) {
-  if (db.database !== 'chatzy' || !db.ssl?.rejectUnauthorized || !db.ssl?.verifyIdentity || !db.ssl?.minVersion) throw new FoundationError('PREFLIGHT_TARGET_OR_TLS_INVALID', 500);
-  const connection = await mysql.createConnection({ ...db, connectTimeout: 30000 });
+export async function verifiedConnection(db, { targetProof } = {}) {
+  if (db?.database !== 'chatzy' || !db.ssl?.rejectUnauthorized || !db.ssl?.verifyIdentity || !db.ssl?.minVersion) throw new FoundationError('PREFLIGHT_TARGET_OR_TLS_INVALID', 500);
+  assertApprovedDisposableTargetProof(targetProof, db);
+  const connection = await mysql.createConnection(toMysqlConnectionOptions(db, { connectTimeout: 30000 }));
   try {
-    if (!connection.connection.stream.encrypted || !connection.connection.stream.authorized) throw new FoundationError('TLS_NOT_VERIFIED', 500);
+    const stream = connection?.connection?.stream;
+    if (stream?.encrypted !== true || stream?.authorized !== true) throw new FoundationError('TLS_NOT_VERIFIED', 500);
     const [[identity]] = await connection.query({ sql: 'SELECT DATABASE() AS database_name,VERSION() AS engine_version,@@version_comment AS engine_comment', timeout: 15000 });
     if (identity.database_name !== 'chatzy' || !/TiDB/i.test(identity.engine_version + ' ' + identity.engine_comment)) throw new FoundationError('PREFLIGHT_ENGINE_UNSUPPORTED', 500);
     const [mode] = await connection.query("SHOW VARIABLES LIKE 'tidb_txn_mode'");
     if (mode[0]?.Value !== 'pessimistic') throw new FoundationError('PREFLIGHT_PESSIMISTIC_MODE_REQUIRED', 500);
     const [collation] = await connection.query("SHOW COLLATION LIKE 'ascii_bin'");
     if (!collation.length) throw new FoundationError('PREFLIGHT_COLLATION_UNSUPPORTED', 500);
-    return { connection, identity, tlsProtocol: connection.connection.stream.getProtocol() };
-  } catch (error) { connection.destroy(); throw error; }
+    return { connection, identity, tlsProtocol: typeof stream.getProtocol === 'function' ? stream.getProtocol() : null };
+  } catch (error) { connection?.destroy?.(); throw error; }
 }
-export async function inspectDatabase(connection) {
+export async function inspectLegacyTables(connection, tableNames = ['users', 'verification_otps', 'auth_sessions'], { missingCode = 'LEGACY_SCHEMA_MISSING', requireEmpty = false } = {}) {
   const [rows] = await connection.query('SHOW TABLES');
   const names = rows.map(row => Object.values(row)[0]);
   const legacy = {};
-  const required = {
-    users: ['id', 'email', 'display_name', 'college_domain', 'email_verified', 'adult_attested', 'status', 'created_at'],
-    verification_otps: ['email', 'display_name', 'otp_hash', 'expires_at', 'attempts', 'sent_count', 'sent_window_started_at', 'last_sent_at'],
-    auth_sessions: ['id', 'user_id', 'created_at', 'expires_at', 'revoked_at']
-  };
-  for (const [name, fields] of Object.entries(required)) {
-    if (!names.includes(name)) throw new FoundationError('LEGACY_SCHEMA_MISSING', 500);
+  for (const name of tableNames) {
+    const spec = PHASE0_REQUIRED_TABLES[name];
+    if (!spec) throw new FoundationError('MIGRATION_TABLE_INVALID', 500);
+    if (!names.includes(name)) throw new FoundationError(missingCode, 500);
     const [columns] = await connection.query('SHOW COLUMNS FROM `' + name + '`');
-    if (columns.map(row => row.Field).join() !== fields.join()) throw new FoundationError('LEGACY_SCHEMA_CONFLICT', 500);
-    const expectedTypes = {
-      users: ['char(36)', 'varchar(254)', 'varchar(60)', 'varchar(253)', 'tinyint(1)', 'tinyint(1)', 'varchar(20)', 'timestamp'],
-      verification_otps: ['varchar(254)', 'varchar(60)', 'char(64)', 'bigint', 'int', 'int', 'bigint', 'bigint'],
-      auth_sessions: ['char(36)', 'char(36)', 'bigint', 'bigint', 'bigint']
-    };
-    if (columns.some((column, index) => column.Type.toLowerCase() !== expectedTypes[name][index] || column.Null !== (column.Field === 'revoked_at' ? 'YES' : 'NO')) || columns[0].Key !== 'PRI') throw new FoundationError('LEGACY_SCHEMA_TYPE_CONFLICT', 500);
+    if (columns.map(row => row.Field).join() !== spec.columns.join()) throw new FoundationError('LEGACY_SCHEMA_CONFLICT', 500);
+    if (columns.some((column, index) => column.Type.toLowerCase() !== spec.types[index] || column.Null !== (column.Field === 'revoked_at' ? 'YES' : 'NO')) || columns[0].Key !== 'PRI') throw new FoundationError('LEGACY_SCHEMA_TYPE_CONFLICT', 500);
     const [indexes] = await connection.query('SHOW INDEX FROM `' + name + '`');
     const indexed = field => indexes.some(row => row.Column_name === field);
     if (name === 'users' && (!indexes.some(row => row.Column_name === 'email' && Number(row.Non_unique) === 0) || !indexed('college_domain')) || name === 'verification_otps' && !indexed('expires_at') || name === 'auth_sessions' && (!indexed('user_id') || !indexed('expires_at'))) throw new FoundationError('LEGACY_SCHEMA_INDEX_CONFLICT', 500);
     const [[ddl]] = await connection.query('SHOW CREATE TABLE `' + name + '`');
-    const [[count]] = await connection.query('SELECT COUNT(*) AS n FROM `' + name + '`');
-    legacy[name] = { ddlHash: createHash('sha256').update(ddl['Create Table']).digest('hex'), count: Number(count.n) };
+    const [[existsRow]] = await connection.query('SELECT EXISTS(SELECT 1 FROM `' + name + '` LIMIT 1) AS has_rows');
+    const hasRows = Number(existsRow?.has_rows);
+    if (![0, 1].includes(hasRows)) throw new FoundationError('LEGACY_SCHEMA_CONFLICT', 500);
+    if (requireEmpty && hasRows !== 0) throw new FoundationError('FIXTURE_TARGET_NOT_EMPTY', 503);
+    legacy[name] = { ddlHash: createHash('sha256').update(ddl['Create Table']).digest('hex'), hasRows: hasRows === 1 };
   }
+  return { names, legacy };
+}
+
+export async function verifyEmptyTables(connection, tableNames) {
+  const [rows] = await connection.query('SHOW TABLES');
+  const present = rows.map(row => Object.values(row)[0]).filter(name => tableNames.includes(name));
+  if (!present.length) return { checked: [] };
+  const sql = present.map(name => "SELECT '" + name + "' AS name,EXISTS(SELECT 1 FROM `" + name + "` LIMIT 1) AS has_rows").join(' UNION ALL ');
+  const [resultRows] = await connection.query({ sql, timeout: 15000 });
+  if (!Array.isArray(resultRows) || resultRows.length !== present.length || new Set(resultRows.map(r => r?.name)).size !== present.length || resultRows.some(r => !present.includes(r?.name) || ![0, 1].includes(Number(r?.has_rows)))) {
+    throw new FoundationError('FIXTURE_TARGET_NOT_EMPTY', 503);
+  }
+  if (resultRows.some(r => Number(r.has_rows) !== 0)) throw new FoundationError('FIXTURE_TARGET_NOT_EMPTY', 503);
+  return { checked: present };
+}
+
+export async function inspectDatabase(connection, { requireEmpty = false } = {}) {
+  const { names, legacy } = await inspectLegacyTables(connection, ['users', 'verification_otps', 'auth_sessions'], { requireEmpty });
   const existing = [];
   for (const name of Object.keys(TABLES)) if (names.includes(name)) existing.push(await verifyTable(connection, name));
   return { legacy, existing };
 }
 
 // Only exact, pre-manifested synthetic users/sessions are written. No DDL is used for probing.
-export async function verifyLocking(db) {
-  assertNoFixtureRecovery();
+export async function verifyLocking(db, { targetProof, manifestDirectory = os.tmpdir() } = {}) {
+  assertApprovedDisposableTargetProof(targetProof, db);
+  assertNoFixtureRecovery(manifestDirectory);
   const runId = randomUUID(), domain = `foundation-${runId}.test`;
   const users = [0, 1].map(index => ({ id: randomUUID(), email: `probe${index}@${domain}`, sessionId: randomUUID() })).sort((a, b) => a.id.localeCompare(b.id));
-  const manifest = path.join(os.tmpdir(), `chatzy-foundation-fixtures-${runId}.json`);
+  const manifest = path.join(manifestDirectory, `chatzy-foundation-fixtures-${runId}.json`);
   fs.writeFileSync(manifest, JSON.stringify({ database: 'chatzy', runId, domain, users, matches: [], reports: [], blocks: [] }), { mode: 0o600, flag: 'wx' });
   let first, second, created = false, settled = false, cleaned = false;
   try {
-    first = (await verifiedConnection(db)).connection; second = (await verifiedConnection(db)).connection;
+    first = (await verifiedConnection(db, { targetProof })).connection; second = (await verifiedConnection(db, { targetProof })).connection;
     const execute = (conn, sql, values = []) => conn.execute({ sql, timeout: 15000 }, values);
     await first.query('BEGIN PESSIMISTIC');
     for (const user of users) {

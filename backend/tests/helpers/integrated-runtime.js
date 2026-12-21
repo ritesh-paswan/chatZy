@@ -159,6 +159,11 @@ export function createIntegratedPool({
       const mapName = cntMatch[1] === 'verification_otps' ? 'otps' : cntMatch[1] === 'auth_sessions' ? 'sessions' : 'users';
       return [[{ n: f.data[mapName].size }], []];
     }
+    const existsMatch = /^SELECT EXISTS\(SELECT 1 FROM `([^`]+)` LIMIT 1\) AS has_rows$/.exec(clean);
+    if (existsMatch) {
+      const mapName = existsMatch[1] === 'verification_otps' ? 'otps' : existsMatch[1] === 'auth_sessions' ? 'sessions' : 'users';
+      return [[{ has_rows: f.data[mapName].size > 0 ? 1 : 0 }], []];
+    }
     if (clean.includes('FROM INFORMATION_SCHEMA.COLUMNS')) {
       const table = values[0];
       const expected = TABLES[table];

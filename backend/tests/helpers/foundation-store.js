@@ -62,8 +62,8 @@ export function foundationStore(options = {}) {
         else if (sql.startsWith('SELECT r.*,m.')) { const report = data.reports.get(values[0]), m = report && data.matches.get(report.match_id); rows = m?.deployment_id === values[1] ? [{ ...copy(report), user_a_id: m.user_a_id, user_b_id: m.user_b_id, creation_key: m.creation_key, server_epoch: m.server_epoch }] : []; }
         else if (sql.startsWith('SELECT r.* FROM user_reports')) {
           rows = [...data.reports.values()].filter(row => data.matches.get(row.match_id)?.deployment_id === values[0]); let index = 1;
-          if (sql.includes("r.status IN ('OPEN','REVIEWING')")) rows = rows.filter(row => ['OPEN','REVIEWING'].includes(row.status) && row.created_at <= values[index++]);
-          else if (sql.includes('r.status=?')) rows = rows.filter(row => row.status === values[index++]);
+          if (sql.includes("r.status IN ('OPEN','REVIEWING')")) { const cutoff = values[index++]; rows = rows.filter(row => ['OPEN','REVIEWING'].includes(row.status) && row.created_at <= cutoff); }
+          else if (sql.includes('r.status=?')) { const status = values[index++]; rows = rows.filter(row => row.status === status); }
           if (sql.includes('(r.created_at>?')) { const createdAt = values[index], id = values[index + 2]; rows = rows.filter(row => row.created_at > createdAt || row.created_at === createdAt && row.id > id); }
           rows = rows.sort((a,b) => a.created_at - b.created_at || a.id.localeCompare(b.id)).slice(0, values.at(-1)).map(copy);
         } else if (sql.startsWith('SELECT r.id FROM user_reports')) rows = [...data.reports.values()].filter(row => data.matches.get(row.match_id)?.deployment_id === values[0] && ['RESOLVED','DISMISSED'].includes(row.status) && row.created_at <= values[1]).sort((a,b) => a.id.localeCompare(b.id)).slice(0,values[2]).map(row => ({ id: row.id }));

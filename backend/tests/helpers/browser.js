@@ -80,8 +80,8 @@ export async function authBrowser(h) {
     async function openAuthentication() {
       // Preserve the existing auth assertions with the user's pre-existing dialog UI.
       // Exercise its actual entry control after navigation/refresh; no frontend edits.
-      await wait('Boolean(document.querySelector(".hero-join") || document.querySelector(".login-card"))');
-      await evaluate('if (!document.querySelector("[role=dialog]")) document.querySelector(".hero-join")?.click()');
+      await wait('Boolean(document.querySelector(".hero-join") || document.querySelector(".login-card") || document.querySelector(".matchmaking-account-card"))');
+      await evaluate('if (!document.querySelector("[role=dialog]") && !document.querySelector(".matchmaking-account-card")) document.querySelector(".hero-join")?.click()');
     }
     async function reload() {
       const eventStart = events.length;

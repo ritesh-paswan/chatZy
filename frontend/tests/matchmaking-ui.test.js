@@ -693,3 +693,35 @@ test('U9. Loopback controller + MatchmakingPanel actions and logout 200 / HTTP 5
   assert.equal(ctrl.getState().auth.status, 'anonymous');
   assert.equal(ctrl.getSocketCount(), 0);
 });
+
+test('U9. Gate 4 regression: App.jsx Phase 0 UI selectors align with integration auth-flow & browser helper', async () => {
+  const [appSrc, panelSrc, authFlowSrc, browserSrc] = await Promise.all([
+    fs.readFile(new URL('../src/App.jsx', import.meta.url), 'utf8'),
+    fs.readFile(new URL('../src/matchmaking/MatchmakingPanel.jsx', import.meta.url), 'utf8'),
+    fs.readFile(new URL('../../backend/tests/integration/auth-flow.test.js', import.meta.url), 'utf8'),
+    fs.readFile(new URL('../../backend/tests/helpers/browser.js', import.meta.url), 'utf8')
+  ]);
+
+  // Verify App.jsx exposes exact signed-in & disabled Phase 0 DOM structure asserted by integration suite.
+  assert.match(appSrc, /matchmaking-account-card/);
+  assert.match(appSrc, /You&apos;re connected\.|You're connected\./);
+  assert.match(appSrc, /className="socket-row"/);
+  assert.match(appSrc, /phase 0 · disabled/);
+  assert.match(appSrc, /matchmaking-signout-btn/);
+  assert.match(appSrc, /className="hero-join"/);
+  assert.match(appSrc, /id="displayName"/);
+  assert.match(appSrc, /id="verificationCode"/);
+  assert.match(panelSrc, /data-screen=\{descriptor\.screen\}/);
+
+  // Confirm stale pre-Unit-6.3 selectors are absent from auth-flow.test.js and updated selectors are present.
+  assert.equal(authFlowSrc.includes('.login-card h2'), false);
+  assert.equal(authFlowSrc.includes('.login-card .primary-button'), false);
+  assert.equal(authFlowSrc.includes(': connected'), false);
+  assert.match(authFlowSrc, /\.matchmaking-account-card h2/);
+  assert.match(authFlowSrc, /: phase 0 · disabled/);
+  assert.match(authFlowSrc, /dataset\.screen === "disabled"/);
+  assert.match(authFlowSrc, /\.matchmaking-account-card \.matchmaking-signout-btn/);
+
+  // Confirm browser helper handles already-authenticated reload (.matchmaking-account-card) cleanly.
+  assert.match(browserSrc, /\.matchmaking-account-card/);
+});

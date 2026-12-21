@@ -6,7 +6,8 @@ import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { observeDriverCommands } from './driver-observer.js';
 
 const driverCodes = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'ER_DUP_ENTRY', 'ER_WRONG_ARGUMENTS', 'ER_QUERY_INTERRUPTED', 'ER_ACCESS_DENIED_ERROR', 'ER_SERVER_SHUTDOWN', 'PROTOCOL_SEQUENCE_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'PROTOCOL_ENQUEUE_AFTER_QUIT', 'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR', 'ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'EPIPE', 'ENOTFOUND', 'EAI_AGAIN']);
-const logicalNames = new Set(['createPending', 'activate', 'markPublished', 'terminate', 'getMatch', 'block', 'report', 'review', 'listReports', 'currentEligibility', 'reciprocalBlock', 'reconcileCreation', 'reconcileSafety', 'staleCandidates', 'classifyInterrupted', 'retentionCandidates', 'escalationCandidates', 'purgeRetention', 'fixture_write', 'fixture_read', 'fixture_cleanup', 'warm_connection']);
+const logicalNames = new Set(['createPending', 'activate', 'markPublished', 'terminate', 'getMatch', 'block', 'report', 'review', 'listReports', 'currentEligibility', 'reciprocalBlock', 'reconcileCreation', 'reconcileSafety', 'staleCandidates', 'classifyInterrupted', 'retentionCandidates', 'escalationCandidates', 'purgeRetention', 'fixture_write', 'fixture_read', 'fixture_cleanup', 'fixture_verify', 'warm_connection']);
+const maintenanceNames = new Set(['reconcileCreation', 'reconcileSafety', 'fixture_cleanup', 'fixture_verify']);
 const publicCodes = new Set(['SERVICE_UNAVAILABLE', 'DB_OPERATION_TIMEOUT', 'WRITE_OUTCOME_UNKNOWN', 'OPERATION_ID_REUSED', 'UNAUTHORIZED_SESSION', 'ACCOUNT_INELIGIBLE', 'ADMIN_FORBIDDEN', 'MATCH_NOT_FOUND', 'RESOURCE_CHANGED', 'PUBLICATION_PROOF_REQUIRED', 'INVALID_PARTICIPANTS', 'ACCOUNT_ALREADY_PENDING_OR_ACTIVE', 'PAIR_BLOCKED', 'INVALID_STATE', 'INVALID_PAYLOAD', 'BLOCK_LIMIT_REACHED', 'BLOCK_NOT_PERMITTED', 'REPORT_NOT_PERMITTED', 'RATE_LIMIT_EXCEEDED', 'REPORT_NOT_FOUND', 'SELF_SUSPENSION_NOT_ALLOWED', 'REVIEW_CONFLICT', 'CURRENT_EPOCH_NOT_STALE', 'INVALID_MATCH_RECORD', 'INVALID_REPORT_RECORD', 'INVALID_DB_LANE', 'BUSY', 'DB_ADMISSION_TIMEOUT', 'NESTED_DB_LEASE', 'DB_CONNECTION_TIMEOUT', 'HARNESS_ADMISSION_CLOSED', 'FIXTURE_SETTLEMENT_REQUIRED', 'FIXTURE_WARMUP_FAILED']);
 const unknown = lease => ['UNKNOWN', 'COMMIT_RESPONSE_LOST'].includes(lease.settlement);
 const phases = new Set(['UNKNOWN_PHASE', 'REQUEST_ADMISSION', 'PHYSICAL_CONNECTION_ACQUISITION', 'LOGICAL_LEASE_ADMISSION', 'DATABASE_LEASE_ACQUISITION', 'TRANSACTION_BUDGET_CHECK', 'PRE_COMMIT_VALIDATION', 'ACTOR_AUTHORIZATION', 'PUBLICATION_PARTICIPATION', 'BEGIN', 'COMMIT', 'ROLLBACK', 'READ', 'INSERT', 'UPDATE', 'DELETE', 'LOCK_USER', 'LOCK_USER_FIRST', 'LOCK_USER_SUBSEQUENT', 'LOCK_SESSION', 'LOCK_MATCH', 'READ_REPORT', 'REPORT_QUOTA', 'REPORT_INSERT', 'CONNECTION_RELEASE', 'CONNECTION_DESTROY', 'SQL_CALL', 'WHOLE_CALL_WATCHDOG_FIRE', 'CONTROL_DISPOSAL_REQUEST', 'TRANSPORT_CLOSE_REQUEST', 'TRANSPORT_CLOSE_CONFIRMED', 'LEASE_SETTLEMENT_CONFIRMED', 'ADMISSION_PERMIT_RELEASE', 'COMMAND_PREPARE', 'COMMAND_EXECUTE', 'COMMAND_QUERY', 'COMMAND_QUIT', 'COMMAND_OTHER']);
@@ -216,8 +217,8 @@ export class FoundationTracker {
       : phase === 'INSERT' && /^INSERT INTO user_reports\b/.test(sql) ? 'REPORT_INSERT' : phase;
   }
   run(name, key, work, { maintenance = false } = {}) {
-    if (!logicalNames.has(name) || this.#records.length >= 512 || this.#flushing || this.#closing && !maintenance) return Promise.reject(new FoundationError('HARNESS_ADMISSION_CLOSED', 503));
-    const record = { label: name + '-' + (++this.#sequence), name, key: structuredClone(key), startedAt: this.now(), settled: false, outcome: 'PENDING', acquisitions: 0, leases: [], events: [], droppedObservations: 0, error: null };
+    if (!logicalNames.has(name) || this.#records.length >= 512 || this.#flushing || (this.#closing && !maintenance) || (maintenance && !maintenanceNames.has(name))) return Promise.reject(new FoundationError('HARNESS_ADMISSION_CLOSED', 503));
+    const record = { label: name + '-' + (++this.#sequence), name, maintenance: Boolean(maintenance), key: structuredClone(key), startedAt: this.now(), settled: false, outcome: 'PENDING', acquisitions: 0, leases: [], events: [], droppedObservations: 0, error: null };
     this.#records.push(record);
     const promise = this.#context.run(record, async () => {
       const request = this.start('REQUEST_ADMISSION', null);
@@ -276,7 +277,7 @@ export class FoundationTracker {
         if (phase === 'BEGIN') lease.transactionStartOffsetMs = this.now() - this.origin;
         let nativeCompleted = false;
         try {
-          beforeQuery(sql);
+          beforeQuery(sql, { values, operationName: record.name, maintenance: record.maintenance });
           if (phase === 'BEGIN') { lease.beginIssued = true; lease.settlement = 'UNKNOWN'; }
           if (['INSERT', 'UPDATE', 'DELETE'].includes(phase)) { lease.writeIssued = true; lease.settlement = 'UNKNOWN'; }
           if (phase === 'COMMIT') { lease.commitIssued = true; lease.settlement = 'COMMIT_RESPONSE_LOST'; }
@@ -309,6 +310,10 @@ export class FoundationTracker {
       const wrapped = { connection: connection.connection, execute: (sql, values) => perform('execute', sql, values), query: (sql, values) => perform('query', sql, values), release: () => close('release'), destroy: () => close('destroy') };
       this.#connections.set(wrapped, meta); return wrapped;
     } };
+  }
+  isCurrentMaintenance() {
+    const record = this.#context.getStore();
+    return Boolean(record?.maintenance && maintenanceNames.has(record.name));
   }
   uncertain() { return this.#records.filter(r => r.leases.some(unknown)); }
   reconcile(key, outcome) {

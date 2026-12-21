@@ -48,6 +48,23 @@ export const DATA_SQL = TABLE_NAMES.map((t, i) => {
   return "SELECT '" + t + "' AS name,digest FROM (SELECT SHA2(CAST(JSON_ARRAY(" + fields + ') AS CHAR),256) AS digest FROM `' + t + '` LIMIT 10001) AS snapshot_' + i;
 }).join(' UNION ALL ');
 
+// Bounded existence probe: inspects at most 1 row per table before any full snapshot.
+export const PRECHECK_SQL = TABLE_NAMES.map(t => "SELECT '" + t + "' AS name,EXISTS(SELECT 1 FROM `" + t + "` LIMIT 1) AS has_rows").join(' UNION ALL ');
+
+export function verifyEmptyDatabaseRows(rows) {
+  if (!Array.isArray(rows) || rows.length !== TABLE_NAMES.length || new Set(rows.map(r => r?.name)).size !== TABLE_NAMES.length || rows.some(r => !TABLE_NAMES.includes(r?.name) || ![0, 1].includes(Number(r?.has_rows)))) {
+    return { ok: false, invalidStructure: true, nonEmptyTables: [] };
+  }
+  const nonEmptyTables = rows.filter(r => Number(r.has_rows) !== 0).map(r => r.name);
+  return { ok: nonEmptyTables.length === 0, invalidStructure: false, nonEmptyTables };
+}
+
+export function assertEmptyDatabase(rows) {
+  const status = verifyEmptyDatabaseRows(rows);
+  if (!status.ok) fail('DIAG_DATABASE_NOT_EMPTY');
+  return status;
+}
+
 export function buildPlan(scope) {
   validateScope(scope); const [a, b] = scope.users, [s1, s2] = scope.sessions;
   const scoped = [
@@ -70,7 +87,9 @@ export function buildPlan(scope) {
   const plan = {
     identity: { sql: 'SELECT DATABASE() AS database_name,VERSION() AS engine_version,CONNECTION_ID() AS connection_id,UTC_TIMESTAMP(6) AS server_time', values: [] },
     mode: { sql: "SHOW VARIABLES LIKE 'tidb_txn_mode'", values: [] },
-    schema_before: { sql: SCHEMA_SQL, values: [] }, data_before: { sql: DATA_SQL, values: [] },
+    schema_before: { sql: SCHEMA_SQL, values: [] },
+    empty_before: { sql: PRECHECK_SQL, values: [] },
+    data_before: { sql: DATA_SQL, values: [] },
     scope_before: { sql: scopeSQL, values }, baseline1: { sql: 'SELECT 1 AS ok', values: [], method: 'execute' },
     ...Object.fromEntries(explain.map(([name, sql, values]) => ['plan_' + name, { sql: "EXPLAIN FORMAT='brief' " + sql, values }])),
     baseline2: { sql: 'SELECT 1 AS ok', values: [], method: 'execute' },
@@ -134,24 +153,27 @@ export function boundedBlockPlan(rows) {
 }
 
 export class DiagnosticControl {
-  constructor(plan, { now = () => performance.now(), maxStatements = 30 } = {}) {
-    if (!Number.isInteger(maxStatements) || maxStatements < 3 || maxStatements > 30) fail('DIAG_STATEMENT_LIMIT');
+  constructor(plan, { now = () => performance.now(), maxStatements = 30, cleanupReserve = 2 } = {}) {
+    if (!Number.isInteger(maxStatements) || maxStatements < 3 || maxStatements > 30 || !Number.isInteger(cleanupReserve) || cleanupReserve < 2 || cleanupReserve > 5 || cleanupReserve >= maxStatements) fail('DIAG_STATEMENT_LIMIT');
     for (const entry of Object.values(plan)) {
       const text = entry.sql.replace(/FOR UPDATE\b/g, '');
       if (!/^(SELECT |SHOW VARIABLES LIKE |EXPLAIN FORMAT='brief' |BEGIN PESSIMISTIC$|ROLLBACK$)/.test(entry.sql) || /;|\/\*|--|\b(?:INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|REPLACE|CALL|GRANT|REVOKE|ANALYZE|COMMIT|SET)\b/i.test(text)) fail('DIAG_SQL_NOT_APPROVED');
     }
-    this.plan = plan; this.now = now; this.origin = now(); this.maxStatements = Math.min(30, maxStatements);
+    this.plan = plan; this.now = now; this.origin = now(); this.maxStatements = Math.min(30, maxStatements); this.cleanupReserve = cleanupReserve;
     this.operations = []; this.commands = []; this.droppedCommands = 0; this.sent = new Set(); this.aliases = new WeakMap(); this.aliasCount = 0;
-    this.pending = 0; this.acquiring = 0; this.lease = null; this.stopped = null; this.attemptClaimed = false; this.transaction = 'NONE';
+    this.pending = 0; this.acquiring = 0; this.lease = null; this.stopped = null; this.attemptClaimed = false; this.transaction = 'NONE'; this.probeStarted = false;
   }
   offset() { return this.now() - this.origin; }
   stop(code) { this.stopped ||= code; }
   claimAttempt() { if (this.attemptClaimed) fail('DIAG_RERUN_FORBIDDEN'); this.attemptClaimed = true; }
+  isSettled() {
+    return !(this.pending || this.acquiring || this.lease || this.commands.some(c => c.state === 'PENDING' && c.kind !== 'Quit') || !['NONE', 'ROLLED_BACK'].includes(this.transaction));
+  }
   authorize(label, sql, values) {
     const expected = this.plan[label];
     if (!expected || sql !== expected.sql || label !== 'metrics' && JSON.stringify(values) !== JSON.stringify(expected.values)) fail('DIAG_SQL_NOT_APPROVED');
     if (this.sent.has(label)) fail('DIAG_RERUN_FORBIDDEN');
-    if (this.operations.length >= this.maxStatements || !expected.cleanup && this.operations.length >= this.maxStatements - 2) fail('DIAG_STATEMENT_LIMIT');
+    if (this.operations.length >= this.maxStatements || !expected.cleanup && this.operations.length >= this.maxStatements - this.cleanupReserve) fail('DIAG_STATEMENT_LIMIT');
     if (this.offset() >= (expected.cleanup ? 90000 : 60000) || this.stopped && !expected.cleanup) fail('DIAG_WORKLOAD_STOPPED');
     this.sent.add(label);
   }
@@ -183,7 +205,7 @@ export class DiagnosticControl {
     if (this.pending || lease !== this.lease || lease.disposed) fail('DIAG_WORKER_LIMIT');
     const op = { operation: label, connection: lease.alias, startMs: this.offset(), endMs: null, state: 'PENDING', timeoutMs: typeof input === 'string' ? 3000 : input.timeout };
     this.operations.push(op); this.pending++; this.currentLabel = label;
-    if (sql === 'BEGIN PESSIMISTIC') this.transaction = 'UNKNOWN';
+    if (sql === 'BEGIN PESSIMISTIC') { this.probeStarted = true; this.transaction = 'UNKNOWN'; }
     try {
       const result = await lease.raw[this.plan[label].method || 'query'](typeof input === 'string' ? { sql, timeout: 3000 } : input, values);
       if (sql === 'BEGIN PESSIMISTIC') this.transaction = 'ACTIVE';
@@ -201,9 +223,9 @@ export class DiagnosticControl {
     this.lastRelease = { connection: lease.alias, releaseMs: lease.releaseMs, state: 'RELEASED' };
   }
   assertSettled() {
-    if (this.pending || this.acquiring || this.lease || this.commands.some(c => c.state === 'PENDING' && c.kind !== 'Quit') || !['NONE', 'ROLLED_BACK'].includes(this.transaction)) fail('DIAG_SETTLEMENT_REQUIRED');
+    if (!this.isSettled()) fail('DIAG_SETTLEMENT_REQUIRED');
   }
-  diagnostics() { return { sqlStatements: this.operations.length, physicalConnections: this.aliasCount, observerConnections: 0, pendingOperations: this.pending, pendingAcquisitions: this.acquiring, leaseHeld: Boolean(this.lease), transaction: this.transaction, stopped: this.stopped, operations: this.operations, commands: this.commands, droppedCommands: this.droppedCommands, lastRelease: this.lastRelease || null }; }
+  diagnostics() { return { sqlStatements: this.operations.length, physicalConnections: this.aliasCount, observerConnections: 0, pendingOperations: this.pending, pendingAcquisitions: this.acquiring, leaseHeld: Boolean(this.lease), transaction: this.transaction, probeStarted: this.probeStarted, stopped: this.stopped, operations: this.operations, commands: this.commands, droppedCommands: this.droppedCommands, lastRelease: this.lastRelease || null }; }
 }
 
 export function createRecovery(directory, scope, plan) {
@@ -213,7 +235,35 @@ export function createRecovery(directory, scope, plan) {
   fs.writeFileSync(path.join(dir, 'attempt.json'), JSON.stringify({ runId: scope.runId, attempts: 1 }), { flag: 'wx', mode: 0o600 });
   const file = path.join(temp, 'chatzy-latency-fixtures-' + scope.runId + '.json');
   fs.writeFileSync(file, JSON.stringify({ version: 1, database: 'chatzy', noDML: true, scope, operations: Object.keys(plan).map(operation => ({ operation, state: 'PENDING_UNKNOWN' })) }), { flag: 'wx', mode: 0o600 });
-  return { file, complete(control, verified) { control.assertSettled(); if (!verified) fail('DIAG_VERIFICATION_REQUIRED'); fs.unlinkSync(file); } };
+  return {
+    file,
+    complete(control, verified) { control.assertSettled(); if (!verified) fail('DIAG_VERIFICATION_REQUIRED'); fs.unlinkSync(file); },
+    archiveSafePreLock(control, details = {}) {
+      control.assertSettled();
+      if (control.probeStarted || control.transaction !== 'NONE') fail('DIAG_SETTLEMENT_REQUIRED');
+      const archivedPath = path.join(dir, 'pre-lock-manifest.json');
+      const archivePayload = {
+        version: 1,
+        database: 'chatzy',
+        noDML: true,
+        outcomeDisposition: 'SAFE_PRE_LOCK_ABORT',
+        errorCode: details.errorCode || null,
+        sqlStatementsExecuted: control.operations.length,
+        archivedAtUtc: new Date().toISOString(),
+        scope,
+        operations: control.operations.map(op => ({ operation: op.operation, state: op.state }))
+      };
+      const fd = fs.openSync(archivedPath, 'wx', 0o600);
+      try {
+        fs.writeFileSync(fd, JSON.stringify(archivePayload), 'utf8');
+        fs.fsyncSync(fd);
+      } finally {
+        fs.closeSync(fd);
+      }
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+      return archivedPath;
+    }
+  };
 }
 
 export function startRuntimeObservation(control) {
