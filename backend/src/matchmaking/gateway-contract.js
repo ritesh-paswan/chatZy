@@ -1,16 +1,27 @@
 import { CATEGORIES, UUID, exactObject, integer, uuid, fail } from './validation.js';
 
-export const CLIENT_EVENTS = Object.freeze(['match:join', 'match:cancel', 'match:skip', 'match:leave', 'match:status', 'safety:block', 'safety:report']);
+export const CLIENT_EVENTS = Object.freeze(['match:join', 'match:cancel', 'match:skip', 'match:leave', 'match:status', 'safety:block', 'safety:report', 'chat:send']);
 const common = ['requestId', 'epoch', 'knownRevision'];
 export function requestReference(value) {
   try { const descriptor = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'requestId') : null;
     return typeof descriptor?.value === 'string' && UUID.test(descriptor.value) ? descriptor.value : null;
   } catch { return null; }
 }
+export const MAX_CHAT_TEXT_LENGTH = 400;
+
+export function normalizeChatText(value) {
+  if (typeof value !== 'string') fail('INVALID_PAYLOAD');
+  const normalized = value.replace(/\r\n?/g, '\n');
+  if (/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/.test(normalized)) fail('INVALID_PAYLOAD');
+  const trimmed = normalized.trim();
+  if (!trimmed.length || trimmed.length > MAX_CHAT_TEXT_LENGTH) fail('INVALID_PAYLOAD');
+  return trimmed;
+}
+
 export function parseEvent(event, value, ack) {
   if (!CLIENT_EVENTS.includes(event)) fail('INVALID_PAYLOAD');
   if (event !== 'match:status' && typeof ack !== 'function') fail('INVALID_PAYLOAD');
-  const extra = event === 'match:cancel' ? ['searchId'] : event === 'match:leave' ? ['searchId', 'matchId'] : ['match:skip', 'safety:block'].includes(event) ? ['matchId'] : event === 'safety:report' ? ['matchId', 'category'] : [];
+  const extra = event === 'match:cancel' ? ['searchId'] : event === 'match:leave' ? ['searchId', 'matchId'] : ['match:skip', 'safety:block'].includes(event) ? ['matchId'] : event === 'safety:report' ? ['matchId', 'category'] : event === 'chat:send' ? ['matchId', 'text'] : [];
   exactObject(value, event === 'match:status' ? ['requestId', 'epoch'] : [...common, ...extra]);
   // Disallow accessors, symbols and non-JSON own properties in direct adapters as
   // well as on the actual JSON transport. No getter is evaluated by validation.
@@ -23,16 +34,18 @@ export function parseEvent(event, value, ack) {
   if (event !== 'match:status') integer(value.knownRevision);
   for (const key of extra) {
     if (key === 'category') { if (!CATEGORIES.includes(value.category)) fail('INVALID_PAYLOAD'); }
+    else if (key === 'text') { normalizeChatText(value.text); }
     else if (event === 'match:leave' && value[key] === null) {} else uuid(value[key]);
   }
   if (event === 'match:leave' && value.searchId !== null && value.matchId !== null) fail('INVALID_PAYLOAD');
   if (Buffer.byteLength(JSON.stringify(value), 'utf8') > 2048) fail('INVALID_PAYLOAD');
-  return Object.freeze({ ...value });
+  return Object.freeze({ ...value, ...(event === 'chat:send' ? { text: normalizeChatText(value.text) } : {}) });
 }
 const messages = Object.freeze({
   JOINED: 'Search started.', ALREADY_QUEUED: 'Search is already in progress.', CANCELLED: 'Search cancelled.', ALREADY_CANCELLED: 'Search cancelled.',
   SKIPPED: 'Previous match ended and a new search started.', LEFT: 'You have left.', ALREADY_ENDED: 'You have left.', STATE: 'Current state.',
   BLOCKED: 'Block saved.', BLOCK_ALREADY_EXISTS: 'Block saved.', REPORTED: 'Report received.', DUPLICATE_REPORT: 'Report received.',
+  MESSAGE_SENT: 'Message sent.',
   UNAUTHORIZED_SESSION: 'Sign in again.', SESSION_REVOKED: 'Sign in again.', SESSION_EXPIRED: 'Sign in again.',
   ACCOUNT_SUSPENDED: 'Account unavailable.', ACCOUNT_INELIGIBLE: 'Account unavailable.', ORIGIN_NOT_ALLOWED: 'Connection unavailable.',
   INVALID_PAYLOAD: 'Invalid request.', INVALID_STATE: 'Action unavailable.', OWNERSHIP_CONFLICT: 'Another connection controls matchmaking.', ALREADY_MATCHED: 'A match is active.',
@@ -41,7 +54,7 @@ const messages = Object.freeze({
   BLOCK_NOT_PERMITTED: 'Action unavailable.', BLOCK_LIMIT_REACHED: 'Block capacity reached.', REPORT_NOT_PERMITTED: 'Action unavailable.',
   REQUEST_ID_REUSED: 'Invalid request identifier.', BUSY: 'Temporarily busy.', SERVICE_UNAVAILABLE: 'Temporarily unavailable.'
 });
-const success = new Set(['JOINED', 'ALREADY_QUEUED', 'CANCELLED', 'ALREADY_CANCELLED', 'SKIPPED', 'LEFT', 'ALREADY_ENDED', 'STATE', 'BLOCKED', 'BLOCK_ALREADY_EXISTS', 'REPORTED', 'DUPLICATE_REPORT']);
+const success = new Set(['JOINED', 'ALREADY_QUEUED', 'CANCELLED', 'ALREADY_CANCELLED', 'SKIPPED', 'LEFT', 'ALREADY_ENDED', 'STATE', 'BLOCKED', 'BLOCK_ALREADY_EXISTS', 'REPORTED', 'DUPLICATE_REPORT', 'MESSAGE_SENT']);
 export function safeSnapshot(value) {
   exactObject(value, ['epoch', 'revision', 'state', 'ownership', 'availability', 'search', 'match']);
   uuid(value.epoch); integer(value.revision);
@@ -74,9 +87,19 @@ export function outbound(event, payload) {
   const keys = {
     'match:state': ['snapshot'], 'match:queued': ['searchId', 'deadlineAt', 'snapshot'], 'match:found': ['matchId', 'mode', 'partner', 'snapshot'],
     'match:ended': ['matchId', 'reason', 'endedAt', 'reportWindowEndsAt', 'snapshot'], 'match:timeout': ['searchId', 'code', 'snapshot'],
-    'safety:confirmed': ['requestId', 'action', 'matchId', 'result', 'reportId', 'snapshot']
+    'safety:confirmed': ['requestId', 'action', 'matchId', 'result', 'reportId', 'snapshot'],
+    'chat:message': ['messageId', 'matchId', 'sender', 'text', 'sentAt']
   };
-  if (!Object.hasOwn(keys, event)) fail('INVALID_PAYLOAD'); exactObject(payload, keys[event]); const snapshot = safeSnapshot(payload.snapshot);
+  if (!Object.hasOwn(keys, event)) fail('INVALID_PAYLOAD'); exactObject(payload, keys[event]);
+  if (event === 'chat:message') {
+    uuid(payload.messageId); uuid(payload.matchId);
+    if (!['self', 'partner'].includes(payload.sender)) fail('INVALID_PAYLOAD');
+    const text = normalizeChatText(payload.text);
+    integer(payload.sentAt);
+    if (Buffer.byteLength(JSON.stringify(payload), 'utf8') > 2048) fail('INVALID_PAYLOAD');
+    return { ...structuredClone(payload), text };
+  }
+  const snapshot = safeSnapshot(payload.snapshot);
   if (event === 'match:queued' && (snapshot.state !== 'QUEUED' || payload.searchId !== snapshot.search?.searchId || payload.deadlineAt !== snapshot.search?.deadlineAt)) fail('INVALID_PAYLOAD');
   if (event === 'match:found') {
     exactObject(payload.partner, ['label', 'collegeEmailVerified', 'adultAttested']);

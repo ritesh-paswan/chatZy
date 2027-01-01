@@ -57,15 +57,60 @@ export class RequestLedger {
   gauges() { return { entries: this.#size, accounts: this.#accounts.size }; }
 }
 
-const windows = Object.freeze({ account: [[60, 60000]], 'match:join': [[6, 10000]], 'match:skip': [[6, 10000]], 'match:status': [[5, 10000]], 'safety:block': [[10, 60000]], 'safety:report': [[3, 600000], [10, 86400000]] });
+const windows = Object.freeze({
+  account: [[60, 60000]],
+  'match:join': [[6, 10000]],
+  'match:skip': [[6, 10000]],
+  'match:status': [[5, 10000]],
+  'safety:block': [[10, 60000]],
+  'safety:report': [[3, 600000], [10, 86400000]],
+  'chat:send': [[12, 10000]],
+  'call:invite': [[4, 10000], [12, 60000]],
+  'call:accept': [[6, 10000]],
+  'call:reject': [[6, 10000]],
+  'call:offer': [[4, 10000]],
+  'call:answer': [[4, 10000]],
+  'call:ice': [[30, 10000]],
+  'call:end': [[8, 10000]]
+});
+export const CONTROL_PACKETS_PER_10S = 20;
+export const ICE_PACKETS_PER_10S = 32;
+export const GLOBAL_PACKETS_PER_10S = 48;
+
 export class GatewayRates {
-  #accounts = new Map(); #packets = new Map(); #cursor = null;
+  #accounts = new Map(); #packets = new Map(); #cursor = null; #packetCursor = null;
   constructor({ now = () => performance.now(), capacity = 5000 } = {}) { if (!Number.isInteger(capacity) || capacity < 1 || capacity > 5000) throw busy(); this.now = now; this.capacity = capacity; }
-  packet(connectionId) {
-    const c = this.#packets.get(connectionId) ?? { times: [], violations: 0 };
-    c.times = c.times.filter(t => this.now() < t + 10000); this.#packets.set(connectionId, c);
-    if (c.times.length >= 20) return { retryAfterMs: Math.max(0, Math.ceil(c.times[0] + 10000 - this.now())), close: ++c.violations >= 3 };
-    c.times.push(this.now()); return null;
+  packet(connectionId, event = null) {
+    const now = this.now();
+    let c = this.#packets.get(connectionId);
+    if (!c) {
+      if (this.#packets.size >= this.capacity) {
+        return { retryAfterMs: 10000, close: true };
+      }
+      c = { times: [], iceTimes: [], violations: 0 };
+      this.#packets.set(connectionId, c);
+    }
+    c.times = c.times.filter(t => now < t + 10000);
+    c.iceTimes = c.iceTimes.filter(t => now < t + 10000);
+    const totalCount = c.times.length + c.iceTimes.length;
+    if (totalCount >= GLOBAL_PACKETS_PER_10S) {
+      const oldest = c.times.length && c.iceTimes.length
+        ? Math.min(c.times[0], c.iceTimes[0])
+        : (c.times[0] ?? c.iceTimes[0]);
+      return { retryAfterMs: Math.max(0, Math.ceil(oldest + 10000 - now)), close: ++c.violations >= 3 };
+    }
+    if (event === 'call:ice') {
+      if (c.iceTimes.length >= ICE_PACKETS_PER_10S) {
+        return { retryAfterMs: Math.max(0, Math.ceil(c.iceTimes[0] + 10000 - now)), close: ++c.violations >= 3 };
+      }
+      c.iceTimes.push(now);
+      return null;
+    }
+    if (c.times.length >= CONTROL_PACKETS_PER_10S) {
+      return { retryAfterMs: Math.max(0, Math.ceil(c.times[0] + 10000 - now)), close: ++c.violations >= 3 };
+    }
+    c.times.push(now);
+    return null;
   }
   close(connectionId) { this.#packets.delete(connectionId); }
   #expire(c) {
@@ -74,6 +119,17 @@ export class GatewayRates {
   sweep() {
     this.#cursor ??= this.#accounts.entries();
     for (let n = 0; n < 32; n++) { const next = this.#cursor.next(); if (next.done) { this.#cursor = null; break; } const [id, c] = next.value; this.#expire(c); if (!c.size) this.#accounts.delete(id); }
+    const now = this.now();
+    this.#packetCursor ??= this.#packets.entries();
+    for (let n = 0; n < 32; n++) {
+      const next = this.#packetCursor.next();
+      if (next.done) { this.#packetCursor = null; break; }
+      const [id, c] = next.value;
+      if (c.violations > 0) continue;
+      const hasRecentCtrl = c.times.some(t => now < t + 10000);
+      const hasRecentIce = c.iceTimes.some(t => now < t + 10000);
+      if (!hasRecentCtrl && !hasRecentIce) this.#packets.delete(id);
+    }
   }
   charge(userId, event) {
     this.sweep(); let c = this.#accounts.get(userId);

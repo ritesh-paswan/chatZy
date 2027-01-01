@@ -103,8 +103,15 @@ export function createSessionRuntime({ repository, fences = null }) {
       return { attempted: items.length, resolved, failed, remaining: gauges.unknown, exhausted: gauges.exhausted };
     },
     async requireAuth(req, res, next) {
-      try { const session = await runtime.sessionFromToken(req.cookies?.[COOKIE_NAME]); if (!session) return res.status(401).json({ error: 'Unauthorized' }); req.user = session.user; req.sessionId = session.id; next(); }
-      catch (error) { next(error); }
+      try {
+        const result = await authorize(req.cookies?.[COOKIE_NAME], { lane: 'authentication', matchmaking: true });
+        if (result.code === 'SERVICE_UNAVAILABLE') throw new FoundationError('SERVICE_UNAVAILABLE', 500);
+        const session = result.session;
+        if (!session) return res.status(401).json({ error: 'Unauthorized' });
+        req.user = session.user;
+        req.sessionId = session.id;
+        next();
+      } catch (error) { next(error); }
     }
   };
   return Object.freeze(runtime);

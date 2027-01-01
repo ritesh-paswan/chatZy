@@ -1,13 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseEvent, CLIENT_EVENTS, acknowledgement, outbound, safeSnapshot } from '../src/matchmaking/gateway-contract.js';
-import { RequestLedger, GatewayRates } from '../src/matchmaking/gateway-policy.js';
+import { parseEvent, CLIENT_EVENTS, MAX_CHAT_TEXT_LENGTH, acknowledgement, outbound, safeSnapshot } from '../src/matchmaking/gateway-contract.js';
+import { RequestLedger, GatewayRates, CONTROL_PACKETS_PER_10S, ICE_PACKETS_PER_10S, GLOBAL_PACKETS_PER_10S } from '../src/matchmaking/gateway-policy.js';
 import { fid } from './helpers/foundation-store.js';
 
 const mutation = { requestId: fid(1), epoch: fid(2), knownRevision: 0 };
 const body = event => event === 'match:status' ? { requestId: fid(1), epoch: null } : { ...mutation, ...(
   event === 'match:cancel' ? { searchId: fid(3) } : event === 'match:leave' ? { searchId: null, matchId: null } :
-  event === 'safety:report' ? { matchId: fid(4), category: 'suspected_underage' } : ['match:skip', 'safety:block'].includes(event) ? { matchId: fid(4) } : {}) };
+  event === 'safety:report' ? { matchId: fid(4), category: 'suspected_underage' } :
+  event === 'chat:send' ? { matchId: fid(4), text: 'Hello there' } :
+  ['match:skip', 'safety:block'].includes(event) ? { matchId: fid(4) } : {}) };
 const snapshot = { epoch: fid(2), revision: 0, state: 'IDLE', ownership: 'none', availability: 'READY', search: null, match: null };
 
 for (const event of CLIENT_EVENTS) {
@@ -61,7 +63,7 @@ test('packet flood closes only the offending connection and reconnect retains ac
   rates.close('one'); assert.equal(rates.charge('a', 'match:join').retryAfterMs, 10000);
   time = 10000; assert.equal(rates.charge('a', 'match:join'), null); assert.equal(rates.charge('b', 'match:join'), null);
 });
-for (const [event, maximum, interval] of [['match:join', 6, 10000], ['match:skip', 6, 10000], ['match:status', 5, 10000], ['safety:block', 10, 60000], ['safety:report', 3, 600000]]) test(event + ': exact event quota window', () => {
+for (const [event, maximum, interval] of [['match:join', 6, 10000], ['match:skip', 6, 10000], ['match:status', 5, 10000], ['safety:block', 10, 60000], ['safety:report', 3, 600000], ['chat:send', 12, 10000]]) test(event + ': exact event quota window', () => {
   let time = 0; const rates = new GatewayRates({ now: () => time });
   for (let n = 0; n < maximum; n++) assert.equal(rates.charge('a', event), null);
   assert.equal(rates.charge('a', event).retryAfterMs, interval); time = interval; assert.equal(rates.charge('a', event), null);
@@ -95,4 +97,63 @@ test('a completed response never evicts its unsettled or recovery-pinned operati
   assert.equal(ledger.lookup('a', fid(1), 1, 'same'), e); assert.throws(() => ledger.begin('b', fid(2), 2, 1, 'different'), { code: 'BUSY' });
   e.pin(() => definitive); e.settle(); time = 500000; ledger.sweep(); assert.equal(ledger.gauges().entries, 1);
   definitive = true; ledger.sweep(); time += 119999; ledger.sweep(); assert.equal(ledger.gauges().entries, 1); time++; ledger.sweep(); assert.equal(ledger.gauges().entries, 0);
+});
+
+test('Step 1.31: call:ice dedicated packet bucket preserves 20/10s control flood ceiling and enforces exact call quotas', () => {
+  let time = 0;
+  const rates = new GatewayRates({ now: () => time });
+  assert.equal(CONTROL_PACKETS_PER_10S, 20);
+  assert.equal(ICE_PACKETS_PER_10S, 32);
+  assert.equal(GLOBAL_PACKETS_PER_10S, 48);
+
+  // ICE bucket admits up to 32 packets in 10s, rejects #33, and closes on shared violation #3 (#35)
+  for (let i = 0; i < ICE_PACKETS_PER_10S; i++) {
+    assert.equal(rates.packet('conn-ice', 'call:ice'), null);
+  }
+  const iceV1 = rates.packet('conn-ice', 'call:ice');
+  assert.equal(iceV1.close, false);
+  assert.equal(iceV1.retryAfterMs, 10000);
+  assert.equal(rates.packet('conn-ice', 'call:ice').close, false);
+  assert.equal(rates.packet('conn-ice', 'call:ice').close, true);
+
+  // Mixed control + ICE flood shares strike counter and respects GLOBAL_PACKETS_PER_10S ceiling (48)
+  for (let i = 0; i < CONTROL_PACKETS_PER_10S; i++) assert.equal(rates.packet('conn-mix', null), null);
+  assert.equal(rates.packet('conn-mix', null).close, false); // strike 1 (20 ctrl stored)
+  const remainingGlobal = GLOBAL_PACKETS_PER_10S - CONTROL_PACKETS_PER_10S;
+  for (let i = 0; i < remainingGlobal; i++) assert.equal(rates.packet('conn-mix', 'call:ice'), null);
+  assert.equal(rates.packet('conn-mix', 'call:ice').close, false); // strike 2 at global 48
+  assert.equal(rates.packet('conn-mix', 'call:ice').close, true); // strike 3 disconnects
+
+  // Capacity bound + O(1) sweep cleanup of idle packets without resetting strike counters
+  const smallRates = new GatewayRates({ now: () => time, capacity: 2 });
+  assert.equal(smallRates.packet('c1', null), null);
+  for (let i = 0; i < CONTROL_PACKETS_PER_10S; i++) assert.equal(smallRates.packet('c2', null), null);
+  assert.equal(smallRates.packet('c2', null).close, false); // c2 now has violations=1
+  const overflowConn = smallRates.packet('c3', null);
+  assert.equal(overflowConn.close, true);
+  assert.equal(smallRates.gauges().connections, 2);
+  time = 10001;
+  smallRates.sweep();
+  // c1 expired cleanly (violations=0); c2 retained violation escalation until explicit close()
+  assert.equal(smallRates.gauges().connections, 1);
+  smallRates.close('c2');
+  assert.equal(smallRates.gauges().connections, 0);
+
+  // Exact per-event call quotas remain strictly enforced
+  for (const [ev, limit, windowMs] of [
+    ['call:invite', 4, 10000],
+    ['call:accept', 6, 10000],
+    ['call:reject', 6, 10000],
+    ['call:offer', 4, 10000],
+    ['call:answer', 4, 10000],
+    ['call:ice', 30, 10000],
+    ['call:end', 8, 10000]
+  ]) {
+    time = 0;
+    const r = new GatewayRates({ now: () => time });
+    for (let i = 0; i < limit; i++) assert.equal(r.charge('u1', ev), null);
+    assert.equal(r.charge('u1', ev).retryAfterMs, windowMs);
+    time = windowMs;
+    assert.equal(r.charge('u1', ev), null);
+  }
 });

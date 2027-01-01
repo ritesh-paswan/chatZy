@@ -4,6 +4,7 @@ import { EventEmitter } from 'node:events';
 import { config } from './config.js';
 import { pool } from './db.js';
 import { COOKIE_NAME } from './session-cookie.js';
+import { normalizeCollegeDomain, normalizeCollegeDomains } from './auth-utils.js';
 
 export { COOKIE_NAME };
 const DURATION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -60,9 +61,8 @@ export function sessionIdentity(token) {
   return payload ? { userId: payload.sub, sessionId: payload.jti, tokenExpiresAt: payload.exp * 1000 } : null;
 }
 
-// Structured own-session classification for the isolated gateway. Legacy callers
-// still receive only a session or null and retain their existing domain policy.
-export async function inspectSession(token, { executor = pool, collegeDomains = null } = {}) {
+// Structured own-session classification with consistent college-domain enforcement.
+export async function inspectSession(token, { executor = pool, collegeDomains = config.collegeDomains } = {}) {
   const payload = verifiedPayload(token, true);
   const denied = code => ({ session: null, code });
   if (!payload) return denied('UNAUTHORIZED_SESSION');
@@ -80,17 +80,21 @@ export async function inspectSession(token, { executor = pool, collegeDomains = 
   if (u.revoked_at !== null) return denied('SESSION_REVOKED');
   if (!Number.isSafeInteger(Number(u.expires_at)) || Number(u.expires_at) <= Date.now()) return denied('SESSION_EXPIRED');
   if (u.status !== 'active') return denied('ACCOUNT_SUSPENDED');
-  if (Number(u.email_verified) !== 1 || Number(u.adult_attested) !== 1 || collegeDomains &&
-      (typeof u.college_domain !== 'string' || !collegeDomains.includes(u.college_domain.toLowerCase()))) return denied('ACCOUNT_INELIGIBLE');
+  const userDomain = normalizeCollegeDomain(u.college_domain);
+  const allowedDomains = Array.isArray(collegeDomains) ? normalizeCollegeDomains(collegeDomains) : null;
+  if (Number(u.email_verified) !== 1 || Number(u.adult_attested) !== 1 || !userDomain ||
+      (allowedDomains && !allowedDomains.includes(userDomain))) {
+    return denied('ACCOUNT_INELIGIBLE');
+  }
   return { code: null, session: {
     id: u.session_id,
     expiresAt: Math.min(Number(u.expires_at), payload.exp * 1000),
-    user: { id: u.id, email: u.email, displayName: u.display_name, collegeDomain: u.college_domain }
+    user: { id: u.id, email: u.email, displayName: u.display_name, collegeDomain: userDomain }
   } };
 }
 
-export async function sessionFromToken(token) {
-  return (await inspectSession(token)).session;
+export async function sessionFromToken(token, options = {}) {
+  return (await inspectSession(token, options)).session;
 }
 
 export async function userFromSession(token) {
@@ -113,14 +117,18 @@ export async function revokeSession(token) {
   sessionEvents.emit('revoked', payload.jti);
 }
 
-export async function requireAuth(req, res, next) {
-  try {
-    const session = await sessionFromToken(req.cookies?.[COOKIE_NAME]);
-    if (!session) return res.status(401).json({ error: 'Unauthorized' });
-    req.user = session.user;
-    req.sessionId = session.id;
-    next();
-  } catch (error) {
-    next(error);
-  }
+export function createRequireAuth({ collegeDomains = config.collegeDomains } = {}) {
+  return async function requireAuthMiddleware(req, res, next) {
+    try {
+      const session = await sessionFromToken(req.cookies?.[COOKIE_NAME], { collegeDomains });
+      if (!session) return res.status(401).json({ error: 'Unauthorized' });
+      req.user = session.user;
+      req.sessionId = session.id;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
 }
+
+export const requireAuth = createRequireAuth();

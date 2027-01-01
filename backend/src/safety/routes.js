@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
 import { exactObject, FoundationError, integer, uuid } from '../matchmaking/validation.js';
 import { withDeadline } from '../matchmaking/deadline.js';
+import { hasUntrustedHttpOrigin } from '../http-errors.js';
 
 // Signature-only admission; the service always performs current transactional DB authorization.
 export function cookieActorReader({ jwtSecret, cookieName = 'chatzy_session' }) {
@@ -27,7 +28,10 @@ export function createSafetyRouter({ service, authenticate = () => null, webOrig
   const router = express.Router();
   router.use(cookieParser()); router.use(express.json({ limit: '2kb' }));
   router.use((req, _res, next) => {
-    if (req.headers.origin && !webOrigins.includes(req.headers.origin)) return next(new FoundationError('ORIGIN_NOT_ALLOWED', 403));
+    const rejectFormContentType = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+    if (hasUntrustedHttpOrigin(req, webOrigins, { rejectFormContentType })) {
+      return next(new FoundationError('ORIGIN_NOT_ALLOWED', 403));
+    }
     next();
   });
   const handle = work => async (req, res, next) => {

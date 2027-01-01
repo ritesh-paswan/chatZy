@@ -1,4 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import {
+  normalizeCollegeDomain, normalizeCollegeDomains, normalizeEmail,
+  OTP_RESEND_COOLDOWN_MS, OTP_WINDOW_MS
+} from '../auth-utils.js';
 import { DatabaseAdmission } from '../db-admission.js';
 import { withDeadline, currentDeadline, sqlCall, recordCommit } from './deadline.js';
 import { FoundationError, fail, uuid, integer, pair, actorContext, matchRow, reportRow, reportProjection, CATEGORIES, END_REASONS, DAY } from './validation.js';
@@ -11,8 +15,10 @@ export class MatchmakingRepository {
   #admins;
   constructor({ pool, admission = new DatabaseAdmission(pool), deploymentId, serverEpoch = randomUUID(), collegeDomains, adminUserIds = [], now = Date.now, publicationProof = () => false, actorGuard = () => true, engine = 'tidb', operationTimeoutMs = 3000, sqlOperationTimeoutMs = operationTimeoutMs, operationDeadlineMs = 8000, monotonicNow = () => performance.now(), timers = { setTimeout, clearTimeout } }) {
     this.admission = admission; this.scope = uuid(deploymentId); this.epoch = uuid(serverEpoch);
-    if (!Array.isArray(collegeDomains) || !collegeDomains.length || !['tidb', 'mysql'].includes(engine)) fail('FOUNDATION_CONFIGURATION_INVALID', 500);
-    this.domains = new Set(collegeDomains.map(value => value.toLowerCase()));
+    if (!Array.isArray(collegeDomains) || !collegeDomains.length
+      || collegeDomains.some(value => typeof value !== 'string' || /\s/.test(value) || normalizeCollegeDomain(value) === null)
+      || !['tidb', 'mysql'].includes(engine)) fail('FOUNDATION_CONFIGURATION_INVALID', 500);
+    this.domains = new Set(normalizeCollegeDomains(collegeDomains));
     this.#admins = new Set(adminUserIds.map(uuid));
     this.now = now; this.proof = publicationProof; this.actorGuard = actorGuard; this.engine = engine; this.timeout = integer(sqlOperationTimeoutMs, 1, 3000); this.monotonicNow = monotonicNow;
     this.operationDeadlineMs = integer(operationDeadlineMs, 1, 8000); this.timers = timers;
@@ -438,6 +444,102 @@ export class MatchmakingRepository {
       });
     }
     return { deletedReports, deletedMatches };
+    });
+  }
+  async otpRetentionCandidates(limit = 100) {
+    return this.withDeadline({}, async () => {
+    integer(limit, 1, 100);
+    const now = this.now();
+    const rows = await this.read(
+      'SELECT email FROM verification_otps WHERE expires_at<=? AND sent_window_started_at<=? AND last_sent_at<=? ORDER BY expires_at,email LIMIT ?',
+      [now, now - OTP_WINDOW_MS, now - OTP_RESEND_COOLDOWN_MS, limit],
+      'background',
+      true
+    );
+    return rows.map(row => row.email);
+    });
+  }
+  async purgeExpiredOtps({ emails = [] } = {}) {
+    return this.withDeadline({}, async () => {
+    if (!Array.isArray(emails) || emails.length > 100) fail('INVALID_PAYLOAD');
+    const uniqueEmails = [];
+    const seen = new Set();
+    for (const raw of emails) {
+      const normalized = normalizeEmail(raw);
+      if (!normalized) fail('INVALID_PAYLOAD');
+      if (!seen.has(normalized)) {
+        seen.add(normalized);
+        uniqueEmails.push(normalized);
+      }
+    }
+    uniqueEmails.sort();
+    let deletedOtps = 0;
+    for (const email of uniqueEmails) {
+      deletedOtps += await this.transaction('background', { kind: 'retain-otp' }, async tx => {
+        const [row] = await tx.q(
+          'SELECT email,expires_at,sent_window_started_at,last_sent_at FROM verification_otps WHERE email=? FOR UPDATE',
+          [email]
+        );
+        const now = integer(this.now());
+        if (!row || !Number.isSafeInteger(Number(row.expires_at)) || Number(row.expires_at) > now) return 0;
+        const windowStart = Number(row.sent_window_started_at);
+        const lastSent = Number(row.last_sent_at);
+        if ((Number.isSafeInteger(windowStart) && windowStart + OTP_WINDOW_MS > now)
+          || (Number.isSafeInteger(lastSent) && lastSent + OTP_RESEND_COOLDOWN_MS > now)) {
+          return 0;
+        }
+        const result = await tx.write(
+          'DELETE FROM verification_otps WHERE email=? AND expires_at<=? AND sent_window_started_at<=? AND last_sent_at<=?',
+          [email, now, now - OTP_WINDOW_MS, now - OTP_RESEND_COOLDOWN_MS]
+        );
+        return result.affectedRows;
+      });
+    }
+    return { deletedOtps };
+    });
+  }
+  async sessionRetentionCandidates(limit = 100) {
+    return this.withDeadline({}, async () => {
+    integer(limit, 1, 100);
+    const now = this.now();
+    const rows = await this.read(
+      'SELECT id FROM auth_sessions WHERE expires_at<=? ORDER BY expires_at,id LIMIT ?',
+      [now, limit],
+      'background',
+      true
+    );
+    return rows.map(row => row.id);
+    });
+  }
+  async purgeExpiredSessions({ sessionIds = [] } = {}) {
+    return this.withDeadline({}, async () => {
+    if (!Array.isArray(sessionIds) || sessionIds.length > 100) fail('INVALID_PAYLOAD');
+    const uniqueSessions = unique(sessionIds);
+    let deletedSessions = 0;
+    for (const sessionId of uniqueSessions) {
+      const [initial] = await this.read(
+        'SELECT id,user_id,expires_at FROM auth_sessions WHERE id=?',
+        [sessionId],
+        'background'
+      );
+      if (!initial || !Number.isSafeInteger(Number(initial.expires_at)) || Number(initial.expires_at) > this.now()) {
+        continue;
+      }
+      deletedSessions += await this.transaction('background', { kind: 'retain-session', sessionId }, async tx => {
+        await this.lockUsers(tx, [initial.user_id]);
+        const sessions = await this.lockSessions(tx, [sessionId]);
+        const row = sessions.get(sessionId);
+        if (row && row.user_id !== initial.user_id) fail('RESOURCE_CHANGED', 409);
+        const now = integer(this.now());
+        if (!row || !Number.isSafeInteger(Number(row.expires_at)) || Number(row.expires_at) > now) return 0;
+        const result = await tx.write(
+          'DELETE FROM auth_sessions WHERE id=? AND user_id=? AND expires_at<=?',
+          [sessionId, initial.user_id, now]
+        );
+        return result.affectedRows;
+      });
+    }
+    return { deletedSessions };
     });
   }
 }

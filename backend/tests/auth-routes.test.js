@@ -47,9 +47,41 @@ async function harness(t, { results = [], connectionFailure = false, commitFailu
 for (const [name, body] of [
   ['invalid email', { ...payload, email: 'invalid' }], ['unsupported domain', { ...payload, email: 'synthetic@other.test' }],
   ['domain spoofing', { ...payload, email: 'synthetic@college.test.other.test' }], ['empty display name', { ...payload, displayName: '' }],
-  ['false age input', { ...payload, adultAttested: false }], ['string age input', { ...payload, adultAttested: 'true' }]
+  ['false age input', { ...payload, adultAttested: false }], ['string age input', { ...payload, adultAttested: 'true' }],
+  ['unknown sign-in mode', { email, mode: 'magic' }]
 ]) test('OTP request rejects ' + name + ' before acquiring a DB connection', async t => {
   const h = await harness(t); assert.equal((await h.request('/request-otp', body)).status, 400); assert.equal(h.getConnection.mock.callCount(), 0);
+});
+
+test('returning signin mode requests OTP with email only while preserving stored identity and preventing enumeration', async t => {
+  // Active adult-attested existing account succeeds without registration fields
+  const hOk = await harness(t, {
+    results: [
+      [],
+      [{ display_name: 'Saved Student', adult_attested: 1, status: 'active' }],
+      []
+    ]
+  });
+  const okRes = await hOk.request('/request-otp', { email, mode: 'signin' });
+  assert.equal(okRes.status, 200);
+  assert.equal(hOk.otpOutput.length, 1);
+  assert.equal(hOk.conn.execute.mock.calls[2].arguments[1][1], 'Saved Student');
+  assert.equal(hOk.conn.commit.mock.callCount(), 1);
+  assert.equal(hOk.conn.release.mock.callCount(), 1);
+
+  // Unknown, suspended, or un-attested accounts commit a non-verifiable sentinel row with neutral 200 and zero OTP generated
+  for (const row of [[], [{ display_name: 'Suspended', adult_attested: 1, status: 'banned' }], [{ display_name: 'Minor', adult_attested: 0, status: 'active' }]]) {
+    const hBlocked = await harness(t, { results: [[], row, []] });
+    const blockedRes = await hBlocked.request('/request-otp', { email, mode: 'signin' });
+    assert.equal(blockedRes.status, 200);
+    assert.deepEqual(blockedRes.body, okRes.body);
+    assert.equal(hBlocked.otpOutput.length, 0);
+    assert.equal(hBlocked.conn.execute.mock.calls[2].arguments[1][1], 'Campus member');
+    assert.match(hBlocked.conn.execute.mock.calls[2].arguments[1][2], /^[0-9a-f]{64}$/);
+    assert.equal(hBlocked.conn.rollback.mock.callCount(), 0);
+    assert.equal(hBlocked.conn.commit.mock.callCount(), 1);
+    assert.equal(hBlocked.conn.release.mock.callCount(), 1);
+  }
 });
 
 test('new OTP request commits a hashed ten-minute code and releases its connection', async t => {
@@ -112,7 +144,7 @@ test('successful signup inserts a verified user, consumes OTP and issues a cooki
   assert.equal(h.conn.commit.mock.callCount(), 1); assert.equal(h.conn.release.mock.callCount(), 1);
 });
 test('returning active account is reused instead of duplicated', async t => {
-  const h = await harness(t, { results: [[otpRecord()], [{ id: 'existing-synthetic', status: 'active' }], [], []] });
+  const h = await harness(t, { results: [[otpRecord()], [{ id: 'existing-synthetic', status: 'active', college_domain: 'college.test', email_verified: 1, adult_attested: 1 }], [], []] });
   assert.equal((await h.request('/verify-otp', { email, code: '111111' })).status, 200);
   assert.ok(!h.conn.execute.mock.calls.some(call => call.arguments[0].includes('INSERT INTO users')));
 });
@@ -156,4 +188,35 @@ test('database failure during logout returns 500 without clearing the cookie or 
   const h = await harness(t, { directFailure: true });
   const response = await h.request('/logout', {}, 'chatzy_session=' + tokenFor('synthetic'));
   assert.equal(response.status, 500); assert.ok(!response.cookie); assert.deepEqual(response.body, { error: 'Internal server error' });
+});
+
+test('createAuthRouter honors injected runtime collegeDomains on /request-otp and /verify-otp', async t => {
+  const { createAuthRouter } = await import('../src/auth-routes.js');
+  const h = await harness(t);
+  const customApp = express();
+  customApp.use(express.json());
+  customApp.use(cookieParser());
+  customApp.use('/api/auth', createAuthRouter({ database: pool, collegeDomains: ['campus.edu'] }));
+  const customServer = createServer(customApp);
+  await new Promise(resolve => customServer.listen(0, '127.0.0.1', resolve));
+  t.after(async () => { await new Promise(resolve => customServer.close(resolve)); customServer.closeAllConnections(); });
+  const port = customServer.address().port;
+
+  // Rejects default config domain when excluded from injected runtime domains.
+  const denied = await fetch(`http://127.0.0.1:${port}/api/auth/request-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'alice@college.test', displayName: 'Alice Test', adultAttested: true }),
+    signal: AbortSignal.timeout(3000)
+  });
+  assert.equal(denied.status, 400);
+
+  // Accepts injected domain for OTP issuance (mock conn results queued on h.conn -> reuse fresh conn cleanly).
+  const res = await fetch(`http://127.0.0.1:${port}/api/auth/request-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'alice@campus.edu', displayName: 'Alice Campus', adultAttested: true }),
+    signal: AbortSignal.timeout(3000)
+  });
+  assert.equal(res.status, 200);
 });

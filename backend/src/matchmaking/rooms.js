@@ -540,6 +540,56 @@ export class RoomManager {
     return true;
   }
 
+  /** Verify active matched room membership without accepting unverified or disposing rooms. */
+  verifyActiveMatch(matchId, senderConnectionId = null) {
+    if (typeof matchId !== 'string' || !UUID.test(matchId)) return { ok: false };
+    if (senderConnectionId !== null && !isNonEmptyString(senderConnectionId, 128)) return { ok: false };
+    const record = this.#byMatch.get(matchId);
+    if (!record || record.revoked || record.disposed || record.cleanupPending || record.preparing || record.pendingJoins.size > 0) {
+      return { ok: false };
+    }
+    const [a, b] = record.owners;
+    if (!a || !b || a === b) return { ok: false };
+    if (senderConnectionId !== null && a !== senderConnectionId && b !== senderConnectionId) return { ok: false };
+
+    const members = this.nsp.adapter.rooms.get(record.roomName);
+    if (!(members instanceof Set) || members.size !== 2 || !members.has(a) || !members.has(b)) return { ok: false };
+
+    for (const exp of record.expected) {
+      let auth;
+      try { auth = this.roomAuthority(exp.connectionId); } catch { return { ok: false }; }
+      if (!auth || typeof auth !== 'object' || auth.authorized !== true) return { ok: false };
+      if (auth.userId !== exp.userId || auth.sessionId !== exp.sessionId
+        || auth.connectionGeneration !== exp.connectionGeneration
+        || auth.engineGeneration !== exp.engineGeneration
+        || auth.ownerGeneration !== exp.ownerGeneration
+        || auth.state !== 'MATCHED' || auth.matchId !== matchId || auth.reservationId !== null) {
+        return { ok: false };
+      }
+      if (this.gatewayAuthority && this.roomAuthority !== this.gatewayAuthority) {
+        let gwAuth;
+        try { gwAuth = this.gatewayAuthority(exp.connectionId); } catch { return { ok: false }; }
+        if (!gwAuth || typeof gwAuth !== 'object' || gwAuth.authorized !== true
+          || gwAuth.userId !== auth.userId || gwAuth.sessionId !== auth.sessionId
+          || gwAuth.connectionGeneration !== auth.connectionGeneration
+          || gwAuth.engineGeneration !== auth.engineGeneration
+          || gwAuth.ownerGeneration !== auth.ownerGeneration
+          || gwAuth.state !== 'MATCHED' || gwAuth.matchId !== matchId || gwAuth.reservationId !== null) {
+          return { ok: false };
+        }
+      }
+      const socket = this.nsp.sockets.get(exp.connectionId);
+      if (!socket || socket.connected !== true || socket.id !== exp.connectionId) return { ok: false };
+      const rooms = this.#socketRooms(socket);
+      if (!rooms.has(record.roomName)) return { ok: false };
+      for (const room of rooms) {
+        if (!this.#expectedRoomAllowed(room, socket.id, exp.sessionId, record.roomName)) return { ok: false };
+      }
+    }
+
+    return { ok: true, matchId: record.matchId, roomName: record.roomName, owners: record.owners };
+  }
+
   gauges() {
     let active = 0, revoked = 0, cleanupPending = 0, pendingJoins = 0;
     for (const record of this.#rooms.values()) {

@@ -1,6 +1,7 @@
 import { AsyncResource } from 'node:async_hooks';
 import { FoundationError, UUID } from './validation.js';
 import { CLIENT_EVENTS, parseEvent, acknowledgement, outbound, safeSnapshot, requestReference } from './gateway-contract.js';
+import { CALL_CLIENT_EVENTS, CallCoordinator, callAcknowledgement, callReference, parseCallEvent } from './call-signaling.js';
 import { RequestLedger, GatewayRates } from './gateway-policy.js';
 import { observeDeadline } from './response-deadline.js';
 import { readCookie } from '../session-cookie.js';
@@ -20,11 +21,28 @@ export class SocketGateway {
     if (currentDeadline() || !sessions?.fences || typeof sessions.authorize !== 'function' || typeof makeEngine !== 'function' || !Array.isArray(origins) || !origins.length) throw failure('SERVICE_UNAVAILABLE');
     this.sessions = sessions; this.safety = safety; this.origins = new Set(origins); this.now = now; this.wall = wall; this.timers = timers;
     this.ledger = ledger ?? new RequestLedger({ now }); this.rates = rates ?? new GatewayRates({ now });
+    this.calls = new CallCoordinator({
+      now,
+      emitToConnection: (connectionId, event, payload) => {
+        const target = this.#connections.get(connectionId);
+        if (!target || !target.ready || !this.#usable(target) || target.denial !== null || target.closeAfterResponse || target.overflowClosed) {
+          return false;
+        }
+        if (!this.#writable(target)) return false;
+        try {
+          target.socket.emit(event, payload);
+          return true;
+        } catch {
+          this.#diagnostics.adapterFailures++;
+          return false;
+        }
+      }
+    });
     this.engine = makeEngine({
       actorGuard: actor => this.actorGuard(actor),
       notify: batch => this.notify(batch),
       maintenance: () => {
-        this.ledger.sweep(); this.rates.sweep();
+        this.ledger.sweep(); this.rates.sweep(); this.calls.sweep();
         if (typeof this.safety?.kick === 'function') {
           try { this.safety.kick(); } catch { this.#diagnostics.adapterFailures++; }
         }
@@ -111,10 +129,11 @@ export class SocketGateway {
     r.generation = ++this.#sequence; r.ready = false; r.verified = false; r.engineGeneration = null; r.actor = null; r.initializing = null;
     if (r.joinIntent) { r.joinIntent.valid = false; r.joinIntent.context?.cancel(); }
     this.engine.disconnect(r.socket.id, reason);
+    this.calls.clearConnection(r.socket.id, 'disconnect');
   }
   detach(id) {
     const r = this.#connections.get(id); if (!r) return;
-    this.#pause(r); this.#connections.delete(id); this.rates.close(id);
+    this.#pause(r); this.calls.clearConnection(id, 'disconnect'); this.#connections.delete(id); this.rates.close(id);
     const set = this.#bySession.get(r.identity.sessionId); set?.delete(id); if (!set?.size) this.#bySession.delete(r.identity.sessionId);
     const account = this.#byAccount.get(r.identity.userId); account?.delete(id); if (!account?.size) this.#byAccount.delete(r.identity.userId);
   }
@@ -143,14 +162,49 @@ export class SocketGateway {
     // The packet middleware also counts unknown event names and rejects extra
     // positional arguments before any handler/database work.
     socket.use((packet, next) => {
-      const limited = this.rates.packet(socket.id);
-      if (limited) { this.#respond(packet.at(-1), acknowledgement(requestReference(packet[1]), 'RATE_LIMIT_EXCEEDED', limited), r); if (limited.close) socket.disconnect(true); return; }
+      let eligibleIcePacket = false;
+      if (
+        packet[0] === 'call:ice'
+        && packet.length === 3
+        && typeof packet[2] === 'function'
+        && r.ready
+        && this.#usable(r)
+        && !r.closeAfterResponse
+        && !r.overflowClosed
+        && this.origins.has(r.socket.handshake.headers.origin)
+      ) {
+        try {
+          const parsedIce = parseCallEvent('call:ice', packet[1], packet[2]);
+          const acc = this.engine?.state?.account?.(r.identity.userId);
+          if (
+            acc?.owner?.connectionId === r.socket.id
+            && acc?.state === 'MATCHED'
+            && acc?.matchId === parsedIce.matchId
+            && parsedIce.epoch === this.engine?.state?.epoch
+          ) {
+            eligibleIcePacket = true;
+          }
+        } catch {
+          eligibleIcePacket = false;
+        }
+      }
+      const limited = this.rates.packet(socket.id, eligibleIcePacket ? 'call:ice' : null);
+      if (limited) {
+        const reply = CALL_CLIENT_EVENTS.includes(packet[0])
+          ? callAcknowledgement(callReference(packet[1]), 'RATE_LIMIT_EXCEEDED', limited)
+          : acknowledgement(requestReference(packet[1]), 'RATE_LIMIT_EXCEEDED', limited);
+        this.#respond(packet.at(-1), reply, r); if (limited.close) socket.disconnect(true); return;
+      }
       if (CLIENT_EVENTS.includes(packet[0]) && (packet.length < 2 || packet.length > 3 || packet.length === 3 && typeof packet[2] !== 'function')) {
         this.#respond(packet.at(-1), acknowledgement(requestReference(packet[1]), 'INVALID_PAYLOAD'), r); return;
+      }
+      if (CALL_CLIENT_EVENTS.includes(packet[0]) && (packet.length !== 3 || typeof packet[2] !== 'function')) {
+        this.#respond(packet.at(-1), callAcknowledgement(callReference(packet[1]), 'INVALID_PAYLOAD'), r); return;
       }
       next();
     });
     for (const event of CLIENT_EVENTS) socket.on(event, (payload, ack) => { this.handle(r, event, payload, ack).catch(() => { this.#diagnostics.responseFailures++; }); });
+    for (const event of CALL_CLIENT_EVENTS) socket.on(event, (payload, ack) => { this.handleCall(r, event, payload, ack).catch(() => { this.#diagnostics.responseFailures++; }); });
     if (!this.origins.has(socket.handshake.headers.origin)) return Promise.resolve(false);
     return this.initialize(r);
   }
@@ -316,6 +370,9 @@ export class SocketGateway {
         const events = previous?.revision === payload.snapshot.revision && previous.epoch === payload.snapshot.epoch ? previous.events : new Set();
         events.add(eventKey); if (events.size > 32) events.delete(events.values().next().value);
         r.socket.emit(event, payload); r.lastSnapshot = { epoch: payload.snapshot.epoch, revision: payload.snapshot.revision, serialized, events };
+        if (event === 'match:ended' && typeof payload.matchId === 'string') {
+          this.calls.clearMatch(payload.matchId, { notifyPeers: false });
+        }
       }
     } catch { this.#diagnostics.adapterFailures++; throw failure('SERVICE_UNAVAILABLE'); }
   }
@@ -378,6 +435,7 @@ export class SocketGateway {
       else if (event === 'match:cancel') result = await this.engine.cancel(r.socket.id, payload.searchId);
       else if (event === 'match:leave') result = await this.engine.leave(r.socket.id, payload);
       else if (event === 'match:skip') result = await this.engine.skip(r.socket.id, payload.matchId);
+      else if (event === 'chat:send') result = this.#sendChatMessage(r, payload);
       else {
         if (typeof this.safety?.execute !== 'function') throw failure('SERVICE_UNAVAILABLE');
         if (this.#safetyRecovery.size + this.#safetyActive >= 1000) throw failure('BUSY');
@@ -436,10 +494,140 @@ export class SocketGateway {
       if (p.matchId && a.matchId !== p.matchId && !(a.lastTerminal?.matchId === p.matchId && a.lastTerminal.connectionId === r.socket.id && a.lastTerminal.intent === a.intent)) throw failure('STALE_MATCH');
       if (p.searchId === null && p.matchId === null && a.state !== 'IDLE') throw failure('INVALID_PAYLOAD');
     }
+    if (event === 'chat:send') {
+      if (a.state !== 'MATCHED' || a.matchId !== p.matchId) throw failure('STALE_MATCH');
+      if (a.availability !== 'READY') throw failure('SERVICE_UNAVAILABLE');
+    }
   }
-  gauges() { return { connections: this.#connections.size, pending: this.#pending, coordinatorOpen: !this.#rootClosed, safetyRecovery: this.#safetyRecovery.size, safetyActive: this.#safetyActive, ledger: this.ledger.gauges(), rates: this.rates.gauges(), ...this.#diagnostics }; }
+  #verifiedPartner(r, matchId) {
+    if (!r.ready || !this.#usable(r) || r.denial !== null || r.closeAfterResponse || r.overflowClosed) throw failure('SERVICE_UNAVAILABLE');
+    if (this.engine.state.availability !== 'READY') throw failure('SERVICE_UNAVAILABLE');
+    const a = this.engine.state.account(r.identity.userId);
+    if (!a) throw failure('STALE_MATCH');
+    if (a.owner && a.owner.connectionId !== r.socket.id) throw failure('OWNERSHIP_CONFLICT');
+    if (a.state !== 'MATCHED' || a.matchId !== matchId || !a.owner) throw failure('STALE_MATCH');
+    if (a.availability !== 'READY') throw failure('SERVICE_UNAVAILABLE');
+
+    const match = this.engine.state.active?.(matchId);
+    if (!match || !Array.isArray(match.owners) || match.owners.length !== 2 || !match.owners.includes(r.socket.id)) {
+      throw failure('STALE_MATCH');
+    }
+    const partnerConnId = match.owners[0] === r.socket.id ? match.owners[1] : match.owners[0];
+    const partnerConn = this.#connections.get(partnerConnId);
+    if (!partnerConn || !partnerConn.ready || !this.#usable(partnerConn) || partnerConn.denial !== null || partnerConn.closeAfterResponse || partnerConn.overflowClosed) {
+      throw failure('STALE_MATCH');
+    }
+    const selfAuth = this.roomAuthority(r.socket.id);
+    const partnerAuth = this.roomAuthority(partnerConnId);
+    if (!selfAuth.authorized || selfAuth.state !== 'MATCHED' || selfAuth.matchId !== matchId || selfAuth.reservationId !== null) {
+      throw failure('STALE_MATCH');
+    }
+    if (!partnerAuth.authorized || partnerAuth.state !== 'MATCHED' || partnerAuth.matchId !== matchId || partnerAuth.reservationId !== null) {
+      throw failure('STALE_MATCH');
+    }
+    if (selfAuth.userId === partnerAuth.userId || selfAuth.sessionId === partnerAuth.sessionId) {
+      throw failure('STALE_MATCH');
+    }
+    if (this.rooms) {
+      const roomCheck = typeof this.rooms.verifyActive === 'function'
+        ? this.rooms.verifyActive(matchId, r.socket.id)
+        : typeof this.rooms.verifyActiveMatch === 'function'
+          ? this.rooms.verifyActiveMatch(matchId, r.socket.id)
+          : { ok: false };
+      if (!roomCheck?.ok) throw failure('STALE_MATCH');
+    }
+    if (!this.#writable(r) || !this.#writable(partnerConn)) throw failure('SERVICE_UNAVAILABLE');
+    return { partnerConnId, partnerConn, selfAuth, partnerAuth };
+  }
+  #sendChatMessage(r, payload) {
+    const { partnerConn } = this.#verifiedPartner(r, payload.matchId);
+    const messageId = typeof this.engine?.state?.id === 'function' ? this.engine.state.id() : globalThis.crypto.randomUUID().toLowerCase();
+    const sentAt = this.wall();
+    const selfPacket = outbound('chat:message', { messageId, matchId: payload.matchId, sender: 'self', text: payload.text, sentAt });
+    const partnerPacket = outbound('chat:message', { messageId, matchId: payload.matchId, sender: 'partner', text: payload.text, sentAt });
+    try {
+      r.socket.emit('chat:message', selfPacket);
+      partnerConn.socket.emit('chat:message', partnerPacket);
+    } catch {
+      this.#diagnostics.adapterFailures++;
+      throw failure('SERVICE_UNAVAILABLE');
+    }
+    return { code: 'MESSAGE_SENT' };
+  }
+  async handleCall(r, event, raw, ack) {
+    let payload;
+    try { payload = parseCallEvent(event, raw, ack); }
+    catch {
+      try { this.rates.charge(r.identity.userId, event); } catch {}
+      this.#respond(ack, callAcknowledgement(callReference(raw), 'INVALID_PAYLOAD'), r);
+      return;
+    }
+    const deny = code => this.#respond(ack, callAcknowledgement(payload.callId, code), r);
+    if (!this.origins.has(r.socket.handshake.headers.origin)) { deny('ORIGIN_NOT_ALLOWED'); return; }
+    const fence = this.sessions.fences.status(r.identity);
+    if (fence !== 'OPEN') { deny(fence === 'REVOKED' ? 'SESSION_REVOKED' : fence === 'INELIGIBLE' ? 'ACCOUNT_INELIGIBLE' : 'SERVICE_UNAVAILABLE'); return; }
+    if (Math.min(r.identity.tokenExpiresAt, r.actor?.tokenExpiresAt ?? Infinity) <= this.wall()) {
+      this.#denyAuthorization(r, 'SESSION_EXPIRED'); deny('SESSION_EXPIRED'); r.socket.disconnect(true); return;
+    }
+    if (!r.ready || !this.#usable(r)) { deny('SERVICE_UNAVAILABLE'); return; }
+    if (this.#pending >= 16) { deny('BUSY'); return; }
+
+    let capture;
+    try { capture = this.sessions.fences.capture(r.identity); } catch { deny('SERVICE_UNAVAILABLE'); return; }
+    const generation = r.generation;
+    this.#pending++;
+    let authorized = false, context, quotaCharged = false;
+    const pending = this.#within({ valid: () => r.generation === generation && this.#usable(r) && capture.valid() }, async budget => {
+      context = budget;
+      const auth = await this.#authorize(r); budget.check();
+      if (!auth.session) throw failure(auth.code);
+      authorized = true;
+      const snapshot = this.#snapshot(r);
+      if (!snapshot) throw failure('SERVICE_UNAVAILABLE');
+      if (payload.epoch !== snapshot.epoch) throw failure('STALE_EPOCH');
+      const { partnerConnId, selfAuth, partnerAuth } = this.#verifiedPartner(r, payload.matchId);
+
+      const limited = this.rates.charge(r.identity.userId, event);
+      quotaCharged = true;
+      if (limited) return callAcknowledgement(payload.callId, 'RATE_LIMIT_EXCEEDED', limited);
+
+      const outcome = this.calls.process({
+        event,
+        payload,
+        senderConnId: r.socket.id,
+        senderUserId: selfAuth.userId,
+        partnerConnId,
+        partnerUserId: partnerAuth.userId
+      });
+      return callAcknowledgement(payload.callId, outcome.code);
+    }).catch(error => {
+      if (authorized && !quotaCharged) { try { this.rates.charge(r.identity.userId, event); } catch {} }
+      const revoked = this.sessions.fences.status(r.identity);
+      const code = revoked !== 'OPEN'
+        ? (revoked === 'REVOKED' ? 'SESSION_REVOKED' : revoked === 'INELIGIBLE' ? 'ACCOUNT_INELIGIBLE' : 'SERVICE_UNAVAILABLE')
+        : (r.denial ?? error.code);
+      if (fatalAuth.has(code) || !authorized) {
+        this.#denyAuthorization(r, code);
+      }
+      return callAcknowledgement(payload.callId, code);
+    }).finally(() => { capture.release(); this.#pending--; this.#finishRoot(); });
+
+    const response = context ? observeDeadline(context, pending) : pending;
+    let result;
+    try { result = await response; }
+    catch {
+      result = callAcknowledgement(payload.callId, 'SERVICE_UNAVAILABLE');
+      if (this.#connections.get(r.socket.id) === r) this.#denyAuthorization(r, 'SERVICE_UNAVAILABLE');
+    }
+    this.#respond(ack, result, r);
+    if (r.closeAfterResponse) r.socket.disconnect(true);
+  }
+  gauges() { return { connections: this.#connections.size, pending: this.#pending, coordinatorOpen: !this.#rootClosed, safetyRecovery: this.#safetyRecovery.size, safetyActive: this.#safetyActive, ledger: this.ledger.gauges(), rates: this.rates.gauges(), calls: this.calls.gauges(), ...this.#diagnostics }; }
   shutdown() {
-    this.#closed = true; this.#unsubscribe(); for (const r of [...this.#connections.values()]) { this.detach(r.socket.id); r.socket.disconnect(true); }
+    this.#unsubscribe();
+    this.calls.shutdown();
+    this.#closed = true;
+    for (const r of [...this.#connections.values()]) { this.detach(r.socket.id); r.socket.disconnect(true); }
     this.#finishRoot();
     return { pending: this.#pending, safetyRecovery: this.#safetyRecovery.size };
   }
