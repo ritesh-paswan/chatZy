@@ -244,6 +244,13 @@ export function createIntegratedPool({
       if (s?.user_id === values[2]) s.revoked_at ??= values[0];
       return [{ affectedRows: s?.user_id === values[2] ? 1 : 0 }, []];
     }
+    if (sql.startsWith('SELECT email,expires_at,sent_window_started_at,last_sent_at FROM verification_otps WHERE email=? FOR UPDATE')) {
+      countOp('otp:retention_lock');
+      f.state.log.push({ sql, values: [...values] });
+      await hooks.get('otp:retention_lock')?.(sql, values);
+      const row = f.data.otps.get(values[0]);
+      return [row ? [structuredClone(row)] : [], []];
+    }
     if (sql.includes('FROM verification_otps WHERE email=? FOR UPDATE')) {
       countOp('otp:read');
       f.state.log.push({ sql, values: [...values] });
@@ -278,11 +285,22 @@ export function createIntegratedPool({
       if (row) row.attempts = Number(row.attempts ?? 0) + 1;
       return [{ affectedRows: row ? 1 : 0 }, []];
     }
-    if (sql.startsWith('SELECT id, status FROM users WHERE email=? FOR UPDATE')) {
+    if (sql.startsWith('SELECT id, status') && sql.includes('FROM users WHERE email=? FOR UPDATE')) {
       countOp('auth:user_read');
       f.state.log.push({ sql, values: [...values] });
       await hooks.get('auth:user_read')?.(sql, values);
-      const list = [...f.data.users.values()].filter(u => u.email === values[0]).map(u => ({ id: u.id, status: u.status }));
+      const list = [...f.data.users.values()].filter(u => u.email === values[0]).map(u => ({
+        id: u.id, status: u.status, college_domain: u.college_domain, email_verified: u.email_verified, adult_attested: u.adult_attested
+      }));
+      return [list, []];
+    }
+    if (sql.startsWith('SELECT display_name, adult_attested, status FROM users WHERE email=? FOR UPDATE')) {
+      countOp('auth:user_read');
+      f.state.log.push({ sql, values: [...values] });
+      await hooks.get('auth:user_read')?.(sql, values);
+      const list = [...f.data.users.values()]
+        .filter(u => u.email === values[0])
+        .map(u => ({ display_name: u.display_name, adult_attested: u.adult_attested, status: u.status }));
       return [list, []];
     }
     if (sql.startsWith('INSERT INTO users')) {
@@ -298,6 +316,67 @@ export function createIntegratedPool({
       const [id, user_id, created_at, expires_at] = values;
       f.data.sessions.set(id, { id, user_id, created_at, expires_at, revoked_at: null });
       return [{ affectedRows: 1 }, []];
+    }
+    if (sql.startsWith('SELECT email FROM verification_otps WHERE expires_at<=')) {
+      countOp('otp:retention_read');
+      f.state.log.push({ sql, values: [...values] });
+      await hooks.get('otp:retention_read')?.(sql, values);
+      const [cutoff, windowCutoff, cooldownCutoff, limit] = values;
+      const rows = [...f.data.otps.values()]
+        .filter(row => {
+          if (Number(row.expires_at) > cutoff) return false;
+          if (values.length >= 4) {
+            return Number(row.sent_window_started_at) <= windowCutoff
+              && Number(row.last_sent_at) <= cooldownCutoff;
+          }
+          return true;
+        })
+        .sort((a, b) => Number(a.expires_at) - Number(b.expires_at) || a.email.localeCompare(b.email))
+        .slice(0, limit)
+        .map(row => ({ email: row.email }));
+      return [rows, []];
+    }
+    if (sql.startsWith('DELETE FROM verification_otps WHERE email=? AND expires_at<=')) {
+      countOp('otp:retention_delete');
+      f.state.log.push({ sql, values: [...values] });
+      await hooks.get('otp:retention_delete')?.(sql, values);
+      const [email, cutoff, windowCutoff, cooldownCutoff] = values;
+      const row = f.data.otps.get(email);
+      const eligible = Boolean(row)
+        && Number(row.expires_at) <= cutoff
+        && Number(row.sent_window_started_at) <= windowCutoff
+        && Number(row.last_sent_at) <= cooldownCutoff;
+      if (eligible) f.data.otps.delete(email);
+      return [{ affectedRows: eligible ? 1 : 0 }, []];
+    }
+    if (sql.startsWith('SELECT id FROM auth_sessions WHERE expires_at<=')) {
+      countOp('session:retention_read');
+      f.state.log.push({ sql, values: [...values] });
+      await hooks.get('session:retention_read')?.(sql, values);
+      const [cutoff, limit] = values;
+      const rows = [...f.data.sessions.values()]
+        .filter(row => Number(row.expires_at) <= cutoff)
+        .sort((a, b) => Number(a.expires_at) - Number(b.expires_at) || a.id.localeCompare(b.id))
+        .slice(0, limit)
+        .map(row => ({ id: row.id }));
+      return [rows, []];
+    }
+    if (sql.startsWith('SELECT id,user_id,expires_at FROM auth_sessions WHERE id=?')) {
+      countOp('session:retention_context');
+      f.state.log.push({ sql, values: [...values] });
+      await hooks.get('session:retention_context')?.(sql, values);
+      const row = f.data.sessions.get(values[0]);
+      return [row ? [{ id: row.id, user_id: row.user_id, expires_at: row.expires_at }] : [], []];
+    }
+    if (sql.startsWith('DELETE FROM auth_sessions WHERE id=? AND user_id=? AND expires_at<=')) {
+      countOp('session:retention_delete');
+      f.state.log.push({ sql, values: [...values] });
+      await hooks.get('session:retention_delete')?.(sql, values);
+      const [id, userId, cutoff] = values;
+      const row = f.data.sessions.get(id);
+      const eligible = Boolean(row) && row.user_id === userId && Number(row.expires_at) <= cutoff;
+      if (eligible) f.data.sessions.delete(id);
+      return [{ affectedRows: eligible ? 1 : 0 }, []];
     }
     if (sql.startsWith('DELETE FROM verification_otps WHERE email=?')) {
       countOp('otp:delete');
@@ -513,6 +592,7 @@ export function createIntegratedHarness(t, runtimeOptions = {}) {
     repositoryOptions: runtimeOptions.repositoryOptions ?? {},
     safetyOptions: runtimeOptions.safetyOptions ?? {},
     roomOptions: runtimeOptions.roomOptions ?? {},
+    retentionOptions: runtimeOptions.retentionOptions ?? {},
     ledger: runtimeOptions.ledger,
     rates: runtimeOptions.rates,
     now: runtimeOptions.now ?? (useRealClock ? () => performance.now() : clock.now),

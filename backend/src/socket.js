@@ -2,11 +2,21 @@ import { Server } from 'socket.io';
 import { config } from './config.js';
 import { COOKIE_NAME, sessionFromToken, onSessionRevoked } from './session.js';
 import { readCookie } from './session-cookie.js';
+import { hasDisallowedPollingContentType, hasMalformedSecurityHeaders, hasUntrustedHttpOrigin, parseStrictOrigin } from './http-errors.js';
 
-export function attachSocketServer(server, { sessions = { sessionFromToken, onSessionRevoked }, gateway = null, origins = config.webOrigins } = {}) {
+function rejectEngineRequest(req, res, next) {
+  if (!req.headers?.upgrade && typeof res?.writeHead === 'function' && typeof res?.end === 'function') {
+    res.writeHead(403, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Forbidden origin' }));
+    return;
+  }
+  return next(new Error('Forbidden origin'));
+}
+
+export function attachSocketServer(server, { sessions = { sessionFromToken, onSessionRevoked }, gateway = null, origins = config.webOrigins, isDraining = () => false } = {}) {
   const io = new Server(server, {
     cors: { origin: origins, credentials: true },
-    maxHttpBufferSize: 10000,
+    maxHttpBufferSize: 24576,
     transports: ['websocket', 'polling']
   });
   const sessionRoom = id => `session:${id}`;
@@ -18,10 +28,40 @@ export function attachSocketServer(server, { sessions = { sessionFromToken, onSe
   const unsubscribe = sessions.onSessionRevoked?.(id => io.in(sessionRoom(id)).disconnectSockets(true)) ?? (() => {});
   server.once('close', unsubscribe);
 
+  io.engine.use((req, res, next) => {
+    if (hasMalformedSecurityHeaders(req)) {
+      return rejectEngineRequest(req, res, next);
+    }
+    const rawOrigin = req.headers?.origin;
+    const hasOrigin = rawOrigin !== undefined;
+    const parsedOrigin = hasOrigin ? parseStrictOrigin(rawOrigin) : null;
+    const originAllowed = parsedOrigin !== null && origins.includes(parsedOrigin);
+
+    // Block missing-Origin requests carrying untrusted/contradictory browser Fetch Metadata or Referer,
+    // and block contradictory headers paired with allowlisted origins before Engine.IO transport handling.
+    if ((!hasOrigin || originAllowed) && hasUntrustedHttpOrigin(req, origins)) {
+      return rejectEngineRequest(req, res, next);
+    }
+
+    const sid = req._query?.sid;
+    if (typeof sid === 'string' && Object.hasOwn(io.engine.clients, sid)) {
+      const client = io.engine.clients[sid];
+      const clientOrigin = client?.request?.headers?.origin;
+      if (rawOrigin !== clientOrigin) {
+        return rejectEngineRequest(req, res, next);
+      }
+      if (req.method === 'POST' && hasDisallowedPollingContentType(req)) {
+        return rejectEngineRequest(req, res, next);
+      }
+    }
+
+    return next();
+  });
+
   io.use(async (socket, next) => {
     try {
-      const origin = socket.handshake.headers.origin;
-      if (origin && !origins.includes(origin)) return next(new Error('Forbidden origin'));
+      if (isDraining()) return next(new Error('Server shutting down'));
+      if (hasUntrustedHttpOrigin(socket.request, origins)) return next(new Error('Forbidden origin'));
       const token = readCookie(socket.handshake.headers.cookie, COOKIE_NAME);
       const guard = sessions.beginSocket?.(token);
       if (guard) {
@@ -36,7 +76,7 @@ export function attachSocketServer(server, { sessions = { sessionFromToken, onSe
       };
       if (guard) await guard.run(authenticate); else await authenticate();
       const entry = initializations.get(socket); if (entry) entry.phase = 'accepted';
-      if (socket.client.conn.readyState !== 'open') { finishInitialization(socket); return next(new Error('Authentication required')); }
+      if (isDraining() || socket.client.conn.readyState !== 'open') { finishInitialization(socket); return next(new Error('Authentication required')); }
       next();
     } catch {
       finishInitialization(socket);
@@ -48,6 +88,7 @@ export function attachSocketServer(server, { sessions = { sessionFromToken, onSe
     let expiryTimer;
     socket.once('disconnect', () => clearTimeout(expiryTimer));
     try {
+      if (isDraining()) return socket.disconnect(true);
       const entry = initializations.get(socket); if (entry) entry.phase = 'registration';
       const initialize = async budget => {
       await socket.join(sessionRoom(socket.data.sessionId));
@@ -56,7 +97,7 @@ export function attachSocketServer(server, { sessions = { sessionFromToken, onSe
       const token = readCookie(socket.handshake.headers.cookie, COOKIE_NAME);
       const session = await sessions.sessionFromToken(token);
       budget?.check();
-      if (!session || !socket.connected) return socket.disconnect(true);
+      if (isDraining() || !session || !socket.connected) return socket.disconnect(true);
       expiryTimer = setTimeout(() => socket.disconnect(true), Math.max(0, session.expiresAt - Date.now()));
       expiryTimer.unref();
       // This tests authenticated real-time access; there is NO matching queue yet.

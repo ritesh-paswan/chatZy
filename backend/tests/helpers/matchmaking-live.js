@@ -478,6 +478,7 @@ export function isAllowedStage5WorkloadSql(statement, values = [], context = {})
     || sql === 'SELECT email, display_name, otp_hash, expires_at, attempts FROM verification_otps WHERE email=? FOR UPDATE'
     || sql === 'UPDATE verification_otps SET attempts=attempts+1 WHERE email=?'
     || sql === 'SELECT id, status FROM users WHERE email=? FOR UPDATE'
+    || sql === 'SELECT id, status, college_domain, email_verified, adult_attested FROM users WHERE email=? FOR UPDATE'
     || sql === 'DELETE FROM verification_otps WHERE email=?') {
     return values.length === 1 && emails.has(values[0]);
   }

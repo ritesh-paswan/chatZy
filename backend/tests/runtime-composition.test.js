@@ -251,9 +251,11 @@ function createRuntimePool({
       Object.assign(f.data.otps.get(email), { display_name, otp_hash, expires_at, attempts: 0, sent_count, sent_window_started_at, last_sent_at });
       return [{ affectedRows: 1 }, []];
     }
-    if (sql.startsWith('SELECT id, status FROM users WHERE email=? FOR UPDATE')) {
+    if (sql.startsWith('SELECT id, status') && sql.includes('FROM users WHERE email=? FOR UPDATE')) {
       f.state.log.push({ sql, values: [...values] });
-      const list = [...f.data.users.values()].filter(u => u.email === values[0]).map(u => ({ id: u.id, status: u.status }));
+      const list = [...f.data.users.values()].filter(u => u.email === values[0]).map(u => ({
+        id: u.id, status: u.status, college_domain: u.college_domain, email_verified: u.email_verified, adult_attested: u.adult_attested
+      }));
       return [list, []];
     }
     if (sql.startsWith('INSERT INTO users')) {

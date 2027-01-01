@@ -29,8 +29,8 @@ export function gatewayDatabase({ clock, fences = new SessionFences() } = {}) {
       if (sql.includes('FROM verification_otps WHERE email=? FOR UPDATE')) {
         f.state.log.push({ sql, values: [...values] }); const row = f.data.otps.get(values[0]); return [row ? [structuredClone(row)] : [], []];
       }
-      if (sql.startsWith('SELECT id, status FROM users WHERE email=? FOR UPDATE')) {
-        f.state.log.push({ sql, values: [...values] }); return [[...f.data.users.values()].filter(u => u.email === values[0]).map(u => ({ id: u.id, status: u.status })), []];
+      if (sql.startsWith('SELECT id, status') && sql.includes('FROM users WHERE email=? FOR UPDATE')) {
+        f.state.log.push({ sql, values: [...values] }); return [[...f.data.users.values()].filter(u => u.email === values[0]).map(u => ({ id: u.id, status: u.status, college_domain: u.college_domain, email_verified: u.email_verified, adult_attested: u.adult_attested })), []];
       }
       if (sql.startsWith('INSERT INTO auth_sessions')) {
         f.state.log.push({ sql, values: [...values] }); const [id, user_id, created_at, expires_at] = values;

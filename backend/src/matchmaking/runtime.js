@@ -8,16 +8,14 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import { config } from '../config.js';
-import { pool as sharedPool } from '../db.js';
-import { apiErrorHandler, safeErrorCode } from '../http-errors.js';
-import {
-  COOKIE_NAME, sessionFromToken, inspectSession, sessionIdentity,
-  onSessionRevoked, createSession, revokeSession, requireAuth
-} from '../session.js';
+import { apiErrorHandler, hasMalformedSecurityHeaders, hasUntrustedHttpOrigin, parseStrictOrigin, safeErrorCode } from '../http-errors.js';
+import { COOKIE_NAME, inspectSession, sessionIdentity, createSession } from '../session.js';
+import { normalizeCollegeDomain, normalizeCollegeDomains } from '../auth-utils.js';
 import { createAuthRouter } from '../auth-routes.js';
+import { createProfileRouter } from '../profile-routes.js';
 import { attachSocketServer } from '../socket.js';
 import { DatabaseAdmission } from '../db-admission.js';
-import { createAuthDatabase } from '../auth-database.js';
+import { createAuthDatabase, createAdmittedDatabase } from '../auth-database.js';
 import { SessionFences } from '../session-fence.js';
 import { createSessionRuntime } from '../session-runtime.js';
 import { SafetyService } from '../safety/service.js';
@@ -27,9 +25,10 @@ import { MatchmakingRepository } from './repository.js';
 import { MatchingEngine } from './engine.js';
 import { SocketGateway } from './events.js';
 import { RoomManager } from './rooms.js';
+import { createRetentionWorker } from './retention-worker.js';
 import { inspectDatabase } from './database-preflight.js';
 import { TABLES } from './schema.js';
-import { sqlCall } from './deadline.js';
+import { withDeadline, sqlCall } from './deadline.js';
 import { policyLimits } from './policy.js';
 import { FoundationError, UUID } from './validation.js';
 
@@ -73,12 +72,30 @@ function validateNetworkAndDomains({ nodeEnv, host, port, trustProxyHops, webOri
     throw failConfig();
   }
   if (!Array.isArray(collegeDomains) || !collegeDomains.length
-    || collegeDomains.some(d => typeof d !== 'string' || !d.trim() || /\s/.test(d))) {
+    || collegeDomains.some(d => typeof d !== 'string' || /\s/.test(d) || normalizeCollegeDomain(d) === null)) {
     throw failConfig();
   }
   if (!Array.isArray(adminUserIds) || adminUserIds.some(aid => typeof aid !== 'string' || !UUID.test(aid))) {
     throw failConfig();
   }
+}
+
+function validateAndNormalizeHttpTimeouts(httpTimeouts) {
+  const source = httpTimeouts ?? config.httpTimeouts ?? { keepAliveTimeoutMs: 65000, headersTimeoutMs: 66000, requestTimeoutMs: 300000 };
+  if (!source || typeof source !== 'object') throw failConfig();
+  const { keepAliveTimeoutMs, headersTimeoutMs, requestTimeoutMs = 300000 } = source;
+  if (!Number.isSafeInteger(keepAliveTimeoutMs) || keepAliveTimeoutMs < 1000 || keepAliveTimeoutMs > 290000) throw failConfig();
+  if (!Number.isSafeInteger(headersTimeoutMs) || headersTimeoutMs <= keepAliveTimeoutMs || headersTimeoutMs > 295000) throw failConfig();
+  if (!Number.isSafeInteger(requestTimeoutMs) || requestTimeoutMs < headersTimeoutMs || requestTimeoutMs > 600000) throw failConfig();
+  return Object.freeze({ keepAliveTimeoutMs, headersTimeoutMs, requestTimeoutMs });
+}
+
+function applyHttpServerTimeouts(httpServer, { keepAliveTimeoutMs, headersTimeoutMs, requestTimeoutMs }) {
+  // Set headersTimeout slightly above keepAliveTimeout to satisfy Node's HTTP server invariant
+  // and reduce proxy keep-alive close races while drain still uses closeIdleConnections().
+  httpServer.keepAliveTimeout = keepAliveTimeoutMs;
+  httpServer.headersTimeout = headersTimeoutMs;
+  httpServer.requestTimeout = requestTimeoutMs;
 }
 
 function buildExpressApp({
@@ -88,16 +105,27 @@ function buildExpressApp({
   webOrigins,
   rateLimitEnabled,
   authRouter,
+  profileRouter = null,
   safetyRouter = null,
-  getAvailability
+  getAvailability,
+  isDraining = () => false,
+  isReady = null
 }) {
   const app = express();
   app.disable('x-powered-by');
   if (nodeEnv === 'production' && trustProxyHops > 0) app.set('trust proxy', trustProxyHops);
   app.use(helmet());
+  app.use((req, res, next) => {
+    if (hasMalformedSecurityHeaders(req)) {
+      return res.status(403).json({ error: 'Forbidden origin' });
+    }
+    next();
+  });
   app.use(cors({
     origin(origin, callback) {
-      if (!origin || webOrigins.includes(origin)) return callback(null, true);
+      if (!origin) return callback(null, true);
+      const parsedOrigin = parseStrictOrigin(origin);
+      if (parsedOrigin && webOrigins.includes(parsedOrigin)) return callback(null, true);
       const error = new Error('CORS origin not allowed');
       error.status = 403;
       callback(error);
@@ -106,12 +134,27 @@ function buildExpressApp({
   }));
 
   app.use((req, res, next) => {
-    const origin = req.headers.origin;
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
-        origin && !webOrigins.includes(origin)) {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)
+      && hasUntrustedHttpOrigin(req, webOrigins, { rejectFormContentType: /^\/api(?:\/|$)/i.test(req.path || '') })) {
       return res.status(403).json({ error: 'Forbidden origin' });
     }
     next();
+  });
+
+  // Unauthenticated, zero-DB, O(1) readiness probe mounted before /api rate limiting
+  // so platform health checkers cannot receive 429 or stale cached readiness across transitions.
+  app.get('/api/ready', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const state = typeof isReady === 'function'
+      ? isReady()
+      : (isDraining() ? { ready: false, status: 'DRAINING' } : { ready: true, status: enabled ? getAvailability() : 'DISABLED' });
+    if (state?.ready === true) {
+      return res.status(200).json({ ok: true, ready: true, status: state.status });
+    }
+    if (isDraining() || state?.status === 'DRAINING') {
+      res.setHeader('Connection', 'close');
+    }
+    return res.status(503).json({ ok: false, ready: false, status: state?.status || 'UNAVAILABLE' });
   });
 
   app.use(express.json({ limit: '16kb', type: 'application/json' }));
@@ -129,7 +172,13 @@ function buildExpressApp({
     if (!enabled) return res.json({ ok: true, service: 'chatzy-api' });
     return res.json({ ok: true, service: 'chatzy-api', availability: getAvailability() });
   });
+  app.use((_req, res, next) => {
+    if (!isDraining()) return next();
+    res.setHeader('Connection', 'close');
+    return res.status(503).json({ error: 'Server shutting down' });
+  });
   app.use('/api/auth', authRouter);
+  if (profileRouter) app.use('/api/profile', profileRouter);
   if (enabled && safetyRouter) app.use('/api/admin/safety', safetyRouter);
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
   app.use(apiErrorHandler);
@@ -476,9 +525,12 @@ function createDisabledRuntime({
   host,
   port,
   trustProxyHops,
+  httpTimeouts,
   webOrigins,
   collegeDomains,
   cookieName,
+  admissionOptions = {},
+  shutdownTimeoutMs = 5000,
   wall,
   rateLimitEnabled,
   now,
@@ -486,56 +538,125 @@ function createDisabledRuntime({
 }) {
   if (!pool || typeof pool.query !== 'function' || typeof pool.execute !== 'function') throw failConfig();
 
+  let phase = 'STOPPED';
+  let draining = false;
+  const checkDraining = () => draining || phase === 'DRAINING' || phase === 'CLOSED';
+
+  const normalizedDomains = normalizeCollegeDomains(collegeDomains);
+  const admission = new DatabaseAdmission(pool, { timers, ...admissionOptions });
+  const authDatabase = createAdmittedDatabase({
+    admission,
+    readLane: 'authentication',
+    transactionLane: 'authentication',
+    monotonicNow: now,
+    timers,
+    preserveReadDriverErrors: true,
+    isDraining: checkDraining
+  });
+  const profileDatabase = createAdmittedDatabase({
+    admission,
+    readLane: 'foreground',
+    transactionLane: 'foreground',
+    monotonicNow: now,
+    timers,
+    preserveReadDriverErrors: true,
+    isDraining: checkDraining
+  });
+  const criticalSessionDatabase = createAdmittedDatabase({
+    admission,
+    readLane: 'critical-interactive',
+    transactionLane: 'critical-interactive',
+    monotonicNow: now,
+    timers,
+    preserveReadDriverErrors: true,
+    isDraining: checkDraining
+  });
+
   const localEvents = new EventEmitter();
-  const phase0Sessions = pool === sharedPool
-    ? { requireAuth, createSession, revokeSession, sessionFromToken, onSessionRevoked }
-    : (() => {
-        const poolSessionFromToken = async token => (await inspectSession(token, { executor: pool })).session;
-        return {
-          createSession: (userId, executor = pool) => createSession(userId, executor),
-          sessionFromToken: poolSessionFromToken,
-          onSessionRevoked: listener => {
-            localEvents.on('revoked', listener);
-            return () => localEvents.off('revoked', listener);
-          },
-          revokeSession: async token => {
-            const actor = sessionIdentity(token);
-            if (!actor) return;
-            await pool.execute(
-              'UPDATE auth_sessions SET revoked_at=COALESCE(revoked_at, ?) WHERE id=? AND user_id=?',
-              [wall(), actor.sessionId, actor.userId]
-            );
-            localEvents.emit('revoked', actor.sessionId);
-          },
-          requireAuth: async (req, res, next) => {
-            try {
-              const session = await poolSessionFromToken(req.cookies?.[cookieName]);
-              if (!session) return res.status(401).json({ error: 'Unauthorized' });
-              req.user = session.user;
-              req.sessionId = session.id;
-              next();
-            } catch (error) { next(error); }
-          }
-        };
-      })();
+  const poolSessionFromToken = async token => (
+    await inspectSession(token, { executor: authDatabase, collegeDomains: normalizedDomains })
+  ).session;
+  const phase0Sessions = {
+    createSession: (userId, executor) => createSession(userId, executor ?? authDatabase),
+    sessionFromToken: poolSessionFromToken,
+    onSessionRevoked: listener => {
+      localEvents.on('revoked', listener);
+      return () => localEvents.off('revoked', listener);
+    },
+    revokeSession: async token => {
+      const actor = sessionIdentity(token);
+      if (!actor) return;
+      await criticalSessionDatabase.execute(
+        'UPDATE auth_sessions SET revoked_at=COALESCE(revoked_at, ?) WHERE id=? AND user_id=?',
+        [wall(), actor.sessionId, actor.userId]
+      );
+      localEvents.emit('revoked', actor.sessionId);
+    },
+    requireAuth: async (req, res, next) => {
+      try {
+        const session = await poolSessionFromToken(req.cookies?.[cookieName]);
+        if (!session) return res.status(401).json({ error: 'Unauthorized' });
+        req.user = session.user;
+        req.sessionId = session.id;
+        next();
+      } catch (error) { next(error); }
+    }
+  };
 
   const authRouter = createAuthRouter({
-    database: pool,
+    database: authDatabase,
+    collegeDomains: [...normalizedDomains],
     sessions: {
       requireAuth: phase0Sessions.requireAuth,
       createSession: phase0Sessions.createSession,
       revokeSession: phase0Sessions.revokeSession
     }
   });
+  const profileRouter = createProfileRouter({
+    database: profileDatabase,
+    sessions: { requireAuth: phase0Sessions.requireAuth },
+    collegeDomains: [...normalizedDomains],
+    includeBlocksFilter: true,
+    rateLimitEnabled,
+    now: wall
+  });
+  let started = false;
+  let listenedOnce = false;
+  let startFailed = false;
+  let lastShutdownTimedOut = false;
+  let lastStartErrorCode = null;
+  let lastStartCleanup = null;
+  let startPromise = null;
+  let shutdownPromise = null;
+  let shutdownResult = null;
+  const startupProbes = new Set();
+
+  const getDisabledReadiness = () => {
+    if (startFailed) {
+      return { ready: false, status: 'UNAVAILABLE' };
+    }
+    if (draining || phase === 'DRAINING' || phase === 'CLOSED') {
+      return { ready: false, status: phase === 'CLOSED' ? 'CLOSED' : 'DRAINING' };
+    }
+    if (!started || phase !== 'DISABLED' || (listenedOnce && !httpServer.listening)) {
+      return { ready: false, status: 'STARTING' };
+    }
+    return { ready: true, status: 'DISABLED' };
+  };
+
   const app = buildExpressApp({
     enabled: false,
     nodeEnv,
     trustProxyHops,
     webOrigins: [...webOrigins],
     rateLimitEnabled,
-    authRouter
+    authRouter,
+    profileRouter,
+    isDraining: () => draining,
+    isReady: getDisabledReadiness
   });
   const httpServer = createServer(app);
+  applyHttpServerTimeouts(httpServer, httpTimeouts);
   const transports = new Set();
   const io = attachSocketServer(httpServer, {
     sessions: {
@@ -543,9 +664,14 @@ function createDisabledRuntime({
       onSessionRevoked: phase0Sessions.onSessionRevoked
     },
     gateway: null,
-    origins: [...webOrigins]
+    origins: [...webOrigins],
+    isDraining: () => draining
   });
   io.engine.on('connection', transport => {
+    if (draining) {
+      try { transport.close(); } catch {}
+      return;
+    }
     transports.add(transport);
     transport.once('close', () => transports.delete(transport));
   });
@@ -553,22 +679,27 @@ function createDisabledRuntime({
   const poolCloser = createPoolCloser({ pool, closePool, now, timers });
   const serverDrainer = createServerDrainer({ io, httpServer, transports, now, timers });
 
-  let phase = 'STOPPED';
-  let started = false;
-  let draining = false;
-  let lastShutdownTimedOut = false;
-  let lastStartErrorCode = null;
-  let lastStartCleanup = null;
-  let startPromise = null;
-  let shutdownPromise = null;
-  let shutdownResult = null;
+  function admissionDrained() {
+    const snap = admission.snapshot();
+    return Object.values(snap).every(lane => lane.active === 0 && lane.waiting === 0);
+  }
+
+  function databaseDrained() {
+    return authDatabase.gauges().owned === 0
+      && profileDatabase.gauges().owned === 0
+      && criticalSessionDatabase.gauges().owned === 0
+      && startupProbes.size === 0
+      && admissionDrained();
+  }
 
   function disabledDiagnostics({ timedOut = draining ? lastShutdownTimedOut : false, poolRequired = draining && closePool } = {}) {
     const poolSnap = poolCloser.snapshot();
+    const adm = admission.snapshot();
+    const dbDrained = databaseDrained();
     const ioDrained = serverDrainer.isDrained();
     const httpClosed = serverDrainer.isHttpClosed();
     const poolSatisfied = !poolRequired || poolSnap.closed;
-    const drained = !timedOut && ioDrained && poolSatisfied;
+    const drained = !timedOut && ioDrained && dbDrained && poolSatisfied;
     return {
       enabled: false,
       phase,
@@ -578,11 +709,54 @@ function createDisabledRuntime({
       timedOut,
       ioDrained,
       httpClosed,
+      databaseDrained: dbDrained,
       poolClosed: poolSnap.closed,
       poolCloseState: poolSnap.state,
+      admission: adm,
       lastStartErrorCode,
       lastStartCleanup
     };
+  }
+
+  function runDisabledStartupProbe(sql, timeoutMs = 3000) {
+    if (checkDraining()) {
+      throw failConfig('SERVICE_UNAVAILABLE', 503);
+    }
+    return withDeadline({ timeoutMs: 8000, now, timers }, budget => {
+      budget.check();
+      const remaining = Math.min(timeoutMs, Math.max(0, Math.ceil(budget.deadline - now())));
+      if (remaining <= 0) {
+        throw new FoundationError('DB_OPERATION_TIMEOUT', 503);
+      }
+      let settled = false;
+      let timer = null;
+      let unsub = null;
+      // Track the actual pool.query promise until settled so pool.end() waits even after a caller timeout.
+      const probePromise = Promise.resolve().then(() => {
+        budget.check();
+        if (checkDraining()) throw failConfig('SERVICE_UNAVAILABLE', 503);
+        return pool.query(sql);
+      });
+      startupProbes.add(probePromise);
+      probePromise.then(
+        () => { settled = true; startupProbes.delete(probePromise); },
+        () => { settled = true; startupProbes.delete(probePromise); }
+      );
+      const timeoutPromise = new Promise((_, reject) => {
+        const stop = error => {
+          if (settled) return;
+          settled = true;
+          reject(error);
+        };
+        timer = timers.setTimeout(() => stop(new FoundationError('DB_OPERATION_TIMEOUT', 503)), remaining);
+        timer?.unref?.();
+        unsub = budget.subscribe(stop);
+      });
+      return Promise.race([probePromise, timeoutPromise]).finally(() => {
+        if (timer !== null) timers.clearTimeout(timer);
+        unsub?.();
+      });
+    });
   }
 
   async function start({ listen = true } = {}) {
@@ -596,11 +770,15 @@ function createDisabledRuntime({
 
     startPromise = (async () => {
       try {
-        const [[ok]] = await pool.query('SELECT 1 AS ok');
-        if (ok?.ok !== 1) throw failConfig('SERVICE_UNAVAILABLE', 503);
-        if (draining) throw failConfig('SERVICE_UNAVAILABLE', 503);
-        await pool.query('SELECT id, user_id, expires_at, revoked_at FROM auth_sessions LIMIT 0');
-        if (draining) throw failConfig('SERVICE_UNAVAILABLE', 503);
+        // Bounded boot-only probes run directly against pool.query(sql) before HTTP listen starts
+        // so greenfield Phase 0 fixtures without pool.getConnection() stay compatible.
+        await withDeadline({ timeoutMs: 8000, now, timers }, async () => {
+          const [[ok]] = await runDisabledStartupProbe('SELECT 1 AS ok');
+          if (checkDraining()) throw failConfig('SERVICE_UNAVAILABLE', 503);
+          if (ok?.ok !== 1) throw failConfig('SERVICE_UNAVAILABLE', 503);
+          await runDisabledStartupProbe('SELECT id, user_id, expires_at, revoked_at FROM auth_sessions LIMIT 0');
+        });
+        if (checkDraining()) throw failConfig('SERVICE_UNAVAILABLE', 503);
         if (listen && !httpServer.listening) {
           await new Promise((resolve, reject) => {
             const onError = err => { httpServer.off('listening', onListen); reject(err); };
@@ -609,16 +787,20 @@ function createDisabledRuntime({
             httpServer.once('listening', onListen);
             httpServer.listen(port, host);
           });
+          listenedOnce = true;
+        } else if (httpServer.listening) {
+          listenedOnce = true;
         }
-        if (draining) throw failConfig('SERVICE_UNAVAILABLE', 503);
+        if (checkDraining()) throw failConfig('SERVICE_UNAVAILABLE', 503);
         started = true;
         phase = 'DISABLED';
         return { enabled: false, ready: true, availability: 'DISABLED', domains: collegeDomains.length, port: httpServer.address()?.port ?? null };
       } catch (error) {
+        if (!draining) startFailed = true;
         draining = true;
         lastStartErrorCode = safeErrorCode(error);
         try {
-          lastStartCleanup = await shutdown({ timeoutMs: 5000 });
+          lastStartCleanup = await shutdown({ timeoutMs: shutdownTimeoutMs });
         } catch {}
         throw error;
       }
@@ -631,7 +813,7 @@ function createDisabledRuntime({
     }
   }
 
-  async function shutdown({ timeoutMs = 5000 } = {}) {
+  async function shutdown({ timeoutMs = shutdownTimeoutMs } = {}) {
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60000) {
       throw failConfig('INVALID_DEADLINE', 400);
     }
@@ -645,16 +827,41 @@ function createDisabledRuntime({
       const deadlineMs = now() + timeoutMs;
 
       serverDrainer.initiateHttpClose();
+      const waitForAdmissionDrain = async () => {
+        while (!databaseDrained()) {
+          const remaining = deadlineMs - now();
+          if (remaining <= 0) return false;
+          await new Promise(resolve => {
+            const t = timers.setTimeout(resolve, Math.min(5, Math.max(1, remaining)));
+            t?.unref?.();
+          });
+        }
+        return true;
+      };
+      const settlement = Promise.allSettled([
+        authDatabase.settle(),
+        profileDatabase.settle(),
+        criticalSessionDatabase.settle(),
+        Promise.allSettled([...startupProbes]),
+        waitForAdmissionDrain()
+      ]);
+      const waited = await boundedWait(settlement, deadlineMs, { now, timers });
       const ioOutcome = await serverDrainer.drain(deadlineMs);
+      const dbSettled = databaseDrained();
 
-      const poolSnap = ioOutcome.drained
+      const safeToClosePool = ioOutcome.drained && dbSettled;
+      const poolSnap = safeToClosePool
         ? await poolCloser.close(deadlineMs)
         : poolCloser.snapshot();
 
       const poolSatisfied = !closePool || poolSnap.closed;
-      const timedOut = Boolean(ioOutcome.timedOut || poolSnap.timedOut);
+      const timedOut = Boolean(
+        ioOutcome.timedOut
+        || poolSnap.timedOut
+        || (!dbSettled && (waited.timedOut || now() >= deadlineMs))
+      );
       lastShutdownTimedOut = timedOut;
-      const drained = !timedOut && ioOutcome.drained && poolSatisfied;
+      const drained = !timedOut && ioOutcome.drained && dbSettled && poolSatisfied;
       phase = drained ? 'CLOSED' : 'DRAINING';
 
       const receipt = Object.freeze({
@@ -663,6 +870,7 @@ function createDisabledRuntime({
         timedOut,
         ioDrained: ioOutcome.drained,
         httpClosed: ioOutcome.httpClosed,
+        databaseDrained: dbSettled,
         poolClosed: poolSnap.closed,
         poolCloseState: poolSnap.state,
         phase
@@ -683,6 +891,10 @@ function createDisabledRuntime({
   return Object.freeze({
     enabled: false,
     pool,
+    admission,
+    authDatabase,
+    profileDatabase,
+    criticalSessionDatabase,
     app,
     httpServer,
     io,
@@ -698,12 +910,16 @@ function createDisabledRuntime({
         timedOut: diag.timedOut,
         ioDrained: diag.ioDrained,
         httpClosed: diag.httpClosed,
+        databaseDrained: diag.databaseDrained,
         poolClosed: diag.poolClosed,
-        poolCloseState: diag.poolCloseState
+        poolCloseState: diag.poolCloseState,
+        admission: diag.admission
       };
     },
+    admissionDrained,
     start,
-    shutdown
+    shutdown,
+    retention: null
   });
 }
 
@@ -729,11 +945,13 @@ export function createMatchmakingRuntime({
   host = config.host,
   port = 0,
   trustProxyHops = config.trustProxyHops,
+  httpTimeouts = config.httpTimeouts,
   limits = {},
   admissionOptions = {},
   repositoryOptions = {},
   safetyOptions = {},
   roomOptions = {},
+  retentionOptions = {},
   ledger = undefined,
   rates = undefined,
   verifySchema = null,
@@ -756,6 +974,7 @@ export function createMatchmakingRuntime({
   }
   validateClockAndTimers({ now, wall, timers, id, randomIndex });
   validateNetworkAndDomains({ nodeEnv, host, port, trustProxyHops, webOrigins, collegeDomains, adminUserIds });
+  const validatedHttpTimeouts = validateAndNormalizeHttpTimeouts(httpTimeouts);
   if (deploymentId !== null && (typeof deploymentId !== 'string' || !UUID.test(deploymentId))) {
     throw failConfig();
   }
@@ -783,9 +1002,12 @@ export function createMatchmakingRuntime({
       host,
       port,
       trustProxyHops,
+      httpTimeouts: validatedHttpTimeouts,
       webOrigins,
       collegeDomains,
       cookieName,
+      admissionOptions,
+      shutdownTimeoutMs,
       wall,
       rateLimitEnabled,
       now,
@@ -805,10 +1027,42 @@ export function createMatchmakingRuntime({
   policyLimits(limits);
   const validatedLimits = Object.freeze({ ...limits });
 
+  let started = false;
+  let listenedOnce = false;
+  let schemaVerified = false;
+  let draining = false;
+  let startFailed = false;
+  let lastShutdownTimedOut = false;
+  let recoveryBatchesUsed = 0;
+  let recoveryBudgetExhaustedAtBoot = false;
+  let lastStartErrorCode = null;
+  let lastStartCleanup = null;
+  let startPromise = null;
+  let shutdownPromise = null;
+  const retentionAutoStart = (retentionOptions ?? {}).enabled ?? true;
+  if (typeof retentionAutoStart !== 'boolean') {
+    throw failConfig();
+  }
+
+  function getEnabledReadiness() {
+    if (startFailed) return { ready: false, status: 'UNAVAILABLE' };
+    if (draining) return { ready: false, status: 'DRAINING' };
+    if (!schemaVerified || !started || (listenedOnce && !httpServer?.listening)) {
+      const current = engine?.state?.availability;
+      return { ready: false, status: current === 'RECOVERING' ? 'RECOVERING' : 'STARTING' };
+    }
+    const availability = engine.state.availability;
+    if (availability !== 'READY') {
+      return { ready: false, status: availability || 'RECOVERING' };
+    }
+    return { ready: true, status: 'READY' };
+  }
+
   let admission, fences, repository, sessionRuntime, authDatabase, safetyService, safetyCoordinator;
-  let gateway, engine = null, rooms = null, io = null, httpServer = null, app = null;
+  let gateway, engine = null, rooms = null, io = null, httpServer = null, app = null, retentionWorker = null;
   const transports = new Set();
   const cleanupOnBuildError = () => {
+    try { retentionWorker?.beginShutdown?.(); } catch {}
     try { gateway?.shutdown?.(); } catch {}
     try { safetyCoordinator?.shutdown?.(); } catch {}
     try { engine?.shutdown?.(); } catch {}
@@ -816,6 +1070,7 @@ export function createMatchmakingRuntime({
     try { httpServer?.close?.(); } catch {}
   };
 
+  const normalizedDomains = normalizeCollegeDomains(collegeDomains);
   try {
     admission = new DatabaseAdmission(pool, { timers, ...admissionOptions });
     fences = new SessionFences({ now });
@@ -825,7 +1080,7 @@ export function createMatchmakingRuntime({
       admission,
       deploymentId,
       serverEpoch,
-      collegeDomains: [...collegeDomains],
+      collegeDomains: [...normalizedDomains],
       adminUserIds: [...adminUserIds],
       now: wall,
       monotonicNow: now,
@@ -863,6 +1118,10 @@ export function createMatchmakingRuntime({
         if (!rooms) return false;
         return rooms.revoke(input);
       },
+      verifyActive(matchId, senderConnectionId) {
+        if (!rooms) return { ok: false };
+        return rooms.verifyActiveMatch(matchId, senderConnectionId);
+      },
       async dispose(input) {
         if (!rooms) throw failConfig('SERVICE_UNAVAILABLE', 503);
         return rooms.dispose(input);
@@ -898,12 +1157,13 @@ export function createMatchmakingRuntime({
         return engine;
       }
     });
+    gateway.rooms = roomsAdapter;
 
     if (!engine || safetyCoordinator.engine !== engine || safetyCoordinator.gateway !== gateway) {
       throw failConfig('FOUNDATION_CONFIGURATION_INVALID', 500);
     }
 
-    const readAdminActor = cookieActorReader({ jwtSecret: config.jwtSecret, cookieName });
+    const readAdminActor = cookieActorReader({ jwtSecret, cookieName });
     const authenticateAdmin = req => {
       const token = req.cookies?.[cookieName];
       const sessionActor = sessionRuntime.identity(token);
@@ -926,7 +1186,19 @@ export function createMatchmakingRuntime({
       review: (actor, reportId, request) => safetyCoordinator.review(actor, reportId, request)
     });
 
-    const authRouter = createAuthRouter({ database: authDatabase, sessions: sessionRuntime });
+    const authRouter = createAuthRouter({
+      database: authDatabase,
+      sessions: sessionRuntime,
+      collegeDomains: [...normalizedDomains]
+    });
+    const profileRouter = createProfileRouter({
+      database: authDatabase,
+      sessions: sessionRuntime,
+      collegeDomains: [...normalizedDomains],
+      includeBlocksFilter: true,
+      rateLimitEnabled,
+      now: wall
+    });
     const safetyRouter = createSafetyRouter({
       service: coordinatedSafetyRouterService,
       authenticate: authenticateAdmin,
@@ -941,12 +1213,21 @@ export function createMatchmakingRuntime({
       webOrigins: [...webOrigins],
       rateLimitEnabled,
       authRouter,
+      profileRouter,
       safetyRouter,
-      getAvailability
+      getAvailability,
+      isDraining: () => draining,
+      isReady: getEnabledReadiness
     });
 
     httpServer = createServer(app);
-    io = attachSocketServer(httpServer, { sessions: sessionRuntime, gateway, origins: [...webOrigins] });
+    applyHttpServerTimeouts(httpServer, validatedHttpTimeouts);
+    io = attachSocketServer(httpServer, {
+      sessions: sessionRuntime,
+      gateway,
+      origins: [...webOrigins],
+      isDraining: () => draining
+    });
     io.engine.on('connection', transport => {
       if (draining) {
         try { transport.close(); } catch {}
@@ -965,6 +1246,14 @@ export function createMatchmakingRuntime({
       timers,
       ...roomOptions
     });
+    const { enabled: _ignoredRetentionEnabled, ...workerConfig } = retentionOptions ?? {};
+    retentionWorker = createRetentionWorker({
+      repository,
+      isDraining: () => draining,
+      now,
+      timers,
+      ...workerConfig
+    });
   } catch (error) {
     cleanupOnBuildError();
     throw error;
@@ -972,17 +1261,6 @@ export function createMatchmakingRuntime({
 
   const poolCloser = createPoolCloser({ pool, closePool, now, timers });
   const serverDrainer = createServerDrainer({ io, httpServer, transports, now, timers });
-
-  let started = false;
-  let schemaVerified = false;
-  let draining = false;
-  let lastShutdownTimedOut = false;
-  let recoveryBatchesUsed = 0;
-  let recoveryBudgetExhaustedAtBoot = false;
-  let lastStartErrorCode = null;
-  let lastStartCleanup = null;
-  let startPromise = null;
-  let shutdownPromise = null;
 
   function admissionDrained() {
     const snap = admission.snapshot();
@@ -1016,12 +1294,15 @@ export function createMatchmakingRuntime({
       && cg.activeReports === 0 && cg.activeAccounts === 0 && cg.reservedSlots === 0
       && cg.unresolvedPairs === 0 && cg.unresolvedReports === 0 && cg.unresolvedReviews === 0 && !cg.failClosed;
     const sessionsDrained = fg.unknown === 0 && fgBase.fences === 0 && fgBase.contexts === 0 && fgBase.accounts === 0;
-    const gatewayDrained = gg.connections === 0 && gg.pending === 0 && gg.safetyRecovery === 0 && gg.safetyActive === 0;
+    const gatewayDrained = gg.connections === 0 && gg.pending === 0 && gg.safetyRecovery === 0 && gg.safetyActive === 0
+      && (gg.calls?.active ?? 0) === 0 && (gg.calls?.connections ?? 0) === 0 && (gg.calls?.retired ?? 0) === 0;
+    const retSnap = retentionWorker ? retentionWorker.gauges() : { running: 0, timerActive: 0 };
+    const retentionDrained = retSnap.running === 0 && (!draining || retSnap.timerActive === 0);
     const databaseDrained = adg.owned === 0 && Object.values(adm).every(lane => lane.active === 0 && lane.waiting === 0);
 
     const poolSatisfied = !poolRequired || poolSnap.closed;
     const drained = !timedOut && ioDrained && httpClosed && poolSatisfied && engineDrained && roomsDrained
-      && coordinatorDrained && sessionsDrained && gatewayDrained && databaseDrained;
+      && coordinatorDrained && sessionsDrained && gatewayDrained && databaseDrained && retentionDrained;
 
     return {
       enabled: true,
@@ -1044,6 +1325,7 @@ export function createMatchmakingRuntime({
         sessionsDrained,
         gatewayDrained,
         databaseDrained,
+        retentionDrained,
         ioDrained,
         httpClosed
       },
@@ -1053,12 +1335,16 @@ export function createMatchmakingRuntime({
       sessions: { ...fgBase, ...fg },
       gateway: gg,
       authDatabase: adg,
+      retention: retSnap,
       admission: adm
     };
   }
 
   async function listenHttp() {
-    if (httpServer.listening) return httpServer.address()?.port ?? null;
+    if (httpServer.listening) {
+      listenedOnce = true;
+      return httpServer.address()?.port ?? null;
+    }
     await new Promise((resolve, reject) => {
       const onError = err => { httpServer.off('listening', onListen); reject(err); };
       const onListen = () => { httpServer.off('error', onError); resolve(); };
@@ -1066,6 +1352,7 @@ export function createMatchmakingRuntime({
       httpServer.once('listening', onListen);
       httpServer.listen(port, host);
     });
+    listenedOnce = true;
     return httpServer.address()?.port ?? null;
   }
 
@@ -1137,6 +1424,9 @@ export function createMatchmakingRuntime({
           if (autoStartEngine && !draining && engine.state.availability !== 'DRAINING') {
             try { engine.start(); } catch {}
           }
+          if (retentionAutoStart && !draining) {
+            retentionWorker?.start();
+          }
           started = true;
           return {
             enabled: true,
@@ -1157,6 +1447,9 @@ export function createMatchmakingRuntime({
         if (autoStartEngine && !draining && engine.state.availability !== 'DRAINING') {
           engine.start();
         }
+        if (retentionAutoStart && !draining) {
+          retentionWorker?.start();
+        }
         started = true;
         return {
           enabled: true,
@@ -1171,6 +1464,7 @@ export function createMatchmakingRuntime({
           port: httpServer.address()?.port ?? null
         };
       } catch (error) {
+        if (!draining) startFailed = true;
         draining = true;
         lastStartErrorCode = safeErrorCode(error);
         try {
@@ -1198,7 +1492,8 @@ export function createMatchmakingRuntime({
       lastShutdownTimedOut = false;
       const deadlineMs = now() + timeoutMs;
 
-      // 1. Refuse new HTTP/Socket handshakes immediately while tracking HTTP close completion separately.
+      // 1. Refuse new HTTP/Socket handshakes and cancel future retention ticks immediately.
+      retentionWorker?.beginShutdown();
       serverDrainer.initiateHttpClose();
 
       // 2. Stop accepting new safety actions, enter DRAINING, invalidate pending reservations,
@@ -1245,6 +1540,7 @@ export function createMatchmakingRuntime({
       const settlement = Promise.allSettled([
         ...(dueOps || dueSessions ? [safetyCoordinator.reconcilePending().catch(() => {})] : []),
         safetyCoordinator.settle({ deadline: deadlineMs }).catch(() => {}),
+        ...(retentionWorker ? [retentionWorker.shutdown({ deadline: deadlineMs }).catch(() => {})] : []),
         settleEngineWork().catch(() => {}),
         authDatabase.settle(),
         waitForAdmissionDrain()
@@ -1264,6 +1560,7 @@ export function createMatchmakingRuntime({
       const safeToClosePool = prePoolDiag.components.databaseDrained
         && prePoolDiag.components.engineDrained
         && prePoolDiag.components.coordinatorDrained
+        && prePoolDiag.components.retentionDrained
         && prePoolDiag.components.ioDrained
         && prePoolDiag.components.httpClosed
         && fences.recoveryGauges().unknown === 0;
@@ -1302,6 +1599,7 @@ export function createMatchmakingRuntime({
     gateway,
     engine,
     rooms,
+    retention: retentionWorker,
     app,
     httpServer,
     io,
