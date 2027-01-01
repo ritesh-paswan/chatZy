@@ -10,7 +10,8 @@ const base = () => ({ id: id(1), creation_key: id(2), deployment_id: id(3), serv
 test('MM-DB-001/003: canonical schema contains exactly the same three additive statements', () => {
   const statements = migrationStatements(migration); assert.equal(statements.length, 3);
   const schema = fs.readFileSync(new URL('../schema.sql', import.meta.url), 'utf8');
-  const suffix = schema.slice(schema.indexOf('CREATE TABLE IF NOT EXISTS matches'));
+  const profileMarker = schema.indexOf('-- Existing installations use migrations/003_student_profiles.sql.');
+  const suffix = schema.slice(schema.indexOf('CREATE TABLE IF NOT EXISTS matches'), profileMarker !== -1 ? profileMarker : undefined);
   assert.deepEqual(migrationStatements(suffix), statements);
   for (const bad of [migration + '\nDROP TABLE users;', migration.replace('user_reports (', 'other_table ('), migration.replace('BIGINT NOT NULL', 'BIGINT NOT NULL CHECK (created_at > 0)')]) assert.throws(() => migrationStatements(bad), { code: 'MIGRATION_SQL_SCOPE_INVALID' });
 });
