@@ -1,0 +1,51 @@
+# Step 1.20E — Deployment Lock Release and Recovery Remediation Report
+
+**Date:** 2026-12-22  
+**Branch:** `feature/phase1-step1.6`  
+**Audit Remediated:** [`STEP1.20D-INDEPENDENT-LOCK-AUDIT-REPORT.md`](./STEP1.20D-INDEPENDENT-LOCK-AUDIT-REPORT.md) (`STEP1.20D_AUDIT_BLOCKED`)  
+**Final Status:** **`STEP1.20E_PASS_WITH_WARNINGS`** *(All F-20D-1 through F-20D-6 code, locking, signal, multi-process concurrency, and config-parity remediations passed offline suites including isolated multi-process OS tests; live `flyctl` JSON serialization, live deploy/rollback execution, `PyYAML` AST checks, and external GitHub/Fly RBAC controls remain provider-dependent without claiming live compatibility offline.)*
+
+---
+
+## 1. Files Created or Modified
+
+- [`backend/scripts/deploy-fly-single.mjs`](../../backend/scripts/deploy-fly-single.mjs) (`1,782` lines): Redesigned ownership-safe mutex-serialized lock acquisition/break/release (`acquireDeployLock`), removed age/confirmation-only remote lock overrides (`assertBreakAuthorized`), added dedicated `.op.lock` recovery (`--recover-op-lock`, `acquireOpMutex`, `.op-recover.lock`), converted child command execution to async `spawn` preserving `signal` (`defaultRunCommandAsync`), normalized filesystem ops (`normalizeLockFs`), consolidated record validation/symlink checks (`inspectLockRecord`, `assertNotSymlinkAndRead`), and added explicit Fly Machine parity boundary documentation (`FLY_PARITY_ASSUMPTIONS` + `[[vm]]`/`cfg.guest` check).
+- [`backend/fly.toml`](../../backend/fly.toml#L9-L16): Updated header guidance clarifying cross-host `os.tmpdir()` limits and inability to safely break remote locks without independent liveness proof.
+- [`backend/tests/helpers/fly-lock-worker.js`](../../backend/tests/helpers/fly-lock-worker.js): Dedicated isolated child-process worker helper (`tests/` excluded from runtime Docker image by `.dockerignore`) for real multi-process OS lock acquisition, break contention, release, and `SIGKILL` tests.
+- [`backend/tests/deploy-fly-single.test.js`](../../backend/tests/deploy-fly-single.test.js#L1192-L1567) (`1,567` lines): Updated unit expectations for strict remote fail-closed behavior and added 10 real multi-process/FS adversarial concurrency & recovery scenarios.
+- [`backend/tests/hosting-config.test.js`](../../backend/tests/hosting-config.test.js#L281-L290): Enforced removal of `.releasing.` rename-vacate logic, fail-closed `!verifiedSameLocalOs` guard, `--recover-op-lock`, and `FLY_PARITY_ASSUMPTIONS`.
+
+---
+
+## 2. Resolution of Findings (`F-20D-1` through `F-20D-6`)
+
+| ID | Step 1.20D Severity | Source Reference | Implemented Resolution | Verification |
+|---|---|---|---|---|
+| **F-20D-1 (`release()` race)** | **HIGH (Blocker)** | [`deploy-fly-single.mjs#L1276-L1376`](../../backend/scripts/deploy-fly-single.mjs#L1276-L1376) | Eliminated `renameSync`+restore from `release()` cleanly. `release()` now MUST acquire `opMutexPath` (`O_EXCL`) via `acquireOpMutex('release')`; if mutex acquisition fails (`EEXIST` or symlink/corrupt), `release()` refuses (`reason: 'op_mutex_held'`) without silently continuing or touching `lockPath`. While holding `opMutexPath`, it validates `lstatSync` (`!isSymbolicLink()`), parses JSON, verifies `lockId`, `pid`, and `host`, and performs a direct `unlinkSync(lockPath)` cleanly (leaving `lockPath` intact on `EACCES`, preserving exclusion). Zero vacant-lock window can ever open. | **PASS** (Unit Tests 4B & 5 + Multi-Process Scenarios 2, 3 & 4) |
+| **F-20D-2 (Remote lock recovery)** | **MEDIUM** | [`deploy-fly-single.mjs#L961-L1003`](../../backend/scripts/deploy-fly-single.mjs#L961-L1003) | Removed every code path allowing `--confirm-remote-lock-dead <lockId>` to break remote, cross-container, cross-runner, or unverified locks. Even if the caller supplies the exact matching `lockId`, `!verifiedSameLocalOs` unconditionally fails closed (`DEPLOY_LOCK_REMOTE_UNVERIFIED`), and live local PIDs fail closed (`DEPLOY_LOCK_ACTIVE`). Error diagnostics document safe manual recovery (confirm remote workflow/host stopped and Fly Machine status is idle before manual removal on that filesystem). | **PASS** (Unit Test 2 + Multi-Process Scenario 7) |
+| **F-20D-3 (`.op.lock`, `ENOENT->EEXIST`, `fsOps` consistency)** | **MEDIUM** | [`deploy-fly-single.mjs#L867-L959,L1061-L1250`](../../backend/scripts/deploy-fly-single.mjs#L867-L959) | `acquireOpMutex()` stores inspectable `{ opId, app, pid, host, runner, platform, pidNamespaceId, inContainer, operation, startedAt }`, rejects symlinks and malformed/corrupt/`NaN` `startedAt` (`DEPLOY_LOCK_OP_MUTEX_INVALID`), never deletes `.op.lock` by age, names exact `opMutexPath` + `--recover-op-lock <opId>` in `DEPLOY_LOCK_BREAK_CONTENTION`, and recovers orphaned local dead `.op.lock` files only when `--break-stale-lock --recover-op-lock <exactOpId>` passes serialized through `.op-recover.lock` (`O_EXCL`). Wrapped `tryCreate()` `EEXIST` into `DEPLOY_LOCK_HELD`, normalized `fsOps` via `normalizeLockFs()`, and checked `lstatSync` symlinks inside `opMutexPath`. | **PASS** (Multi-Process Scenarios 5, 6, 8, 9 & 10) |
+| **F-20D-4 (Async signal handling & cleanup)** | **MEDIUM** | [`deploy-fly-single.mjs#L777-L808,L1359-L1755`](../../backend/scripts/deploy-fly-single.mjs#L777-L808) | Replaced blocking `spawnSync()` with async `defaultRunCommandAsync()` via `spawn`, forwarding `AbortSignal` to kill child commands and preserving `result.signal` cleanly through `execFly()` (`await`). Unlinking failures (`unlinkSync` `EACCES` on stale lock, `opMutexPath`, or `lockPath`) are never ignored (`DEPLOY_LOCK_TAKEOVER_FAILED`, `DEPLOY_LOCK_CLEANUP_FAILED`, `op_mutex_cleanup_failed`) and never delete or vacate active locks for cleanup convenience. | **PASS** (Unit Test 11 async child `SIGINT` + Multi-Process Scenarios 5, 6 & 10) |
+| **F-20D-5 (Process-level concurrency tests)** | **MEDIUM** | [`fly-lock-worker.js`](../../backend/tests/helpers/fly-lock-worker.js), [`deploy-fly-single.test.js#L1192-L1567`](../../backend/tests/deploy-fly-single.test.js#L1192-L1567) | Added genuine multi-process Node child-process tests using real temp directories, synchronization barriers, real OS `SIGKILL`, `lstatSync` symlinks, `.op.lock` contention/recovery, and `readdirSync(lockDir)` filesystem assertions after every scenario. | **PASS** (`10/10` scenarios passing cleanly) |
+| **F-20D-6 (Fly config serialization clarity)** | **LOW / Provider Risk** | [`deploy-fly-single.mjs#L22-L37,L348,L715-L720`](../../backend/scripts/deploy-fly-single.mjs#L22-L37) | Exported `FLY_PARITY_ASSUMPTIONS` distinguishing `MachineService` Go pointer fields (`omitempty`), `fly.toml`-only keys (`[deploy]`, `[build]`), and added optional `cfg.guest.memory_mb` enforcement alongside `[[vm]]`. Strict failure on missing safety settings (`config`, `env`, `services`, `ports`/`force_https`, `autostop`, `autostart`, `min_machines_running`, `concurrency`, `stop_config`, `/api/ready`) is preserved without claiming unverified live compatibility. | **PASS** (Offline schema checks + Tests 8–10) |
+
+---
+
+## 3. Process-Level vs Mocked Test Evidence
+
+| Verification Scope | Test Mechanism | Exact Results Observed |
+|---|---|---|
+| **Process-level OS concurrency & crash tests (`Scenarios 1–10` in `deploy-fly-single.test.js#L1192-L1567`)** | Separate spawned `node` child processes (`fly-lock-worker.js`), real OS temp directories, barrier sync files, real `SIGKILL`, real `opMutexPath` contention, real `symlinkSync` (where host privileges permit + fallback `lstatSync` guard), `fs.readdirSync` verification | **PASS** (part of `21/21` targeted suite, `1,808 ms` subtest duration; zero overlapping holders in any run) |
+| **End-to-end deploy workflow, signal & mock Fly CLI tests (`Tests 1–7, 8–11`, F1–F6, Step 1.8 & Stage 1 readiness)** | Mocked `flyctl` `runCommand` + loopback HTTP `/api/ready` & `/api/health` servers + real child `spawn` abort test + static Dockerfile/TOML/workflow checks | **PASS — Targeted total: `21/21` pass (`0` fail, `0` skipped, `8,496.35 ms`)** |
+| **Full backend test suite (`npm --prefix backend test`)** | All offline unit, runtime, admission, migration, readiness, hosting & multi-process lock suites | **Exit `0` — `880/880` pass (`0` fail, `0` skipped, `34,934.35 ms`)** |
+| **Full frontend test suite (`npm --prefix frontend test`)** | Vite build config, origin validation, matchmaking controller & React suites | **Exit `0` — `96/96` pass (`0` fail, `0` skipped, `33,040.94 ms`)** |
+| **Static, CLI, syntax, TOML, YAML & `.env` checks** | `node --check`, Python `tomllib.loads`, workflow length/tab scan, `--help`, `--ready-url https://localhost/api/ready`, `git diff --check`, file metadata | **Exit `0`** (`NODE_CHECK`, `TOML_OK chatzy-api-staging sin immediate 15s 1 2000 4000`, `YAML_LEN 5210 HAS_TABS False`, `git diff --check`); Exit `1` `DEPLOY_INVALID_ARGS` on localhost reject; `backend/.env` (`934` B) & `frontend/.env` (`35` B) unchanged (`18-11-2026`); `MATCHMAKING_ENABLED = "false"` |
+
+---
+
+## 4. Remaining Risks & Provider-Dependent Boundaries
+
+1. **No distributed locking across hosts:** Default `os.tmpdir()` lockfiles serialize processes on the same host filesystem and verified OS/PID namespace only; separate laptops and ephemeral CI VMs require external GitHub workflow `concurrency` (`cancel-in-progress: false`), Fly token RBAC, and manual operator discipline.
+2. **Remote/corrupt lock manual intervention:** Consistent with fail-closed safety, orphaned remote locks or corrupted 0-byte/symlink locks never clear automatically and require manual verification and cleanup on the lock host.
+3. **Unverified live `flyctl` behavior:** Because `flyctl` is unavailable locally (`Get-Command` empty) and live Fly/DB operations are unauthorized, live `fly deploy` stdout digest output, exact live `fly machine list --json` serialization of `MachineService` `omitempty` fields (`min_machines_running`, `autostop: "off"`, `ports[]`, `stop_config.timeout`), Fly Proxy stopped status, `PyYAML` AST validation, and external GitHub Environment / Fly RBAC settings must still be confirmed during initial staging provisioning before claiming live provider parity.
+
+Stopped cleanly after producing Step 1.20E report without starting Step 1.21.
