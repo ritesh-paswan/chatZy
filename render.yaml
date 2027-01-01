@@ -1,0 +1,76 @@
+# Staging-only Render Blueprint for chatZy backend API (single-service Docker deployment).
+# IMPORTANT Safety Rules:
+# - Staging ONLY while plan: free (`512 MB` RAM, `0.1` CPU, `15m` idle spin-down, overlapping deploys).
+# - Keep MATCHMAKING_ENABLED="false": Render Free always performs overlapping deploys on diskless
+#   services and wipes memory on idle spin-down, making MATCHMAKING_ENABLED="true" unsafe here.
+# - Do NOT weaken COOKIE_SAMESITE ("lax"): deploy frontend & backend on same-site HTTPS subdomains.
+# - Never commit secrets, TiDB credentials, or live origins here; provide `sync: false` vars in Render Dashboard.
+# - Do NOT add `preDeployCommand` or automatic migrations; run `db:migrate:staging` manually out-of-band.
+
+services:
+  - type: web
+    name: chatzy-api-staging
+    runtime: docker
+    repo: https://github.com/ritesh-paswan/chatZy.git
+    branch: feature/phase1-step1.6
+    rootDir: backend
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /api/ready
+    autoDeployTrigger: off
+    envVars:
+      # --- Immutable Staging & Production Safety Configuration ---
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DEV_PRINT_OTP
+        value: "false"
+      - key: CHATZY_DISABLE_DOTENV
+        value: "1"
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: chatzy
+      - key: DB_SSL
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: MATCHMAKING_ENABLED
+        value: "false"
+      - key: MATCHMAKING_SHUTDOWN_TIMEOUT_MS
+        value: "5000"
+      - key: HTTP_KEEP_ALIVE_TIMEOUT_MS
+        value: "65000"
+      - key: HTTP_HEADERS_TIMEOUT_MS
+        value: "66000"
+      - key: HTTP_REQUEST_TIMEOUT_MS
+        value: "300000"
+      # Keep EMAIL_REQUIRED="false" until Resend sender domain DNS verification is complete.
+      - key: EMAIL_REQUIRED
+        value: "false"
+
+      # --- Secrets & Environment-Specific Values (Dashboard Prompted via sync: false) ---
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: OTP_HMAC_KEY
+        sync: false
+      - key: WEB_ORIGINS
+        sync: false
+      - key: ALLOWED_COLLEGE_DOMAINS
+        sync: false
+      # Calibrate empirically on live Render staging via RFC 5737 X-Forwarded-For probe before multi-user access.
+      - key: TRUST_PROXY_HOPS
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
