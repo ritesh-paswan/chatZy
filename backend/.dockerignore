@@ -1,0 +1,33 @@
+# Deny nested/root secrets, credentials, test suites, reports, DDL scripts, and generated files.
+**/node_modules
+**/npm-debug.log*
+**/.env
+**/.env.*
+**/*.cfg
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.crt
+**/*.csr
+**/*.log
+**/*.md
+**/*.patch
+**/*.sql
+**/tests
+**/scripts
+**/migrations
+**/docs
+**/coverage
+fly.toml
+Dockerfile
+Dockerfile.*
+.dockerignore
+**/.git
+**/.gitignore
+**/.DS_Store
+**/.vscode
+# Staging CLI migrator helpers are outside the src/server.js runtime import graph.
+src/staging-migrator.js
+src/staging-migration-env.js
+src/staging-migration-sql.js

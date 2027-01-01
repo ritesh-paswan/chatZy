@@ -1,0 +1,73 @@
+# Single-instance Fly.io configuration for chatZy API (Singapore / sin).
+# IMPORTANT Operational Rule:
+#   Phase 1 matchmaking, queues, rate limits, SessionFences, and prior-epoch startup recovery
+#   are strictly process-local stateful. Two concurrent backend instances split queues and
+#   cancel live matches via prior-epoch startup recovery.
+#
+#   DO NOT rely on fly.toml settings alone (neither `strategy = "immediate"` nor
+#   `min_machines_running = 1` limits maximum Machine count, and raw `fly deploy` defaults
+#   to `--ha=true` = 2 Machines). Repository code cannot prevent an operator with direct
+#   Fly tokens from running raw `flyctl` commands, and default local os.tmpdir() locks
+#   in deploy-fly-single.mjs do not synchronize across separate machines or CI runners and
+#   cannot safely clear remote locks automatically without independent liveness proof.
+#   Restrict Fly org tokens, serialize CI via GitHub workflow concurrency, and deploy via:
+#     npm --prefix backend run deploy:fly:single -- --app chatzy-api-staging --ready-url https://<host>/api/ready
+#     npm --prefix backend run deploy:fly:rollback -- --app chatzy-api-staging --image <prev> --ready-url https://<host>/api/ready
+
+app = "chatzy-api-staging"
+primary_region = "sin"
+
+# Signal handling: forward SIGTERM cleanly via tini -> server-lifecycle.js.
+# Must exceed MATCHMAKING_SHUTDOWN_TIMEOUT_MS (5000ms) + 2000ms watchdog = 7000ms.
+kill_signal = "SIGTERM"
+kill_timeout = "15s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  # `immediate` avoids rolling/canary/bluegreen overlap, while deploy-fly-single.mjs
+  # enforces machine count <= 1 and stop-old-before-start-new verification externally.
+  strategy = "immediate"
+  wait_timeout = "5m"
+
+[env]
+  NODE_ENV = "production"
+  HOST = "0.0.0.0"
+  PORT = "8080"
+  DEV_PRINT_OTP = "false"
+  DB_PORT = "4000"
+  DB_NAME = "chatzy"
+  DB_SSL = "true"
+  # Set TRUST_PROXY_HOPS="1" behind Fly Proxy alone, or "2" only behind origin-locked Cloudflare Proxy + Fly Proxy.
+  TRUST_PROXY_HOPS = "1"
+  COOKIE_SAMESITE = "lax"
+  # Leave disabled until staging secrets (JWT_SECRET, OTP_HMAC_KEY, MATCHMAKING_DEPLOYMENT_ID, etc.) are provisioned.
+  MATCHMAKING_ENABLED = "false"
+  MATCHMAKING_SHUTDOWN_TIMEOUT_MS = "5000"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 1
+  processes = ["app"]
+
+  [http_service.concurrency]
+    # Raised above Fly's 20-connection default so persistent Socket.IO WebSockets do not queue prematurely.
+    type = "connections"
+    soft_limit = 2000
+    hard_limit = 4000
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "15s"
+    timeout = "5s"
+    method = "GET"
+    path = "/api/ready"
+    protocol = "http"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

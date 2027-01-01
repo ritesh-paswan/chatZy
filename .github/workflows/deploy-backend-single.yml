@@ -1,0 +1,139 @@
+name: Backend Single-Instance Fly Deploy
+
+# Strictly manual-dispatch staging workflow enforcing stop-old-before-start-new discipline.
+# Phase 1 matchmaking/session state is process-local: never trigger concurrent rollouts.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target Fly environment (staging only while backend/fly.toml targets staging)
+        required: true
+        type: choice
+        options:
+          - staging
+      action:
+        description: Deployment action
+        required: true
+        type: choice
+        options:
+          - deploy
+          - rollback
+      app_name:
+        description: Fly app name (must match backend/fly.toml app)
+        required: true
+        type: string
+        default: "chatzy-api-staging"
+      ready_url:
+        description: Public HTTPS /api/ready endpoint for old-offline and new-ready verification
+        required: true
+        type: string
+      rollback_image:
+        description: Immutable Fly registry image reference (required only for rollback action)
+        required: false
+        type: string
+        default: ""
+      apply_toml_config:
+        description: Propagate fly.toml [env]/checks onto existing stopped Machine (deploy only)
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fly-backend-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy-single-instance:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Validate workflow inputs strictly without shell interpolation
+        env:
+          INPUT_ENV: ${{ inputs.environment }}
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_APP_NAME: ${{ inputs.app_name }}
+          INPUT_READY_URL: ${{ inputs.ready_url }}
+          INPUT_ROLLBACK_IMAGE: ${{ inputs.rollback_image }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            if (process.env.INPUT_ENV !== "staging") throw new Error("Only staging environment is authorized.");
+            if (!["deploy", "rollback"].includes(process.env.INPUT_ACTION)) throw new Error("Invalid action.");
+            if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(process.env.INPUT_APP_NAME || "")) throw new Error("Invalid app_name.");
+            const toml = fs.readFileSync("backend/fly.toml", "utf8");
+            const appMatch = /^\s*app\s*=\s*"([^"]+)"/m.exec(toml);
+            if (!appMatch || appMatch[1] !== process.env.INPUT_APP_NAME) {
+              throw new Error(`app_name (${process.env.INPUT_APP_NAME}) does not match backend/fly.toml app (${appMatch?.[1]}).`);
+            }
+            if (!/^\s*MATCHMAKING_ENABLED\s*=\s*"false"(?:\s*#.*)?$/m.test(toml)) {
+              throw new Error("backend/fly.toml must keep MATCHMAKING_ENABLED = \"false\".");
+            }
+            const u = new URL(process.env.INPUT_READY_URL || "");
+            if (u.protocol !== "https:" || !u.pathname.endsWith("/api/ready")) throw new Error("Invalid ready_url.");
+            if (process.env.INPUT_ACTION === "rollback" && !process.env.INPUT_ROLLBACK_IMAGE) {
+              throw new Error("rollback_image is required for rollback.");
+            }
+          '
+
+      - name: Run offline hosting & single-instance safeguard checks
+        run: |
+          npm --prefix backend ci --ignore-scripts
+          node --test backend/tests/hosting-config.test.js backend/tests/deploy-fly-single.test.js
+
+      - name: Setup flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # v1.5
+
+      - name: Validate Fly configuration
+        env:
+          INPUT_APP_NAME: ${{ inputs.app_name }}
+        run: flyctl config validate -c backend/fly.toml -a "$INPUT_APP_NAME"
+
+      - name: Execute stop-before-start single-instance deploy
+        if: inputs.action == 'deploy'
+        env:
+          INPUT_APP_NAME: ${{ inputs.app_name }}
+          INPUT_READY_URL: ${{ inputs.ready_url }}
+          INPUT_APPLY_TOML: ${{ inputs.apply_toml_config }}
+        run: |
+          ARGS=(
+            --app "$INPUT_APP_NAME"
+            --config backend/fly.toml
+            --region sin
+            --ready-url "$INPUT_READY_URL"
+          )
+          if [ "$INPUT_APPLY_TOML" = "true" ]; then
+            ARGS+=(--apply-toml-config)
+          fi
+          node backend/scripts/deploy-fly-single.mjs "${ARGS[@]}"
+
+      - name: Execute stop-before-start single-instance rollback
+        if: inputs.action == 'rollback'
+        env:
+          INPUT_APP_NAME: ${{ inputs.app_name }}
+          INPUT_READY_URL: ${{ inputs.ready_url }}
+          INPUT_ROLLBACK_IMAGE: ${{ inputs.rollback_image }}
+        run: |
+          node backend/scripts/deploy-fly-single.mjs \
+            --rollback \
+            --app "$INPUT_APP_NAME" \
+            --config backend/fly.toml \
+            --region sin \
+            --ready-url "$INPUT_READY_URL" \
+            --image "$INPUT_ROLLBACK_IMAGE"

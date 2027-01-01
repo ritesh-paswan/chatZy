@@ -1,0 +1,11 @@
+# Cloudflare Pages configuration for chatZy frontend (build dir: ./frontend -> output: ./dist)
+# Note: Cloudflare Pages supports only [env.production] and [env.preview].
+# Do NOT commit environment-specific API URLs if staging & prod run as separate Pages projects;
+# supply VITE_API_URL in Cloudflare Pages Dashboard -> Settings -> Environment Variables:
+#   - Staging project/preview: VITE_API_URL=https://api-staging.<domain>
+#   - Production project:      VITE_API_URL=https://api.<domain>
+# Leave no 404.html in ./dist so Cloudflare Pages automatically applies native SPA fallback to /index.html.
+
+name = "chatzy-web"
+compatibility_date = "2026-12-21"
+pages_build_output_dir = "./dist"
