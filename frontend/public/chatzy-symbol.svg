@@ -1,7 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<defs><linearGradient id="chatzyGradient" x1="27" y1="23" x2="231" y2="226" gradientUnits="userSpaceOnUse"><stop stop-color="#A778FF"/><stop offset=".47" stop-color="#6A5CF6"/><stop offset="1" stop-color="#20D3DA"/></linearGradient></defs>
-<path d="M128 25C70 25 27 65 27 117c0 28 14 54 39 71l-9 35c-2 8 6 15 14 11l43-24c5 1 9 1 14 1 60 0 108-42 108-94S188 25 128 25Z" fill="url(#chatzyGradient)"/>
-<path d="M67 78c17-19 40-28 68-28" fill="none" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="8" stroke-linecap="round"/>
-<path d="M89 92h78l-80 71h80" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="190" cy="81" r="7" fill="#D5FDFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="czCrestTeal" x1="14" y1="16" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6de3cf" />
+      <stop offset="1" stop-color="#38bdf8" />
+    </linearGradient>
+    <linearGradient id="czCrestIce" x1="22" y1="22" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f1f5fa" />
+      <stop offset="1" stop-color="#99f6e4" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0e1524" stroke="#3b5d85" stroke-width="2" />
+  <path d="M16 18H40L16 42" stroke="url(#czCrestTeal)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48 22L24 46H48" stroke="url(#czCrestIce)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="48" cy="17" r="2.6" fill="#6de3cf" />
 </svg>
