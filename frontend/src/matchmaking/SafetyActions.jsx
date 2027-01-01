@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { REPORT_CATEGORIES } from './protocol.js';
+import { Alert, getButtonClasses } from '../components/ui/index.js';
 
 /** Exact seven approved Phase 1 report categories and UI labels per contract §B.1 / B.3. */
 export const SAFETY_REPORT_CATEGORIES = Object.freeze([
@@ -143,6 +144,7 @@ export function deriveSafetyDescriptor(matchmaking, now = Date.now()) {
   const isUncertainSafety = pendingPhase === 'uncertain';
   const canRetrySafety = Boolean(isUncertainSafety && matchmaking?.canRetry);
 
+  let outcomeNoticeCode = null;
   let outcomeNotice = null;
   if (pendingPhase === 'sending') {
     outcomeNotice = Object.freeze({
@@ -163,6 +165,7 @@ export function deriveSafetyDescriptor(matchmaking, now = Date.now()) {
     && Object.hasOwn(SAFETY_NOTICE_MAP, notice.code)
     && (!SAFETY_SHARED_CODES.has(notice.code) || notice.event === 'safety:block' || notice.event === 'safety:report')
   ) {
+    outcomeNoticeCode = notice.code;
     outcomeNotice = SAFETY_NOTICE_MAP[notice.code];
   }
   const targetId = isActiveMatched ? snapshot.match.matchId : hasEligibleEndedRecent ? recentSafety.matchId : null;
@@ -178,9 +181,9 @@ export function deriveSafetyDescriptor(matchmaking, now = Date.now()) {
 
   let availabilityNote = null;
   if (visible && availability === 'RECOVERING') {
-    availabilityNote = 'Matchmaking availability is RECOVERING. New safety submissions and retries pause briefly until service returns READY.';
+    availabilityNote = 'Service recovering — safety submissions and retries pause briefly until ready.';
   } else if (visible && availability === 'DRAINING') {
-    availabilityNote = 'Server is draining for maintenance. New safety submissions and retries are paused.';
+    availabilityNote = 'Server is draining briefly for maintenance — safety submissions and retries are paused.';
   }
 
   return Object.freeze({
@@ -202,6 +205,7 @@ export function deriveSafetyDescriptor(matchmaking, now = Date.now()) {
     retryUsed: Boolean(pending?.retryUsed),
     loggingOut: Boolean(state?.loggingOut),
     outcomeNotice,
+    outcomeNoticeCode,
     ownsMainNotice
   });
 }
@@ -237,7 +241,7 @@ export function renderSafetyActionsView({
     <div className="matchmaking-actions">
       <button
         type="button"
-        className="matchmaking-btn matchmaking-btn-primary matchmaking-btn-compact"
+        className={getButtonClasses({ variant: 'primary', size: 'compact', className: 'matchmaking-btn matchmaking-btn-primary matchmaking-btn-compact' })}
         onClick={onRetrySafety}
         disabled={!descriptor.canRetrySafety}
         aria-label="Retry unconfirmed safety request using same request identifier"
@@ -246,7 +250,7 @@ export function renderSafetyActionsView({
       </button>
       <button
         type="button"
-        className="matchmaking-btn matchmaking-btn-ghost matchmaking-btn-compact"
+        className={getButtonClasses({ variant: 'ghost', size: 'compact', className: 'matchmaking-btn matchmaking-btn-ghost matchmaking-btn-compact' })}
         onClick={() => matchmaking?.requestStatus?.()}
         disabled={!matchmaking?.capabilities?.status || Boolean(matchmaking?.state?.statusCheck)}
         aria-label="Check server status for unconfirmed safety request"
@@ -260,13 +264,9 @@ export function renderSafetyActionsView({
     if (descriptor.outcomeNotice && !descriptor.loggingOut) {
       return (
         <section className="matchmaking-safety" aria-label="Safety status notice" data-safety-visible="false">
-          <p
-            role={descriptor.outcomeNotice.tone === 'error' ? 'alert' : 'status'}
-            aria-live={descriptor.outcomeNotice.tone === 'error' ? 'assertive' : 'polite'}
-            className={`matchmaking-notice matchmaking-notice-${descriptor.outcomeNotice.tone}`}
-          >
+          <Alert as="p" variant="notice" tone={descriptor.outcomeNotice.tone}>
             {descriptor.outcomeNotice.text}
-          </p>
+          </Alert>
           {retryControls}
         </section>
       );
@@ -277,10 +277,17 @@ export function renderSafetyActionsView({
   const isActiveTarget = descriptor.targetKind === 'active_match';
   const targetBadgeLabel = isActiveTarget ? 'Current match' : 'Previous match';
   const blockButtonLabel = isActiveTarget ? 'Block partner' : 'Block previous partner';
-  const reportButtonLabel = isActiveTarget ? 'Report partner' : 'Report previous partner';
+  const reportButtonLabel = descriptor.alreadyReported
+    ? (isActiveTarget ? 'Partner reported' : 'Previous partner reported')
+    : (isActiveTarget ? 'Report partner' : 'Report previous partner');
+
+  const showBlockedFlag = descriptor.alreadyBlocked
+    && !['BLOCKED', 'BLOCK_ALREADY_EXISTS'].includes(descriptor.outcomeNoticeCode);
+  const showReportedFlag = descriptor.alreadyReported
+    && !['REPORTED', 'DUPLICATE_REPORT'].includes(descriptor.outcomeNoticeCode);
 
   const blockDisabled = submitting || !descriptor.blockEnabled || descriptor.pendingPhase !== null;
-  const reportDisabled = submitting || !descriptor.reportEnabled || descriptor.pendingPhase !== null;
+  const reportDisabled = submitting || descriptor.alreadyReported || !descriptor.reportEnabled || descriptor.pendingPhase !== null;
   const submitReportDisabled = reportDisabled || !isValidReportCategory(selectedCategory);
 
   return (
@@ -311,28 +318,24 @@ export function renderSafetyActionsView({
             : 'These controls remain available until 24 hours after your previous match ended on the server.'}
       </p>
 
-      {(descriptor.alreadyBlocked || descriptor.alreadyReported) && (
+      {(showBlockedFlag || showReportedFlag) && (
         <p className="matchmaking-safety-flags" role="status" aria-live="polite">
-          {descriptor.alreadyBlocked && 'Blocked in this session.'}
-          {descriptor.alreadyBlocked && descriptor.alreadyReported ? ' ' : ''}
-          {descriptor.alreadyReported && 'Report recorded for restricted review.'}
+          {showBlockedFlag && 'Blocked in this session.'}
+          {showBlockedFlag && showReportedFlag ? ' ' : ''}
+          {showReportedFlag && 'Report recorded for restricted review.'}
         </p>
       )}
 
       {descriptor.availabilityNote && (
-        <div className="matchmaking-banner matchmaking-banner-warning" role="status" aria-live="polite">
+        <Alert variant="banner" tone="warning">
           {descriptor.availabilityNote}
-        </div>
+        </Alert>
       )}
 
       {descriptor.outcomeNotice && (
-        <p
-          role={descriptor.outcomeNotice.tone === 'error' ? 'alert' : 'status'}
-          aria-live={descriptor.outcomeNotice.tone === 'error' ? 'assertive' : 'polite'}
-          className={`matchmaking-notice matchmaking-notice-${descriptor.outcomeNotice.tone}`}
-        >
+        <Alert as="p" variant="notice" tone={descriptor.outcomeNotice.tone}>
           {descriptor.outcomeNotice.text}
-        </p>
+        </Alert>
       )}
 
       {retryControls}
@@ -341,7 +344,7 @@ export function renderSafetyActionsView({
         <button
           ref={refs.blockTriggerRef}
           type="button"
-          className="matchmaking-btn matchmaking-btn-secondary matchmaking-btn-compact"
+          className={getButtonClasses({ variant: 'secondary', size: 'compact', className: 'matchmaking-btn matchmaking-btn-secondary matchmaking-btn-compact' })}
           onClick={onOpenBlock}
           disabled={blockDisabled}
           aria-expanded={activeDialog === 'block'}
@@ -353,7 +356,7 @@ export function renderSafetyActionsView({
         <button
           ref={refs.reportTriggerRef}
           type="button"
-          className="matchmaking-btn matchmaking-btn-ghost matchmaking-btn-compact"
+          className={getButtonClasses({ variant: 'ghost', size: 'compact', className: 'matchmaking-btn matchmaking-btn-ghost matchmaking-btn-compact' })}
           onClick={onOpenReport}
           disabled={reportDisabled}
           aria-expanded={activeDialog === 'report'}
@@ -388,7 +391,7 @@ export function renderSafetyActionsView({
           <div className="matchmaking-actions">
             <button
               type="button"
-              className="matchmaking-btn matchmaking-btn-danger matchmaking-btn-compact"
+              className={getButtonClasses({ variant: 'danger', size: 'compact', className: 'matchmaking-btn matchmaking-btn-danger matchmaking-btn-compact' })}
               onClick={onConfirmBlock}
               disabled={blockDisabled}
             >
@@ -397,7 +400,7 @@ export function renderSafetyActionsView({
             <button
               ref={refs.confirmBlockCancelRef}
               type="button"
-              className="matchmaking-btn matchmaking-btn-ghost matchmaking-btn-compact"
+              className={getButtonClasses({ variant: 'ghost', size: 'compact', className: 'matchmaking-btn matchmaking-btn-ghost matchmaking-btn-compact' })}
               onClick={() => onCancelDialog?.('block')}
             >
               Cancel
@@ -457,22 +460,22 @@ export function renderSafetyActionsView({
           </fieldset>
 
           {formError && (
-            <p role="alert" className="matchmaking-notice matchmaking-notice-error">
+            <Alert as="p" variant="notice" tone="error" role="alert">
               {formError}
-            </p>
+            </Alert>
           )}
 
           <div className="matchmaking-actions">
             <button
               type="submit"
-              className="matchmaking-btn matchmaking-btn-primary matchmaking-btn-compact"
+              className={getButtonClasses({ variant: 'primary', size: 'compact', className: 'matchmaking-btn matchmaking-btn-primary matchmaking-btn-compact' })}
               disabled={submitReportDisabled}
             >
               Submit report
             </button>
             <button
               type="button"
-              className="matchmaking-btn matchmaking-btn-ghost matchmaking-btn-compact"
+              className={getButtonClasses({ variant: 'ghost', size: 'compact', className: 'matchmaking-btn matchmaking-btn-ghost matchmaking-btn-compact' })}
               onClick={() => onCancelDialog?.('report')}
             >
               Cancel
@@ -518,6 +521,10 @@ export default function SafetyActions({
     if (selectedCategory !== '') setSelectedCategory('');
     if (formError !== '') setFormError('');
     if (isSubmitting) setIsSubmitting(false);
+  } else if (descriptor.alreadyReported && activeDialog === 'report') {
+    setActiveDialog(null);
+    if (selectedCategory !== '') setSelectedCategory('');
+    if (formError !== '') setFormError('');
   }
 
   // Release the submission guard whenever no reducer safety mutation remains pending—including when React
@@ -568,11 +575,11 @@ export default function SafetyActions({
   }, [descriptor.blockEnabled, descriptor.pendingPhase, isSubmitting]);
 
   const handleOpenReport = useCallback(() => {
-    if (submittingRef.current || isSubmitting || !descriptor.reportEnabled || descriptor.pendingPhase !== null) return;
+    if (submittingRef.current || isSubmitting || descriptor.alreadyReported || !descriptor.reportEnabled || descriptor.pendingPhase !== null) return;
     setSelectedCategory('');
     setFormError('');
     setActiveDialog(curr => (curr === 'report' ? null : 'report'));
-  }, [descriptor.reportEnabled, descriptor.pendingPhase, isSubmitting]);
+  }, [descriptor.alreadyReported, descriptor.reportEnabled, descriptor.pendingPhase, isSubmitting]);
 
   const handleConfirmBlock = useCallback(() => {
     if (submittingRef.current || isSubmitting || !descriptor.blockEnabled || descriptor.pendingPhase !== null) return;
@@ -597,7 +604,7 @@ export default function SafetyActions({
 
   const handleSubmitReport = useCallback(event => {
     event?.preventDefault?.();
-    if (submittingRef.current || isSubmitting || !descriptor.reportEnabled || descriptor.pendingPhase !== null) return;
+    if (submittingRef.current || isSubmitting || descriptor.alreadyReported || !descriptor.reportEnabled || descriptor.pendingPhase !== null) return;
     if (!isValidReportCategory(selectedCategory)) {
       setFormError('Select one approved report category before submitting.');
       return;

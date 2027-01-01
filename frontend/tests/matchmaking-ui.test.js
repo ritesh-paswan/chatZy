@@ -185,12 +185,12 @@ test('U1. App.jsx preserves Phase 0 authentication & homepage WIP with single us
   assert.equal(hookMounts.length, 1);
   assert.equal(/\bio\s*\(/.test(appSrc), false);
 
-  // Preserved Phase 0 auth endpoints & landing hero artwork.
+  // Preserved Phase 0 auth endpoints & harmonized interactive vector/DOM hero brand preview.
   assert.match(appSrc, /\/auth\/me/);
   assert.match(appSrc, /\/auth\/request-otp/);
   assert.match(appSrc, /\/auth\/verify-otp/);
   assert.match(appSrc, /\/auth\/logout/);
-  assert.match(appSrc, /chatzy-home\.png/);
+  assert.match(appSrc, /HeroBrandPreview/);
   assert.match(appSrc, /Start chatting/);
   assert.match(appSrc, /matchmaking\.logout\(/);
   assert.match(appSrc, /onAuthInvalidated:\s*handleAuthInvalidated/);
@@ -205,7 +205,7 @@ test('U1. App.jsx preserves Phase 0 authentication & homepage WIP with single us
   // SSR render of App preserves unauthenticated homepage intact without browser globals.
   const html = renderToString(React.createElement(React.StrictMode, null, React.createElement(App)));
   assert.match(html, /class="landing-page"/);
-  assert.match(html, /src="\/chatzy-home\.png"/);
+  assert.match(html, /class="hero-art hero-brand-stage"/);
   assert.match(html, /Start chatting/);
 });
 
@@ -231,7 +231,7 @@ test('U2 & U3. Checking, anonymous, Phase 0 disabled, connecting, backend unreac
   anonButtons[0].onClick();
   assert.equal(openedAuth, 1);
 
-  // Disabled Phase 0 server
+  // Disabled backend chats state
   let disabledState = reduceMatchmakingState(createInitialMatchmakingState({ authStatus: 'authenticated', userId: USER_A }), {
     type: 'HEALTH_CLASSIFIED',
     health: { ok: true, service: 'chatzy-api' },
@@ -241,7 +241,7 @@ test('U2 & U3. Checking, anonymous, Phase 0 disabled, connecting, backend unreac
     matchmaking: buildSnapshotFromState(disabledState, { health: { status: 'disabled', availability: null }, connected: false })
   }));
   assert.match(disabledHtml, /data-screen="disabled"/);
-  assert.match(disabledHtml, /Matchmaking is currently turned off on this server/);
+  assert.match(disabledHtml, /Live matching and 1:1 chats are currently unavailable on this server/);
   assert.equal(/Start searching|Skip partner/.test(disabledHtml), false);
 
   // Connecting state
@@ -342,12 +342,12 @@ test('U4 & U5. Start/Cancel/Skip/Leave/Release controls and server-deadline coun
   cancelPendingBtn.onClick();
   assert.deepEqual(calls.slice(-1), ['leave']);
 
-  // IDLE with ownership 'self' shows distinct ownership state and Release ownership -> leave()
+  // IDLE with ownership 'self' shows distinct ownership state and Release tab control -> leave()
   const idleSelf = makeReadyState(snap({ revision: 2, state: 'IDLE', ownership: 'self' }));
   const idleSelfTree = renderMatchmakingPanelView({ matchmaking: buildSnapshotFromState(idleSelf, { actions }) });
   assert.match(renderToStaticMarkup(idleSelfTree), /data-screen="idle_self"/);
   assert.match(renderToStaticMarkup(idleSelfTree), /holds active ownership/);
-  const releaseBtn = collectButtons(idleSelfTree).find(b => b.label === 'Release ownership');
+  const releaseBtn = collectButtons(idleSelfTree).find(b => b.label === 'Release tab control');
   assert.ok(releaseBtn && !releaseBtn.disabled);
   releaseBtn.onClick();
   assert.deepEqual(calls.slice(-1), ['leave']);
@@ -429,10 +429,12 @@ test('U6, U7 & U8. MATCHED privacy, secondary-tab read-only, pending/uncertain/s
   assert.match(matchedHtml, /Verified partner/);
   assert.match(matchedHtml, /Verified college email/);
   assert.match(matchedHtml, /18\+ attested/);
-  assert.match(matchedHtml, /Live text messaging opens in Phase 2/);
+  assert.match(matchedHtml, /Ephemeral text chat is active/);
+  assert.match(matchedHtml, /role="log"/);
+  assert.match(matchedHtml, /<textarea/i);
+  assert.match(matchedHtml, /Send message/);
   assert.equal(matchedHtml.includes(MATCH_1), false);
   assert.equal(matchedHtml.includes(USER_A), false);
-  assert.equal(/<input[^>]+type="text"|<textarea/i.test(matchedHtml), false);
 
   // ENDED IDLE preserves recentSafety on hook context while exposing integrated SafetyActions controls without matchId/reportId leakage.
   const endedAt = 2000;
@@ -694,7 +696,7 @@ test('U9. Loopback controller + MatchmakingPanel actions and logout 200 / HTTP 5
   assert.equal(ctrl.getSocketCount(), 0);
 });
 
-test('U9. Gate 4 regression: App.jsx Phase 0 UI selectors align with integration auth-flow & browser helper', async () => {
+test('U9. Gate 4 regression: App.jsx navigation and disabled UI selectors align with integration auth-flow & browser helper', async () => {
   const [appSrc, panelSrc, authFlowSrc, browserSrc] = await Promise.all([
     fs.readFile(new URL('../src/App.jsx', import.meta.url), 'utf8'),
     fs.readFile(new URL('../src/matchmaking/MatchmakingPanel.jsx', import.meta.url), 'utf8'),
@@ -702,24 +704,24 @@ test('U9. Gate 4 regression: App.jsx Phase 0 UI selectors align with integration
     fs.readFile(new URL('../../backend/tests/helpers/browser.js', import.meta.url), 'utf8')
   ]);
 
-  // Verify App.jsx exposes exact signed-in & disabled Phase 0 DOM structure asserted by integration suite.
+  // Verify App.jsx exposes updated signed-in navigation, student-friendly disabled status, and Chats fallback DOM structure.
   assert.match(appSrc, /matchmaking-account-card/);
   assert.match(appSrc, /You&apos;re connected\.|You're connected\./);
   assert.match(appSrc, /className="socket-row"/);
-  assert.match(appSrc, /phase 0 · disabled/);
+  assert.match(appSrc, /paused on server/);
   assert.match(appSrc, /matchmaking-signout-btn/);
   assert.match(appSrc, /className="hero-join"/);
   assert.match(appSrc, /id="displayName"/);
   assert.match(appSrc, /id="verificationCode"/);
   assert.match(panelSrc, /data-screen=\{descriptor\.screen\}/);
 
-  // Confirm stale pre-Unit-6.3 selectors are absent from auth-flow.test.js and updated selectors are present.
+  // Confirm integration auth-flow.test.js matches Discover-first disabled landing & Chats fallback cleanly.
   assert.equal(authFlowSrc.includes('.login-card h2'), false);
   assert.equal(authFlowSrc.includes('.login-card .primary-button'), false);
   assert.equal(authFlowSrc.includes(': connected'), false);
   assert.match(authFlowSrc, /\.matchmaking-account-card h2/);
-  assert.match(authFlowSrc, /: phase 0 · disabled/);
-  assert.match(authFlowSrc, /dataset\.screen === "disabled"/);
+  assert.match(authFlowSrc, /paused on server/);
+  assert.match(authFlowSrc, /data-profile-section=\\*'discover/);
   assert.match(authFlowSrc, /\.matchmaking-account-card \.matchmaking-signout-btn/);
 
   // Confirm browser helper handles already-authenticated reload (.matchmaking-account-card) cleanly.

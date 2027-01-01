@@ -379,12 +379,12 @@ test('Task 2 (B1b): auth-flow.test.js and browser.js match updated App.jsx selec
   assert.equal(authFlowSrc.includes(': connected'), false);
 
   assert.match(authFlowSrc, /document\.querySelector\("\.matchmaking-account-card h2"\)\?\.textContent === "You\\'re connected\."/);
-  assert.match(authFlowSrc, /document\.querySelector\("\.socket-row"\)\?\.textContent\.trim\(\)\.endsWith\(": phase 0 · disabled"\) === true/);
-  assert.match(authFlowSrc, /document\.querySelector\("\.matchmaking-card"\)\?\.dataset\.screen === "disabled"/);
+  assert.match(authFlowSrc, /document\.querySelector\("\.socket-row"\)\?\.textContent\.trim\(\)\.endsWith\(": paused on server"\) === true/);
+  assert.match(authFlowSrc, /document\.querySelector\("\[data-profile-section=\\*'discover\\*'\]"\)/);
   assert.match(authFlowSrc, /document\.querySelector\("\.matchmaking-account-card \.matchmaking-signout-btn"\)\.click\(\)/);
   assert.match(appSrc, /matchmaking-account-card/);
   assert.match(appSrc, /matchmaking-signout-btn/);
-  assert.match(appSrc, /phase 0 · disabled/);
+  assert.match(appSrc, /paused on server/);
 
   // Verify browser helper reload guard recognizes .matchmaking-account-card in addition to .hero-join / .login-card.
   assert.match(browserSrc, /document\.querySelector\("\.hero-join"\) \|\| document\.querySelector\("\.login-card"\) \|\| document\.querySelector\("\.matchmaking-account-card"\)/);

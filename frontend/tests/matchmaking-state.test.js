@@ -89,10 +89,10 @@ function readyState(initialSnapshot = snap(), { userId = USER_1, now = 1000 } = 
 
 test('1. All seven client events, seven server events, seven categories, CSPRNG UUIDv4, and strict schema rejection', () => {
   assert.deepEqual(CLIENT_EVENTS, [
-    'match:join', 'match:cancel', 'match:skip', 'match:leave', 'match:status', 'safety:block', 'safety:report'
+    'match:join', 'match:cancel', 'match:skip', 'match:leave', 'match:status', 'safety:block', 'safety:report', 'chat:send'
   ]);
   assert.deepEqual(SERVER_EVENTS, [
-    'authenticated', 'match:state', 'match:queued', 'match:found', 'match:ended', 'match:timeout', 'safety:confirmed'
+    'authenticated', 'match:state', 'match:queued', 'match:found', 'match:ended', 'match:timeout', 'safety:confirmed', 'chat:message'
   ]);
   assert.deepEqual(REPORT_CATEGORIES, [
     'spam', 'harassment', 'hate_or_discrimination', 'sexual_content', 'threat_or_safety', 'suspected_underage', 'other'
@@ -158,16 +158,17 @@ test('1. All seven client events, seven server events, seven categories, CSPRNG 
   assert.deepEqual(classifyHealthResponse({ ok: false }), { reachable: false, enabled: null, availability: null });
 });
 
-test('2. All 36 Section E acknowledgement codes and invariant envelope enforcement', () => {
-  assert.equal(ACK_CODES.length, 36);
-  assert.equal(new Set(ACK_CODES).size, 36);
+test('2. All 37 acknowledgement codes and invariant envelope enforcement', () => {
+  assert.equal(ACK_CODES.length, 37);
+  assert.equal(new Set(ACK_CODES).size, 37);
 
   const expectedSuccess = new Set([
     'JOINED', 'ALREADY_QUEUED', 'CANCELLED', 'ALREADY_CANCELLED',
     'SKIPPED', 'LEFT', 'ALREADY_ENDED', 'STATE',
-    'BLOCKED', 'BLOCK_ALREADY_EXISTS', 'REPORTED', 'DUPLICATE_REPORT'
+    'BLOCKED', 'BLOCK_ALREADY_EXISTS', 'REPORTED', 'DUPLICATE_REPORT',
+    'MESSAGE_SENT'
   ]);
-  assert.equal(expectedSuccess.size, 12);
+  assert.equal(expectedSuccess.size, 13);
 
   for (const code of ACK_CODES) {
     const ok = expectedSuccess.has(code);

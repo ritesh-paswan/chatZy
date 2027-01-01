@@ -57,7 +57,10 @@ for (const context of ['active-match-leave', 'previous-match-cancel']) for (cons
     }
     await expect(page.locator('[data-screen="ended_idle"]')).toBeVisible();
     await expect(page.locator('.matchmaking-safety')).toContainText('Report submitted for restricted human review.');
-    await expect(page.locator('.matchmaking-safety')).toContainText('Report recorded for restricted review.');
+    await expect(page.locator('.matchmaking-safety-flags')).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Previous partner reported', exact: true })
+    ).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Start searching for a peer match' })).toBeEnabled();
     expect(scene.events('safety:report')).toHaveLength(1);
     expect(scene.events(cleanupEvent)).toHaveLength(1);

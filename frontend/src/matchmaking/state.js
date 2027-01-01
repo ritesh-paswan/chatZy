@@ -11,6 +11,8 @@ import {
   snapshotsEqual
 } from './protocol.js';
 
+export const MAX_CHAT_MESSAGES = 200;
+
 const END_REASON_MESSAGES = Object.freeze({
   left: 'You left the match.',
   skipped: 'Previous match ended.',
@@ -26,7 +28,16 @@ const SUCCESS_ACK_CODES_BY_EVENT = Object.freeze({
   'match:leave': Object.freeze(['LEFT', 'ALREADY_ENDED']),
   'match:status': Object.freeze(['STATE']),
   'safety:block': Object.freeze(['BLOCKED', 'BLOCK_ALREADY_EXISTS']),
-  'safety:report': Object.freeze(['REPORTED', 'DUPLICATE_REPORT'])
+  'safety:report': Object.freeze(['REPORTED', 'DUPLICATE_REPORT']),
+  'chat:send': Object.freeze(['MESSAGE_SENT'])
+});
+
+const EMPTY_CHAT_MESSAGES = Object.freeze([]);
+const EMPTY_CHAT = Object.freeze({
+  matchId: null,
+  messages: EMPTY_CHAT_MESSAGES,
+  pendingSend: null,
+  error: null
 });
 
 const EMPTY_COOLDOWNS = Object.freeze({
@@ -69,6 +80,7 @@ export function createInitialMatchmakingState({ authStatus = 'checking', userId 
     statusCheck: null,
     recentMatch: null,
     retiredMatchIds: EMPTY_RETIRED_MATCH_IDS,
+    chat: EMPTY_CHAT,
     notice: createInitialNotice(),
     cooldowns: EMPTY_COOLDOWNS,
     loggingOut: false,
@@ -171,6 +183,25 @@ function retireSupersededMatchId(retiredMatchIds, currentSnapshot, nextSnapshot,
   return next;
 }
 
+function reconcileChatWithSnapshot(chat, nextSnapshot) {
+  const current = chat ?? EMPTY_CHAT;
+  const activeMatchId = nextSnapshot?.ownership === 'self' && nextSnapshot?.state === 'MATCHED'
+    ? nextSnapshot.match?.matchId ?? null
+    : null;
+  if (!activeMatchId) {
+    return current === EMPTY_CHAT ? current : EMPTY_CHAT;
+  }
+  if (current.matchId === activeMatchId) {
+    return current;
+  }
+  return Object.freeze({
+    matchId: activeMatchId,
+    messages: EMPTY_CHAT_MESSAGES,
+    pendingSend: null,
+    error: null
+  });
+}
+
 /**
  * Only clear a pending match:join once a valid same-generation, same-epoch, newer-revision,
  * self-owned queue/match snapshot proves admission already succeeded. Never clear safety writes
@@ -265,6 +296,34 @@ export function canSubmitCommand(state, event, now = 0) {
   return false;
 }
 
+/** Check whether the user can send an ephemeral chat message in the current matched session. */
+export function canSendChat(state, now = 0) {
+  if (state.auth.status !== 'authenticated' || state.loggingOut) return false;
+  if (state.transport !== 'ready' || !state.snapshot || state.resyncRequired) return false;
+  const s = state.snapshot;
+  if (s.ownership !== 'self' || s.state !== 'MATCHED' || !s.match?.matchId) return false;
+  if (s.availability !== 'READY') return false;
+  if (state.cleanupIntent?.event === 'match:leave') return false;
+  if (state.pendingIntent && ['match:skip', 'match:leave'].includes(state.pendingIntent.event)) return false;
+  if (state.chat?.pendingSend !== null) return false;
+  if (state.cooldowns.rateLimitedUntil && now < state.cooldowns.rateLimitedUntil) return false;
+  if (state.cooldowns.busyUntil && now < state.cooldowns.busyUntil) return false;
+  return true;
+}
+
+/** Check whether a timed-out chat message send can be retried once with its original requestId. */
+export function canRetryChatSend(state, now) {
+  const p = state.chat?.pendingSend;
+  if (!p || p.phase !== 'uncertain' || p.retryUsed) return false;
+  if (p.connectionGen !== state.connectionGen) return false;
+  if (state.transport !== 'ready' || !state.snapshot || state.resyncRequired) return false;
+  if (state.snapshot.ownership !== 'self' || state.snapshot.state !== 'MATCHED' || state.snapshot.match?.matchId !== p.matchId) return false;
+  if (p.payload.epoch !== state.snapshot.epoch) return false;
+  if (state.snapshot.availability !== 'READY') return false;
+  if (!Number.isFinite(now) || now >= p.startedAt + SERVER_LEDGER_TTL_MS) return false;
+  return true;
+}
+
 export function selectRecentSafetyContext(state, now) {
   const ref = pruneRecentMatch(state.recentMatch, now);
   if (!ref) return null;
@@ -343,6 +402,7 @@ export function reduceMatchmakingState(state, action) {
         resyncRequired: false,
         recentMatch: null,
         retiredMatchIds: EMPTY_RETIRED_MATCH_IDS,
+        chat: EMPTY_CHAT,
         pendingIntent: null,
         cleanupIntent: null,
         safetyOutcome: null,
@@ -368,6 +428,7 @@ export function reduceMatchmakingState(state, action) {
           ...(clearMismatchBlock ? { transport: 'disconnected', notice: null } : {}),
           recentMatch: null,
           retiredMatchIds: EMPTY_RETIRED_MATCH_IDS,
+          chat: EMPTY_CHAT,
           pendingIntent: null,
           cleanupIntent: null,
           safetyOutcome: null,
@@ -396,6 +457,7 @@ export function reduceMatchmakingState(state, action) {
         statusCheck: null,
         recentMatch: null,
         retiredMatchIds: EMPTY_RETIRED_MATCH_IDS,
+        chat: EMPTY_CHAT,
         cooldowns: EMPTY_COOLDOWNS,
         loggingOut: false,
         notice: clearSafetyNotice(state)
@@ -418,6 +480,7 @@ export function reduceMatchmakingState(state, action) {
           statusCheck: null,
           recentMatch: null,
           retiredMatchIds: EMPTY_RETIRED_MATCH_IDS,
+          chat: EMPTY_CHAT,
           cooldowns: EMPTY_COOLDOWNS,
           notice: clearSafetyNotice(state)
         });
@@ -440,6 +503,7 @@ export function reduceMatchmakingState(state, action) {
         statusCheck: null,
         recentMatch: null,
         retiredMatchIds: EMPTY_RETIRED_MATCH_IDS,
+        chat: EMPTY_CHAT,
         cooldowns: EMPTY_COOLDOWNS,
         notice: clearSafetyNotice(state)
       });
@@ -457,6 +521,7 @@ export function reduceMatchmakingState(state, action) {
         && state.cleanupIntent === null
         && state.safetyOutcome === null
         && state.statusCheck === null
+        && state.chat === EMPTY_CHAT
         && !state.awaitingInitialState
         && !state.resyncRequired
       ) {
@@ -476,6 +541,7 @@ export function reduceMatchmakingState(state, action) {
         statusCheck: null,
         recentMatch: null,
         retiredMatchIds: EMPTY_RETIRED_MATCH_IDS,
+        chat: EMPTY_CHAT,
         notice: clearSafetyNotice(state),
         ...(action.reason ? { notice: Object.freeze({ code: null, message: action.reason, tone: 'warning' }) } : {})
       });
@@ -499,6 +565,7 @@ export function reduceMatchmakingState(state, action) {
         statusCheck: null,
         recentMatch: null,
         retiredMatchIds: EMPTY_RETIRED_MATCH_IDS,
+        chat: EMPTY_CHAT,
         notice: Object.freeze({
           code: forbidden ? 'ORIGIN_NOT_ALLOWED' : 'SERVICE_UNAVAILABLE',
           message: forbidden ? 'Connection unavailable.' : 'Could not connect to matchmaking.',
@@ -679,6 +746,115 @@ export function reduceMatchmakingState(state, action) {
       });
     }
 
+    case 'CHAT_SEND_START': {
+      if (action.connectionGen !== undefined && action.connectionGen !== state.connectionGen) {
+        return bumpStale(state);
+      }
+      if (!canSendChat(state, now)) {
+        return bumpStale(state);
+      }
+      const s = state.snapshot;
+      const reqId = action.requestId ?? createRequestId(action.crypto);
+      if (INTENT_SLOTS.some(slot => state[slot]?.requestId === reqId)
+        || state.statusCheck?.requestId === reqId
+        || state.chat?.pendingSend?.requestId === reqId) {
+        return bumpStale(state);
+      }
+      const built = buildClientRequest('chat:send', {
+        requestId: reqId,
+        epoch: s.epoch,
+        knownRevision: s.revision,
+        matchId: s.match.matchId,
+        text: action.text
+      });
+      return Object.freeze({
+        ...state,
+        chat: Object.freeze({
+          ...state.chat,
+          matchId: s.match.matchId,
+          pendingSend: Object.freeze({
+            requestId: built.payload.requestId,
+            event: 'chat:send',
+            matchId: built.payload.matchId,
+            payload: built.payload,
+            text: built.payload.text,
+            connectionGen: state.connectionGen,
+            startedAt: now,
+            lastSentAt: now,
+            attempt: 0,
+            phase: 'sending',
+            retryUsed: false
+          }),
+          error: null
+        })
+      });
+    }
+
+    case 'CHAT_ACK_TIMEOUT_10S': {
+      if (action.connectionGen !== undefined && action.connectionGen !== state.connectionGen) {
+        return bumpStale(state);
+      }
+      const p = state.chat?.pendingSend;
+      if (!p || p.requestId !== action.requestId || p.connectionGen !== state.connectionGen) {
+        return bumpStale(state);
+      }
+      if ((action.attempt ?? 0) !== p.attempt || p.phase !== 'sending') {
+        return bumpStale(state);
+      }
+      if (now - p.lastSentAt < CLIENT_ACK_WAIT_MS) {
+        return state;
+      }
+      return Object.freeze({
+        ...state,
+        chat: Object.freeze({
+          ...state.chat,
+          pendingSend: Object.freeze({ ...p, phase: 'uncertain' }),
+          error: Object.freeze({
+            code: 'PENDING_UNCERTAIN',
+            message: 'Message delivery not yet confirmed. Retry or dismiss.'
+          })
+        })
+      });
+    }
+
+    case 'CHAT_SEND_RETRY': {
+      if (action.connectionGen !== undefined && action.connectionGen !== state.connectionGen) {
+        return bumpStale(state);
+      }
+      if (!canRetryChatSend(state, now)) {
+        return bumpStale(state);
+      }
+      const p = state.chat.pendingSend;
+      return Object.freeze({
+        ...state,
+        chat: Object.freeze({
+          ...state.chat,
+          pendingSend: Object.freeze({
+            ...p,
+            phase: 'sending',
+            lastSentAt: now,
+            attempt: p.attempt + 1,
+            retryUsed: true
+          }),
+          error: null
+        })
+      });
+    }
+
+    case 'CHAT_ERROR_DISMISS': {
+      const p = state.chat?.pendingSend;
+      if (p?.phase === 'sending') return state;
+      if (!p && !state.chat?.error) return state;
+      return Object.freeze({
+        ...state,
+        chat: Object.freeze({
+          ...state.chat,
+          pendingSend: null,
+          error: null
+        })
+      });
+    }
+
     case 'SERVER_EVENT': {
       if (action.connectionGen !== state.connectionGen || !['connecting', 'authenticated', 'ready'].includes(state.transport)) {
         return bumpStale(state);
@@ -710,6 +886,7 @@ export function reduceMatchmakingState(state, action) {
             statusCheck: null,
             recentMatch: null,
             retiredMatchIds: EMPTY_RETIRED_MATCH_IDS,
+            chat: EMPTY_CHAT,
             cooldowns: EMPTY_COOLDOWNS,
             notice: Object.freeze({
               code: null,
@@ -724,6 +901,39 @@ export function reduceMatchmakingState(state, action) {
             ? Object.freeze({ status: 'authenticated', userId: parsed.userId })
             : state.auth,
           transport: state.transport === 'ready' ? 'ready' : 'authenticated'
+        });
+      }
+
+      if (parsed.event === 'chat:message') {
+        const msg = parsed.payload;
+        if (
+          state.transport !== 'ready'
+          || state.snapshot?.state !== 'MATCHED'
+          || state.snapshot?.ownership !== 'self'
+          || state.snapshot?.match?.matchId !== msg.matchId
+        ) {
+          return bumpStale(state);
+        }
+        const existingMessages = state.chat?.matchId === msg.matchId ? state.chat.messages : EMPTY_CHAT_MESSAGES;
+        if (existingMessages.some(item => item.messageId === msg.messageId)) {
+          return state;
+        }
+        const entry = Object.freeze({
+          messageId: msg.messageId,
+          sender: msg.sender,
+          text: msg.text,
+          sentAt: msg.sentAt
+        });
+        const appended = existingMessages.length >= MAX_CHAT_MESSAGES
+          ? [...existingMessages.slice(-(MAX_CHAT_MESSAGES - 1)), entry]
+          : [...existingMessages, entry];
+        return Object.freeze({
+          ...state,
+          chat: Object.freeze({
+            ...state.chat,
+            matchId: msg.matchId,
+            messages: Object.freeze(appended)
+          })
         });
       }
 
@@ -765,7 +975,7 @@ export function reduceMatchmakingState(state, action) {
           snapshot: incoming,
           awaitingInitialState: false,
           pendingIntent: nextPending,
-          ...(evalResult.epochChanged ? { cleanupIntent: null, safetyOutcome: null, statusCheck: null, resyncRequired: false, cooldowns: EMPTY_COOLDOWNS, notice: clearSafetyNotice(state) } : { cooldowns: nextCooldowns }),
+          ...(evalResult.epochChanged ? { cleanupIntent: null, safetyOutcome: null, statusCheck: null, resyncRequired: false, cooldowns: EMPTY_COOLDOWNS, chat: EMPTY_CHAT, notice: clearSafetyNotice(state) } : { cooldowns: nextCooldowns, chat: reconcileChatWithSnapshot(state.chat, incoming) }),
           recentMatch: baseRecent,
           retiredMatchIds: nextRetired,
           ...(incoming.availability === 'RECOVERING' ? {
@@ -794,6 +1004,7 @@ export function reduceMatchmakingState(state, action) {
           cooldowns: nextCooldowns,
           recentMatch: reconcileRecentMatchWithSnapshot(state.recentMatch, incoming, now),
           retiredMatchIds: nextRetired,
+          chat: reconcileChatWithSnapshot(state.chat, incoming),
           notice: Object.freeze({ code: 'JOINED', message: 'Search started.', tone: 'info' })
         });
       }
@@ -815,6 +1026,7 @@ export function reduceMatchmakingState(state, action) {
           pendingIntent: nextPending,
           cooldowns: nextCooldowns,
           retiredMatchIds: nextRetired,
+          chat: reconcileChatWithSnapshot(state.chat, incoming),
           recentMatch: Object.freeze({
             matchId: parsed.payload.matchId,
             foundSeen: true,
@@ -888,6 +1100,7 @@ export function reduceMatchmakingState(state, action) {
           cooldowns: nextCooldowns,
           recentMatch: nextRecent,
           retiredMatchIds: nextRetired,
+          chat: EMPTY_CHAT,
           notice: Object.freeze({ code: p.reason, message: END_REASON_MESSAGES[p.reason] ?? 'Match ended.', tone: 'info' })
         });
       }
@@ -915,6 +1128,7 @@ export function reduceMatchmakingState(state, action) {
           cooldowns: nextCooldowns,
           recentMatch: reconcileRecentMatchWithSnapshot(state.recentMatch, incoming, now),
           retiredMatchIds: nextRetired,
+          chat: reconcileChatWithSnapshot(state.chat, incoming),
           notice: Object.freeze({ code: 'SEARCH_TIMEOUT', message: 'Search deadline expired.', tone: 'info' })
         });
       }
@@ -965,6 +1179,7 @@ export function reduceMatchmakingState(state, action) {
         cooldowns: nextCooldowns,
         recentMatch: nextRecent,
         retiredMatchIds: nextRetired,
+        chat: reconcileChatWithSnapshot(state.chat, incoming),
         notice: Object.freeze({
           code: sc.action === 'block' ? 'BLOCKED' : 'REPORTED',
           message: sc.action === 'block' ? 'Block saved.' : 'Report received.',
@@ -1002,6 +1217,7 @@ export function reduceMatchmakingState(state, action) {
           statusCheck: null,
           recentMatch: null,
           retiredMatchIds: EMPTY_RETIRED_MATCH_IDS,
+          chat: EMPTY_CHAT,
           cooldowns: EMPTY_COOLDOWNS,
           notice: Object.freeze({ code: ack.code, message: ack.message, tone: 'error' })
         });
@@ -1028,14 +1244,26 @@ export function reduceMatchmakingState(state, action) {
         && (action.event === undefined || action.event === state.cleanupIntent.event)
       );
 
-      // Correlate all nonfatal acknowledgements with an active pendingIntent or outstanding statusCheck.
-      if (!matchesPending && !matchesCleanup && !matchesStatus) {
+      const matchesChat = Boolean(
+        state.chat?.pendingSend
+        && ack.requestId !== null
+        && state.chat.pendingSend.requestId === ack.requestId
+        && state.chat.pendingSend.connectionGen === state.connectionGen
+        && (action.event === undefined || action.event === 'chat:send')
+      );
+
+      // Correlate all nonfatal acknowledgements with an active pendingIntent, chat send, or outstanding statusCheck.
+      if (!matchesPending && !matchesCleanup && !matchesStatus && !matchesChat) {
         return bumpStale(state, { cooldowns: nextCooldowns });
       }
 
-      const correlated = matchesCleanup ? state.cleanupIntent : matchesPending ? state.pendingIntent : state.statusCheck;
+      const correlated = matchesCleanup ? state.cleanupIntent
+        : matchesPending ? state.pendingIntent
+          : matchesChat ? state.chat.pendingSend
+            : state.statusCheck;
       const expectedEvent = action.event ?? (matchesStatus ? 'match:status' : correlated.event);
       const isSafetyOutcome = matchesPending && isSafety(expectedEvent);
+      const isChatAck = matchesChat && !matchesPending && !matchesCleanup && !matchesStatus;
       if (ack.ok && !SUCCESS_ACK_CODES_BY_EVENT[expectedEvent]?.includes(ack.code)) {
         return bumpStale(state, { cooldowns: nextCooldowns });
       }
@@ -1060,7 +1288,13 @@ export function reduceMatchmakingState(state, action) {
       if (retiredSnapshot && !isSafetyOutcome) {
         // A failed logout may receive an authoritative-looking status response
         // for the interrupted resource. Settle the response, retaining the fence.
-        return bumpStale(state, { pendingIntent: nextPending, cleanupIntent: nextCleanup, statusCheck: nextStatusCheck, resyncRequired: true });
+        return bumpStale(state, {
+          pendingIntent: nextPending,
+          cleanupIntent: nextCleanup,
+          statusCheck: nextStatusCheck,
+          chat: isChatAck ? EMPTY_CHAT : reconcileChatWithSnapshot(state.chat, state.snapshot),
+          resyncRequired: true
+        });
       }
 
       // SERVICE_UNAVAILABLE with null snapshot reflects auth/socket uncertainty; never retain active match locally.
@@ -1074,6 +1308,7 @@ export function reduceMatchmakingState(state, action) {
           safetyOutcome,
           statusCheck: nextStatusCheck,
           recentMatch: null,
+          chat: EMPTY_CHAT,
           notice: Object.freeze({
             code: ack.code,
             message: ack.message,
@@ -1084,7 +1319,7 @@ export function reduceMatchmakingState(state, action) {
       }
 
       // STALE_EPOCH on a correlated mutation discards untrusted local state and triggers match:status resync.
-      if ((matchesPending || matchesCleanup) && ack.code === 'STALE_EPOCH') {
+      if ((matchesPending || matchesCleanup || matchesChat) && ack.code === 'STALE_EPOCH') {
         return Object.freeze({
           ...state,
           transport: 'authenticated',
@@ -1097,6 +1332,7 @@ export function reduceMatchmakingState(state, action) {
           statusCheck: nextStatusCheck,
           recentMatch: null,
           retiredMatchIds: EMPTY_RETIRED_MATCH_IDS,
+          chat: EMPTY_CHAT,
           cooldowns: EMPTY_COOLDOWNS,
           notice: Object.freeze({ code: 'STALE_EPOCH', message: ack.message, tone: 'warning' })
         });
@@ -1168,6 +1404,17 @@ export function reduceMatchmakingState(state, action) {
         finalCooldowns = Object.freeze({ ...finalCooldowns, busyUntil: now + ack.retryAfterMs });
       }
 
+      const reconciledChatBase = epochChanged ? EMPTY_CHAT : reconcileChatWithSnapshot(state.chat, nextSnapshot);
+      const nextChat = isChatAck && !epochChanged
+        ? (reconciledChatBase === EMPTY_CHAT
+          ? EMPTY_CHAT
+          : Object.freeze({
+              ...reconciledChatBase,
+              pendingSend: null,
+              error: ack.ok ? null : Object.freeze({ code: ack.code, message: ack.message })
+            }))
+        : reconciledChatBase;
+
       return Object.freeze({
         ...state,
         transport: nextTransport,
@@ -1180,8 +1427,9 @@ export function reduceMatchmakingState(state, action) {
         statusCheck: nextStatusCheck,
         recentMatch: nextRecent,
         retiredMatchIds: nextRetired,
+        chat: nextChat,
         cooldowns: finalCooldowns,
-        notice: staleCounted && !epochChanged && !isSafetyOutcome
+        notice: (staleCounted && !epochChanged && !isSafetyOutcome) || (isChatAck && !epochChanged)
           ? state.notice
           : Object.freeze({
               code: ack.code,
@@ -1212,6 +1460,7 @@ export function reduceMatchmakingState(state, action) {
         statusCheck: null,
         recentMatch: null,
         retiredMatchIds: addRetiredMatchId(state.retiredMatchIds, state.snapshot?.match?.matchId),
+        chat: EMPTY_CHAT,
         notice: clearSafetyNotice(state)
       });
     }
@@ -1237,6 +1486,7 @@ export function reduceMatchmakingState(state, action) {
         statusCheck: null,
         recentMatch: null,
         retiredMatchIds: state.retiredMatchIds,
+        chat: EMPTY_CHAT,
         notice: Object.freeze({
           code: 'LOGOUT_FAILED',
           message: typeof action.message === 'string' && action.message ? action.message : 'Could not sign out. Try again.',

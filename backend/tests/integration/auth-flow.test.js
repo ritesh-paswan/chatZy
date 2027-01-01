@@ -92,10 +92,10 @@ test('Stage 1: real TiDB authentication flow', { skip: !integrationEnabled }, as
         await browser.wait('Boolean(document.querySelector("#verificationCode"))');
         await browser.fill('#verificationCode', await h.code(browserEmail));
         await browser.evaluate('document.querySelector("form").requestSubmit()');
-        await browser.wait('document.querySelector(".matchmaking-account-card h2")?.textContent === "You\'re connected." && document.querySelector(".socket-row")?.textContent.trim().endsWith(": phase 0 · disabled") === true && document.querySelector(".matchmaking-card")?.dataset.screen === "disabled"');
+        await browser.wait('document.querySelector(".matchmaking-account-card h2")?.textContent === "You\'re connected." && document.querySelector(".socket-row")?.textContent.trim().endsWith(": paused on server") === true && Boolean(document.querySelector("[data-profile-section=\'discover\']"))');
         assert.ok(await browser.evaluate(`document.querySelector(".matchmaking-account-card .account")?.textContent.includes(${JSON.stringify(browserEmail)}) === true`));
         await browser.reload();
-        await browser.wait('document.querySelector(".matchmaking-account-card h2")?.textContent === "You\'re connected." && document.querySelector(".socket-row")?.textContent.trim().endsWith(": phase 0 · disabled") === true && document.querySelector(".matchmaking-card")?.dataset.screen === "disabled"');
+        await browser.wait('document.querySelector(".matchmaking-account-card h2")?.textContent === "You\'re connected." && document.querySelector(".socket-row")?.textContent.trim().endsWith(": paused on server") === true && Boolean(document.querySelector("[data-profile-section=\'discover\']"))');
         await browser.evaluate('document.querySelector(".matchmaking-account-card .matchmaking-signout-btn").click()');
         await browser.wait('Boolean(document.querySelector("#displayName"))');
         await browser.reload();

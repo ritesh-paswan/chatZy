@@ -1,5 +1,8 @@
-import { useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { MAX_CHAT_TEXT_LENGTH, normalizeChatText } from './protocol.js';
 import SafetyActions, { deriveSafetyDescriptor } from './SafetyActions.jsx';
+import CallPanel from './CallPanel.jsx';
+import { Alert, Badge, Card, LoadingState, TextArea, getButtonClasses } from '../components/ui/index.js';
 
 const SAFE_END_REASON_COPY = Object.freeze({
   left: 'You left the previous match.',
@@ -18,6 +21,15 @@ export function formatCountdown(remainingMs) {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+function formatChatTime(sentAt) {
+  if (!Number.isFinite(sentAt) || sentAt <= 0) return '';
+  try {
+    return new Date(sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return '';
+  }
 }
 
 function sanitizeUserNotice(notice) {
@@ -123,7 +135,7 @@ export function derivePanelDescriptor(matchmaking, now = Date.now()) {
   let liveAnnouncement = 'Checking matchmaking status.';
   if (screen === 'checking') liveAnnouncement = 'Checking your session.';
   else if (screen === 'anonymous') liveAnnouncement = 'Sign in with a verified college email and 18+ self-attestation to use matchmaking.';
-  else if (screen === 'disabled') liveAnnouncement = 'Live matchmaking is currently disabled on this server.';
+  else if (screen === 'disabled') liveAnnouncement = 'Live matching and chats are currently unavailable on this server.';
   else if (screen === 'status_timeout') liveAnnouncement = 'Status synchronization timed out. Refresh status or reconnect.';
   else if (screen === 'unavailable') liveAnnouncement = originBlocked ? 'Matchmaking connection is blocked from this origin.' : identityBlocked ? 'Session revalidation required before reconnecting.' : 'Matchmaking service is currently unreachable.';
   else if (screen === 'connecting') liveAnnouncement = isRecovering ? 'Matchmaking service is recovering.' : isDraining ? 'Server is restarting or draining connections.' : 'Connecting to matchmaking.';
@@ -164,16 +176,16 @@ export function derivePanelDescriptor(matchmaking, now = Date.now()) {
 }
 
 function statusPillMeta(descriptor) {
-  if (descriptor.screen === 'matched') return { label: 'Matched', tone: 'success' };
+  if (descriptor.screen === 'matched') return { label: 'Live chat', tone: 'success' };
   if (descriptor.screen === 'queued' || descriptor.screen === 'matching') return { label: 'Searching', tone: 'info' };
-  if (descriptor.screen === 'disabled') return { label: 'Disabled', tone: 'muted' };
-  if (descriptor.screen === 'unavailable' || descriptor.screen === 'status_timeout') return { label: 'Attention needed', tone: 'error' };
+  if (descriptor.screen === 'disabled') return { label: 'Unavailable', tone: 'muted' };
+  if (descriptor.screen === 'unavailable' || descriptor.screen === 'status_timeout') return { label: 'Connection issue', tone: 'error' };
   if (descriptor.isRecovering) return { label: 'Recovering', tone: 'warning' };
-  if (descriptor.isDraining) return { label: 'Draining', tone: 'warning' };
-  if (descriptor.screen === 'other_owner') return { label: 'Read-only tab', tone: 'warning' };
+  if (descriptor.isDraining) return { label: 'Maintenance', tone: 'warning' };
+  if (descriptor.screen === 'other_owner') return { label: 'Open in another tab', tone: 'warning' };
   if (descriptor.screen === 'idle_self') return { label: 'Active tab · Ready', tone: 'success' };
   if (descriptor.screen === 'idle_none' || descriptor.screen === 'ended_idle') return { label: 'Ready', tone: 'success' };
-  if (descriptor.screen === 'checking' || descriptor.screen === 'connecting') return { label: 'Connecting', tone: 'info' };
+  if (descriptor.screen === 'checking' || descriptor.screen === 'connecting') return { label: 'Connecting…', tone: 'info' };
   return { label: 'Sign in required', tone: 'muted' };
 }
 
@@ -185,7 +197,18 @@ export function renderMatchmakingPanelView({
   matchmaking,
   now = Date.now(),
   headingId = 'matchmaking-heading',
-  onOpenAuth = null
+  chatInputId = 'matchmaking-chat-input',
+  onOpenAuth = null,
+  onNavigate = null,
+  chatDraft = '',
+  onChatDraftChange = null,
+  onChatSubmit = null,
+  chatClientError = null,
+  onClearChatClientError = null,
+  chatLogRef = null,
+  onChatLogScroll = null,
+  unseenChatCount = 0,
+  onJumpToLatestChat = null
 }) {
   const capabilities = matchmaking?.capabilities ?? {};
   const descriptor = derivePanelDescriptor(matchmaking, now);
@@ -197,6 +220,13 @@ export function renderMatchmakingPanelView({
   const isSafetyPending = descriptor.pendingEvent === 'safety:block' || descriptor.pendingEvent === 'safety:report';
   const noticeOwnedBySafety = Boolean(safetyDescriptor.ownsMainNotice);
   const hideStateNoticeDuringUncertainty = matchmaking?.state?.notice?.code === 'STATE' && isPendingUncertain;
+  const chatState = matchmaking?.state?.chat ?? null;
+  const chatMessages = Array.isArray(chatState?.messages) ? chatState.messages : [];
+  const chatPending = chatState?.pendingSend ?? null;
+  const chatError = chatState?.error ?? null;
+  const chatInputDisabled = isLoggingOut || descriptor.isRecovering || descriptor.isDraining || !matchmaking?.connected;
+  const chatSendDisabled = isLoggingOut || !capabilities.chat || chatPending?.phase === 'sending' || !String(chatDraft ?? '').trim();
+  const chatDisplayError = chatClientError ?? chatError?.message ?? null;
 
   const joinDisabled = isLoggingOut || !capabilities.join;
   const cancelDisabled = isLoggingOut || !capabilities.cancel;
@@ -207,18 +237,21 @@ export function renderMatchmakingPanelView({
   const reconnectDisabled = isLoggingOut || descriptor.originBlocked || descriptor.identityBlocked || descriptor.isCheckingHealth;
 
   return (
-    <section className="matchmaking-card" aria-labelledby={headingId} data-screen={descriptor.screen}>
+    <Card as="section" className="matchmaking-card" padding="none" aria-labelledby={headingId} data-screen={descriptor.screen}>
       <div className="matchmaking-header">
         <div>
-          <p className="matchmaking-eyebrow">Campus Matchmaking · Phase 1</p>
+          <p className="matchmaking-eyebrow">Campus Chat</p>
           <h2 id={headingId} className="matchmaking-title">
-            College Match Discovery
+            1:1 Live Campus Chat
           </h2>
         </div>
-        <span className={`matchmaking-pill matchmaking-pill-${pill.tone}`}>
-          <span className="matchmaking-pill-dot" aria-hidden="true" />
+        <Badge
+          dot
+          tone={pill.tone === 'error' ? 'danger' : pill.tone}
+          className={`matchmaking-pill matchmaking-pill-${pill.tone}`}
+        >
           {pill.label}
-        </span>
+        </Badge>
       </div>
 
       {/* Discrete status announcements only; live countdown numbers remain outside aria-live. */}
@@ -227,21 +260,23 @@ export function renderMatchmakingPanelView({
       </p>
 
       {descriptor.isRecovering && descriptor.screen !== 'disabled' && (
-        <div className="matchmaking-banner matchmaking-banner-warning" role="status">
-          <strong>Service recovering:</strong> Matchmaking is restoring active state. Starting searches, skipping partners, and manual retries pause briefly until ready.
-        </div>
+        <Alert variant="banner" tone="warning">
+          <strong>Service recovering:</strong> Restoring active chat state. Starting searches, skipping, and retries pause briefly until ready.
+        </Alert>
       )}
 
       {descriptor.isDraining && descriptor.screen !== 'disabled' && (
-        <div className="matchmaking-banner matchmaking-banner-warning" role="status">
-          <strong>Server draining:</strong> The matchmaking service is preparing to restart. New searches and retries are paused.
-        </div>
+        <Alert variant="banner" tone="warning">
+          <strong>Server draining briefly:</strong> Maintenance restart in progress. New searches and retries are paused.
+        </Alert>
       )}
 
       {descriptor.screen === 'checking' && (
         <div className="matchmaking-body">
-          <p className="matchmaking-lead">Checking your campus session…</p>
-          <p className="matchmaking-copy">Please wait while we confirm your sign-in status before initializing live matchmaking.</p>
+          <LoadingState
+            message="Checking your campus session…"
+            detail="Please wait while we confirm your sign-in status before initializing live matchmaking."
+          />
         </div>
       )}
 
@@ -255,7 +290,7 @@ export function renderMatchmakingPanelView({
             <div className="matchmaking-actions">
               <button
                 type="button"
-                className="matchmaking-btn matchmaking-btn-primary"
+                className={getButtonClasses({ variant: 'primary', size: 'md', className: 'matchmaking-btn matchmaking-btn-primary' })}
                 onClick={onOpenAuth}
                 aria-label="Open college email sign in"
               >
@@ -268,10 +303,28 @@ export function renderMatchmakingPanelView({
 
       {descriptor.screen === 'disabled' && (
         <div className="matchmaking-body">
-          <p className="matchmaking-lead">Matchmaking is currently turned off on this server.</p>
+          <p className="matchmaking-lead">Live matching and 1:1 chats are currently unavailable on this server.</p>
           <p className="matchmaking-copy">
-            Your account has a verified college email and 18+ self-attestation, and Phase 0 sign-in/session features remain available while Phase 1 matchmaking stays disabled in configuration.
+            Your verified campus account is active, while real-time 1:1 matching and chat sessions remain turned off on this server. You can browse verified classmates in Discover, edit My Profile, or manage Settings / Privacy meanwhile.
           </p>
+          {typeof onNavigate === 'function' && (
+            <div className="matchmaking-actions">
+              <button
+                type="button"
+                className={getButtonClasses({ variant: 'primary', size: 'md', className: 'matchmaking-btn matchmaking-btn-primary' })}
+                onClick={() => onNavigate('discover')}
+              >
+                Explore Discover
+              </button>
+              <button
+                type="button"
+                className={getButtonClasses({ variant: 'secondary', size: 'md', className: 'matchmaking-btn matchmaking-btn-secondary' })}
+                onClick={() => onNavigate('profile')}
+              >
+                Edit My Profile
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -439,9 +492,9 @@ export function renderMatchmakingPanelView({
                 className="matchmaking-btn matchmaking-btn-secondary"
                 onClick={() => matchmaking?.leave?.()}
                 disabled={leaveDisabled}
-                aria-label="Release idle session ownership"
+                aria-label="Release active tab control"
               >
-                Release ownership
+                Release tab control
               </button>
             )}
 
@@ -511,83 +564,229 @@ export function renderMatchmakingPanelView({
         </div>
       )}
 
-      {descriptor.screen === 'matched' && descriptor.partner && (
-        <div className="matchmaking-body">
-          <div className="matchmaking-partner-card">
-            <div className="matchmaking-partner-avatar" aria-hidden="true">VP</div>
-            <div className="matchmaking-partner-meta">
-              <strong className="matchmaking-partner-label">{descriptor.partner.label}</strong>
-              <ul className="matchmaking-partner-badges" aria-label="Partner verification details">
-                {descriptor.partner.collegeEmailVerified && (
-                  <li className="matchmaking-verified-chip">Verified college email</li>
-                )}
-                {descriptor.partner.adultAttested && (
-                  <li className="matchmaking-verified-chip">18+ attested (self-attested)</li>
-                )}
-              </ul>
+      {descriptor.screen === 'matched' && descriptor.partner && (() => {
+        const callStatus = matchmaking?.call?.status || 'IDLE';
+        const elevateCallAboveChat = callStatus !== 'IDLE';
+        const callSection = (
+          <CallPanel
+            call={matchmaking?.call ?? null}
+            connected={Boolean(matchmaking?.connected)}
+            isRecovering={descriptor.isRecovering}
+            isDraining={descriptor.isDraining}
+            isLoggingOut={isLoggingOut}
+          />
+        );
+        const chatSection = (
+          <section className="matchmaking-chat" aria-label="Live ephemeral text chat">
+            <div className="matchmaking-chat-header">
+              <strong className="matchmaking-chat-title">Live text chat</strong>
+              <span className="matchmaking-chat-ephemeral">Ephemeral · clears when chat ends</span>
+            </div>
+
+            <div
+              ref={chatLogRef}
+              onScroll={onChatLogScroll}
+              className="matchmaking-chat-log"
+              role="log"
+              aria-live="polite"
+              aria-label="Match chat messages"
+            >
+              {chatMessages.length === 0 ? (
+                <p className="matchmaking-chat-empty">
+                  No messages yet. Say hello and share what you&apos;re studying or working on.
+                </p>
+              ) : (
+                chatMessages.map(msg => (
+                  <div
+                    key={msg.messageId}
+                    className={`matchmaking-chat-bubble matchmaking-chat-bubble-${msg.sender === 'self' ? 'self' : 'partner'}`}
+                  >
+                    <div className="matchmaking-chat-bubble-meta">
+                      <span className="matchmaking-chat-sender">
+                        {msg.sender === 'self' ? 'You' : 'Verified partner'}
+                      </span>
+                      {Number.isFinite(msg.sentAt) && msg.sentAt > 0 && (
+                        <span className="matchmaking-chat-time">{formatChatTime(msg.sentAt)}</span>
+                      )}
+                    </div>
+                    <p className="matchmaking-chat-text">{msg.text}</p>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {unseenChatCount > 0 && typeof onJumpToLatestChat === 'function' && (
+              <div className="matchmaking-chat-jump-row">
+                <button
+                  type="button"
+                  className={getButtonClasses({ variant: 'secondary', size: 'compact', className: 'matchmaking-btn matchmaking-btn-secondary matchmaking-btn-compact matchmaking-chat-jump-btn' })}
+                  onClick={onJumpToLatestChat}
+                >
+                  {`Jump to latest (${unseenChatCount} new)`} <span aria-hidden="true">↓</span>
+                </button>
+              </div>
+            )}
+
+            {chatDisplayError && (
+              <Alert
+                variant="banner"
+                tone="warning"
+                className="matchmaking-chat-status"
+              >
+                <span>{chatDisplayError}</span>
+                <div className="matchmaking-chat-status-actions">
+                  {chatPending?.phase === 'uncertain' && (
+                    <button
+                      type="button"
+                      className={getButtonClasses({ variant: 'primary', size: 'compact', className: 'matchmaking-btn matchmaking-btn-primary matchmaking-btn-compact' })}
+                      onClick={() => matchmaking?.retryChatMessage?.()}
+                      disabled={isLoggingOut || !matchmaking?.canRetryChat}
+                    >
+                      Retry send
+                    </button>
+                  )}
+                  {chatPending?.phase !== 'sending' && (
+                    <button
+                      type="button"
+                      className={getButtonClasses({ variant: 'ghost', size: 'compact', className: 'matchmaking-btn matchmaking-btn-ghost matchmaking-btn-compact' })}
+                      onClick={() => {
+                        onClearChatClientError?.();
+                        matchmaking?.dismissChatError?.();
+                      }}
+                    >
+                      Dismiss
+                    </button>
+                  )}
+                </div>
+              </Alert>
+            )}
+
+            <form
+              className="matchmaking-chat-form"
+              onSubmit={event => {
+                event?.preventDefault?.();
+                onChatSubmit?.();
+              }}
+            >
+              <label htmlFor={chatInputId} className="matchmaking-sr-only">
+                Message your verified partner
+              </label>
+              <TextArea
+                id={chatInputId}
+                className="matchmaking-chat-input"
+                rows={2}
+                maxLength={MAX_CHAT_TEXT_LENGTH}
+                value={chatDraft}
+                onChange={event => onChatDraftChange?.(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    if (!chatSendDisabled) onChatSubmit?.();
+                  }
+                }}
+                placeholder={descriptor.isRecovering ? 'Recovering connection…' : 'Write an ephemeral message…'}
+                disabled={chatInputDisabled}
+              />
+              <div className="matchmaking-chat-form-footer">
+                <span className="matchmaking-chat-count" aria-live="off">
+                  {String(chatDraft ?? '').length}/{MAX_CHAT_TEXT_LENGTH}
+                </span>
+                <button
+                  type="submit"
+                  className={getButtonClasses({ variant: 'primary', size: 'compact', className: 'matchmaking-btn matchmaking-btn-primary matchmaking-btn-compact' })}
+                  disabled={chatSendDisabled}
+                  aria-label="Send message to verified partner"
+                >
+                  {chatPending?.phase === 'sending' ? 'Sending…' : 'Send message'}
+                </button>
+              </div>
+            </form>
+          </section>
+        );
+
+        return (
+          <div className="matchmaking-body">
+            <div className="matchmaking-partner-card">
+              <div className="matchmaking-partner-avatar" aria-hidden="true">VP</div>
+              <div className="matchmaking-partner-meta">
+                <strong className="matchmaking-partner-label">{descriptor.partner.label}</strong>
+                <ul className="matchmaking-partner-badges" aria-label="Partner verification details">
+                  {descriptor.partner.collegeEmailVerified && (
+                    <li className="matchmaking-verified-chip">Verified college email</li>
+                  )}
+                  {descriptor.partner.adultAttested && (
+                    <li className="matchmaking-verified-chip">18+ attested (self-attested)</li>
+                  )}
+                </ul>
+              </div>
+            </div>
+
+            <p className="matchmaking-phase-note">
+              Ephemeral text chat is active and clears when this match ends · verified via college email and 18+ self-attestation without separate enrollment verification.
+            </p>
+
+            <div className={`matchmaking-matched-stack${elevateCallAboveChat ? ' is-call-elevated' : ''}`}>
+              {chatSection}
+              {callSection}
+            </div>
+
+            <div className="matchmaking-actions">
+              <button
+                type="button"
+                className={getButtonClasses({ variant: 'primary', size: 'md', className: 'matchmaking-btn matchmaking-btn-primary' })}
+                onClick={() => matchmaking?.skip?.()}
+                disabled={skipDisabled}
+                aria-label="Skip current partner and start a new search"
+              >
+                {isPendingSending && descriptor.pendingEvent === 'match:skip'
+                  ? 'Skipping…'
+                  : descriptor.cooldownType === 'skip'
+                    ? `Wait ${formatCountdown(descriptor.cooldownRemainingMs)}`
+                    : 'Skip partner'}
+              </button>
+              <button
+                type="button"
+                className={getButtonClasses({ variant: 'secondary', size: 'md', className: 'matchmaking-btn matchmaking-btn-secondary' })}
+                onClick={() => matchmaking?.leave?.()}
+                disabled={leaveDisabled}
+                aria-label="Leave current match"
+              >
+                {isPendingSending && descriptor.pendingEvent === 'match:leave' ? 'Leaving…' : 'Leave match'}
+              </button>
+              <button
+                type="button"
+                className={getButtonClasses({ variant: 'ghost', size: 'md', className: 'matchmaking-btn matchmaking-btn-ghost' })}
+                onClick={() => matchmaking?.requestStatus?.()}
+                disabled={statusDisabled}
+                aria-label="Refresh match status"
+              >
+                {descriptor.isCheckingStatus ? 'Checking status…' : 'Refresh status'}
+              </button>
             </div>
           </div>
-
-          <div className="matchmaking-phase-note">
-            Live text messaging opens in Phase 2. Phase 1 establishes one-to-one matching using college-email verification and 18+ self-attestation only; neither age nor current student enrollment is independently verified.
-          </div>
-
-          <div className="matchmaking-actions">
-            <button
-              type="button"
-              className="matchmaking-btn matchmaking-btn-primary"
-              onClick={() => matchmaking?.skip?.()}
-              disabled={skipDisabled}
-              aria-label="Skip current partner and start a new search"
-            >
-              {isPendingSending && descriptor.pendingEvent === 'match:skip'
-                ? 'Skipping…'
-                : descriptor.cooldownType === 'skip'
-                  ? `Wait ${formatCountdown(descriptor.cooldownRemainingMs)}`
-                  : 'Skip partner'}
-            </button>
-            <button
-              type="button"
-              className="matchmaking-btn matchmaking-btn-secondary"
-              onClick={() => matchmaking?.leave?.()}
-              disabled={leaveDisabled}
-              aria-label="Leave current match"
-            >
-              {isPendingSending && descriptor.pendingEvent === 'match:leave' ? 'Leaving…' : 'Leave match'}
-            </button>
-            <button
-              type="button"
-              className="matchmaking-btn matchmaking-btn-ghost"
-              onClick={() => matchmaking?.requestStatus?.()}
-              disabled={statusDisabled}
-              aria-label="Refresh match status"
-            >
-              {descriptor.isCheckingStatus ? 'Checking status…' : 'Refresh status'}
-            </button>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       <SafetyActions matchmaking={matchmaking} now={now} />
 
       {descriptor.cooldownRemainingMs > 0 && (
-        <div className="matchmaking-banner matchmaking-banner-info" aria-live="off">
+        <Alert variant="banner" tone="info" role={null} ariaLive="off">
           {descriptor.cooldownType === 'skip'
             ? `Skip cooldown active — ${formatCountdown(descriptor.cooldownRemainingMs)} remaining.`
             : descriptor.cooldownType === 'rate_limit'
               ? `Search rate limit active — try again in ${formatCountdown(descriptor.cooldownRemainingMs)}.`
               : `Server temporarily busy — retry available in ${formatCountdown(descriptor.cooldownRemainingMs)}.`}
-        </div>
+        </Alert>
       )}
 
       {isPendingSending && !isSafetyPending && (
-        <div className="matchmaking-banner matchmaking-banner-info" role="status">
+        <Alert variant="banner" tone="info" role="status">
           Waiting for server confirmation before applying your request…
-        </div>
+        </Alert>
       )}
 
       {descriptor.parallelPendingPhase !== null && (
-        <div className="matchmaking-banner matchmaking-banner-info" role="status">
+        <Alert variant="banner" tone="info" role="status">
           {descriptor.parallelPendingPhase === 'uncertain'
             ? 'Your earlier action is still unconfirmed. Leaving or cancelling does not establish its original result.'
             : 'Your earlier action is still awaiting confirmation while leaving or cancelling is processed separately.'}
@@ -604,11 +803,11 @@ export function renderMatchmakingPanelView({
               </button>
             </div>
           )}
-        </div>
+        </Alert>
       )}
 
       {isPendingUncertain && !isSafetyPending && (
-        <div className="matchmaking-banner matchmaking-banner-warning" role="status">
+        <Alert variant="banner" tone="warning" role="status">
           <div className="matchmaking-uncertain-row">
             <div>
               <strong>Action not yet confirmed:</strong> The server acknowledgement timed out. Check your status or use your single safe retry when service is ready.
@@ -634,18 +833,19 @@ export function renderMatchmakingPanelView({
               </button>
             </div>
           </div>
-        </div>
+        </Alert>
       )}
 
       {descriptor.safeNotice && !noticeOwnedBySafety && !hideStateNoticeDuringUncertainty && (
-        <p
-          role={descriptor.safeNotice.tone === 'error' ? 'alert' : 'status'}
-          className={`matchmaking-notice matchmaking-notice-${descriptor.safeNotice.tone}`}
+        <Alert
+          as="p"
+          variant="notice"
+          tone={descriptor.safeNotice.tone}
         >
           {descriptor.safeNotice.text}
-        </p>
+        </Alert>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -656,15 +856,152 @@ export function renderMatchmakingPanelView({
 export default function MatchmakingPanel({
   matchmaking,
   now: nowProp = null,
-  onOpenAuth = null
+  onOpenAuth = null,
+  onNavigate = null
 }) {
   const headingId = useId();
+  const chatInputId = useId();
   const [displayNow, setDisplayNow] = useState(() => Date.now());
+  const [chatDraft, setChatDraft] = useState('');
+  const [chatClientError, setChatClientError] = useState(null);
+  const [unseenChatCount, setUnseenChatCount] = useState(0);
   const effectiveNow = Number.isFinite(nowProp) ? nowProp : displayNow;
 
+  const chatLogRef = useRef(null);
+  const pinnedToBottomRef = useRef(true);
+  const lastSeenMessageIdRef = useRef(null);
+  const prevScrollHeightRef = useRef(0);
+
   const snapshot = matchmaking?.state?.snapshot ?? null;
+  const activeMatchId = snapshot?.ownership === 'self' && snapshot?.state === 'MATCHED'
+    ? snapshot?.match?.matchId ?? null
+    : null;
+  const chatMessages = Array.isArray(matchmaking?.state?.chat?.messages)
+    ? matchmaking.state.chat.messages
+    : [];
+  const lastChatMsg = chatMessages.length ? chatMessages[chatMessages.length - 1] : null;
+  const lastChatMsgId = lastChatMsg?.messageId ?? null;
   const recentSafety = matchmaking?.recentSafety ?? null;
   const cooldowns = matchmaking?.state?.cooldowns ?? null;
+
+  const scrollChatToBottom = useCallback(() => {
+    const el = chatLogRef.current;
+    if (!el) return;
+    const prefersReducedMotion = typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof el.scrollTo === 'function' && !prefersReducedMotion) {
+      try {
+        el.scrollTo({ top: el.scrollHeight, behavior: 'auto' });
+      } catch {
+        el.scrollTop = el.scrollHeight;
+      }
+    } else {
+      el.scrollTop = el.scrollHeight;
+    }
+    prevScrollHeightRef.current = el.scrollHeight;
+    pinnedToBottomRef.current = true;
+    setUnseenChatCount(0);
+  }, []);
+
+  useEffect(() => {
+    setChatDraft('');
+    setChatClientError(null);
+    setUnseenChatCount(0);
+    pinnedToBottomRef.current = true;
+    lastSeenMessageIdRef.current = null;
+    prevScrollHeightRef.current = 0;
+  }, [activeMatchId]);
+
+  useEffect(() => {
+    const el = chatLogRef.current;
+    if (!activeMatchId || !el || typeof ResizeObserver !== 'function') return undefined;
+    const observer = new ResizeObserver(() => {
+      const currentEl = chatLogRef.current;
+      if (!currentEl) return;
+      if (pinnedToBottomRef.current) {
+        scrollChatToBottom();
+      } else {
+        prevScrollHeightRef.current = currentEl.scrollHeight;
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [activeMatchId, scrollChatToBottom]);
+
+  useEffect(() => {
+    if (!activeMatchId || chatMessages.length === 0) {
+      lastSeenMessageIdRef.current = null;
+      prevScrollHeightRef.current = chatLogRef.current?.scrollHeight ?? 0;
+      setUnseenChatCount(0);
+      return;
+    }
+    const el = chatLogRef.current;
+    const prevId = lastSeenMessageIdRef.current;
+    let addedMessages = [];
+    if (!prevId) {
+      addedMessages = chatMessages;
+    } else {
+      const prevIdx = chatMessages.findIndex(m => m.messageId === prevId);
+      addedMessages = prevIdx >= 0 ? chatMessages.slice(prevIdx + 1) : [lastChatMsg].filter(Boolean);
+    }
+    lastSeenMessageIdRef.current = lastChatMsgId;
+
+    if (!el) return;
+    if (addedMessages.length === 0) {
+      prevScrollHeightRef.current = el.scrollHeight;
+      return;
+    }
+
+    const hadOverflowBefore = prevScrollHeightRef.current > el.clientHeight;
+    const syncedNearBottom = !hadOverflowBefore
+      || (prevScrollHeightRef.current - el.clientHeight - el.scrollTop <= 48);
+    const shouldStayPinned = pinnedToBottomRef.current && syncedNearBottom;
+    const sentOwnMessage = addedMessages.some(m => m.sender === 'self');
+
+    if (!prevId || sentOwnMessage || shouldStayPinned) {
+      scrollChatToBottom();
+    } else {
+      pinnedToBottomRef.current = false;
+      prevScrollHeightRef.current = el.scrollHeight;
+      setUnseenChatCount(curr => curr + addedMessages.length);
+    }
+  }, [activeMatchId, chatMessages.length, lastChatMsgId, scrollChatToBottom]);
+
+  const handleChatLogScroll = useCallback(() => {
+    const el = chatLogRef.current;
+    if (!el) return;
+    const isNearBottom = el.scrollHeight - el.clientHeight - el.scrollTop <= 48;
+    pinnedToBottomRef.current = isNearBottom;
+    prevScrollHeightRef.current = el.scrollHeight;
+    if (isNearBottom) {
+      setUnseenChatCount(curr => (curr > 0 ? 0 : curr));
+    }
+  }, []);
+
+  const handleChatDraftChange = value => {
+    setChatDraft(value);
+    if (chatClientError) setChatClientError(null);
+  };
+
+  const handleChatSubmit = () => {
+    let normalized;
+    try {
+      normalized = normalizeChatText(chatDraft);
+    } catch (error) {
+      setChatClientError(error.message);
+      return;
+    }
+    const result = matchmaking?.sendMessage?.(normalized);
+    if (result?.accepted) {
+      setChatDraft('');
+      setChatClientError(null);
+    } else if (result?.error) {
+      setChatClientError(result.error);
+    } else if (result?.reason && result.reason !== 'not_allowed') {
+      setChatClientError('Could not send message right now.');
+    }
+  };
 
   const hasSearchDeadline = Boolean(
     snapshot
@@ -715,6 +1052,17 @@ export default function MatchmakingPanel({
     matchmaking,
     now: effectiveNow,
     headingId,
-    onOpenAuth
+    chatInputId,
+    onOpenAuth,
+    onNavigate,
+    chatDraft,
+    onChatDraftChange: handleChatDraftChange,
+    onChatSubmit: handleChatSubmit,
+    chatClientError,
+    onClearChatClientError: () => setChatClientError(null),
+    chatLogRef,
+    onChatLogScroll: handleChatLogScroll,
+    unseenChatCount,
+    onJumpToLatestChat: scrollChatToBottom
   });
 }

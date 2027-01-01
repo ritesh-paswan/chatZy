@@ -1,4 +1,12 @@
 import { io } from 'socket.io-client';
+import { assertProdClientApiUrl, resolveDevClientApiUrl } from '../prod-origin.js';
+import {
+  DEFAULT_POST_MUTATION_TIMEOUT_MS,
+  executeMutationRequest,
+  parseSafeJsonResponse,
+  resolveColdStartPolicy,
+  runBoundedGetWithColdStartRetry
+} from '../cold-start.js';
 import {
   CLIENT_ACK_WAIT_MS,
   CLIENT_EVENTS,
@@ -7,7 +15,15 @@ import {
   classifyHealthResponse
 } from './protocol.js';
 import {
+  CALL_SERVER_EVENTS,
+  buildCallSignalPayload,
+  parseCallAcknowledgement,
+  parseCallServerEvent
+} from './call-protocol.js';
+import {
+  canRetryChatSend,
   canRetryPendingMutation,
+  canSendChat,
   canSubmitCommand,
   createInitialMatchmakingState,
   reduceMatchmakingState,
@@ -19,7 +35,6 @@ import {
   selectViewMode
 } from './state.js';
 
-const DEFAULT_API_URL = 'http://localhost:4000';
 const DEFAULT_HEALTH_TIMEOUT_MS = 4000;
 const DEFAULT_INITIAL_STATE_TIMEOUT_MS = 3000;
 const INITIAL_HEALTH = Object.freeze({
@@ -40,8 +55,11 @@ function defaultFetch(...args) {
 }
 
 function normalizeApiUrl(apiUrl) {
-  const raw = typeof apiUrl === 'string' && apiUrl.trim() ? apiUrl.trim() : DEFAULT_API_URL;
-  return raw.replace(/\/+$/, '');
+  const trimmed = typeof apiUrl === 'string' && apiUrl.trim() ? apiUrl.trim() : '';
+  if (trimmed) return trimmed.replace(/\/+$/, '');
+  return typeof __CHATZY_PROD_API_URL__ === 'string'
+    ? assertProdClientApiUrl(__CHATZY_PROD_API_URL__)
+    : resolveDevClientApiUrl(import.meta.env && import.meta.env.VITE_API_URL);
 }
 
 function isOriginErrorMessage(message) {
@@ -99,13 +117,18 @@ export function attachActivityDeadlineListeners({
  * Guarantees at most one active socket and zero leaked listeners, timers, or replay buffers.
  */
 export function createMatchmakingController({
-  apiUrl = DEFAULT_API_URL,
+  apiUrl = undefined,
   authStatus,
   user,
   userId = null,
   checking = false,
   autoConnect = true,
   healthTimeoutMs = DEFAULT_HEALTH_TIMEOUT_MS,
+  coldStartMaxWaitMs = undefined,
+  coldStartAttemptTimeoutMs = undefined,
+  coldStartInitialDelayMs = undefined,
+  coldStartMaxDelayMs = undefined,
+  coldStartMaxAttempts = undefined,
   ackTimeoutMs = CLIENT_ACK_WAIT_MS,
   statusTimeoutMs = ackTimeoutMs,
   initialStateTimeoutMs = DEFAULT_INITIAL_STATE_TIMEOUT_MS,
@@ -120,6 +143,15 @@ export function createMatchmakingController({
 } = {}) {
   const baseUrl = normalizeApiUrl(apiUrl);
   const initialAuth = normalizeAuthInput({ authStatus, user, userId, checking });
+  const healthColdStartPolicy = resolveColdStartPolicy(baseUrl, {
+    ...(coldStartMaxWaitMs !== undefined ? { maxWaitMs: coldStartMaxWaitMs } : {}),
+    attemptTimeoutMs: coldStartAttemptTimeoutMs !== undefined
+      ? coldStartAttemptTimeoutMs
+      : (coldStartMaxWaitMs !== undefined && coldStartMaxWaitMs > 0 ? undefined : healthTimeoutMs),
+    ...(coldStartInitialDelayMs !== undefined ? { initialDelayMs: coldStartInitialDelayMs } : {}),
+    ...(coldStartMaxDelayMs !== undefined ? { maxDelayMs: coldStartMaxDelayMs } : {}),
+    ...(coldStartMaxAttempts !== undefined ? { maxAttempts: coldStartMaxAttempts } : {})
+  });
 
   let state = createInitialMatchmakingState({
     authStatus: initialAuth.status,
@@ -134,6 +166,7 @@ export function createMatchmakingController({
   let socketCleanupFns = [];
 
   const ackTimers = new Map();
+  let chatAckTimer = null;
   let statusTimer = null;
   let statusTimerGeneration = 0;
   let initialStateTimer = null;
@@ -151,6 +184,16 @@ export function createMatchmakingController({
   let currentSocketOptions = socketOptions;
 
   const listeners = new Set();
+  const callSignalListeners = new Set();
+  const callSignalTimers = new Set();
+
+  function clearCallSignalTimers() {
+    for (const entry of [...callSignalTimers]) {
+      timers.clearTimeout(entry.timer);
+      entry.cancel?.();
+    }
+    callSignalTimers.clear();
+  }
 
   function safeNow() {
     const value = now();
@@ -168,6 +211,7 @@ export function createMatchmakingController({
       searchRemainingMs: selectSearchRemainingMs(state, t),
       canRetry: canRetryPendingMutation(state, t),
       canRetryCleanup: canRetryPendingMutation(state, t, 'cleanupIntent'),
+      canRetryChat: canRetryChatSend(state, t),
       requiresStatusSync: selectRequiresStatusSync(state),
       connected: Boolean(activeSocket?.connected),
       socketCount: activeSocket ? 1 : 0,
@@ -178,7 +222,8 @@ export function createMatchmakingController({
         leave: canSubmitCommand(state, 'match:leave', t),
         status: canSubmitCommand(state, 'match:status', t) && state.statusCheck === null && Boolean(activeSocket?.connected),
         block: canSubmitCommand(state, 'safety:block', t),
-        report: canSubmitCommand(state, 'safety:report', t)
+        report: canSubmitCommand(state, 'safety:report', t),
+        chat: canSendChat(state, t)
       })
     });
   }
@@ -191,12 +236,45 @@ export function createMatchmakingController({
     }
   }
 
+  function clearChatAckTimer() {
+    if (chatAckTimer !== null) {
+      timers.clearTimeout(chatAckTimer.timer);
+      chatAckTimer = null;
+    }
+  }
+
+  function armChatAckTimer(pending) {
+    if (!pending || destroyed || ackTimeoutMs < 0) return;
+    if (state.loggingOut || !activeSocket?.connected || pending.connectionGen !== state.connectionGen) return;
+    const { requestId, connectionGen, attempt } = pending;
+    if (chatAckTimer && chatAckTimer.requestId === requestId && chatAckTimer.attempt === attempt && chatAckTimer.connectionGen === connectionGen) {
+      return;
+    }
+    clearChatAckTimer();
+    const entry = { requestId, connectionGen, attempt, timer: null };
+    chatAckTimer = entry;
+    entry.timer = timers.setTimeout(() => {
+      if (destroyed || chatAckTimer !== entry) return;
+      chatAckTimer = null;
+      if (!activeSocket?.connected || connectionGen !== state.connectionGen || state.loggingOut) return;
+
+      dispatch({
+        type: 'CHAT_ACK_TIMEOUT_10S',
+        requestId,
+        connectionGen,
+        attempt,
+        now: safeNow()
+      });
+    }, Math.max(0, pending.lastSentAt + ackTimeoutMs - safeNow()));
+  }
+
   function clearAckTimer(requestId = null) {
     for (const [key, entry] of ackTimers) {
       if (requestId !== null && requestId !== key) continue;
       timers.clearTimeout(entry.timer);
       ackTimers.delete(key);
     }
+    if (requestId === null) clearChatAckTimer();
   }
 
   function syncAckTimers() {
@@ -205,6 +283,9 @@ export function createMatchmakingController({
       if (!pending.some(p => p.requestId === key && p.attempt === entry.attempt && p.connectionGen === entry.connectionGen)) clearAckTimer(key);
     }
     for (const p of pending) armAckTimer(p);
+    const pendingChat = state.chat?.pendingSend?.phase === 'sending' ? state.chat.pendingSend : null;
+    if (!pendingChat) clearChatAckTimer();
+    else armChatAckTimer(pendingChat);
   }
 
   function clearStatusTimer() {
@@ -294,6 +375,7 @@ export function createMatchmakingController({
     activeSocket = null;
     boundSocketGen = -1;
     clearAckTimer();
+    clearCallSignalTimers();
     clearStatusTimer();
     clearInitialStateTimer();
 
@@ -510,6 +592,7 @@ export function createMatchmakingController({
         socket.io.opts.extraHeaders = { ...savedExtraHeaders };
       }
       clearAckTimer();
+      clearCallSignalTimers();
       clearStatusTimer();
       clearInitialStateTimer();
       clearSendBuffer(socket);
@@ -540,6 +623,7 @@ export function createMatchmakingController({
       if (destroyed || socket !== activeSocket) return;
       const deadGen = boundSocketGen;
       clearAckTimer();
+      clearCallSignalTimers();
       clearStatusTimer();
       clearInitialStateTimer();
       clearSendBuffer(socket);
@@ -581,6 +665,7 @@ export function createMatchmakingController({
       const errGen = boundSocketGen;
       const message = typeof err?.message === 'string' ? err.message : '';
       clearAckTimer();
+      clearCallSignalTimers();
       clearStatusTimer();
       clearInitialStateTimer();
       clearSendBuffer(socket);
@@ -662,6 +747,23 @@ export function createMatchmakingController({
       });
     }
 
+    for (const callEvent of CALL_SERVER_EVENTS) {
+      addListener(socket, callEvent, rawPayload => {
+        if (destroyed || socket !== activeSocket || state.loggingOut || boundSocketGen !== state.connectionGen) return;
+        if (state.transport !== 'ready' || state.snapshot?.state !== 'MATCHED' || state.snapshot?.ownership !== 'self') return;
+        let parsed;
+        try {
+          parsed = parseCallServerEvent(callEvent, rawPayload);
+        } catch {
+          return;
+        }
+        if (parsed.matchId !== state.snapshot.match?.matchId) return;
+        for (const fn of [...callSignalListeners]) {
+          try { fn({ event: callEvent, payload: parsed }); } catch { /* listener isolate */ }
+        }
+      });
+    }
+
     socket.connect();
     notifySubscribers();
     return true;
@@ -675,59 +777,71 @@ export function createMatchmakingController({
     const startedAuthGen = state.connectionGen;
     const controllerAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
     activeHealthAbort = controllerAbort;
+    healthTimeoutCancel = () => {
+      try { controllerAbort?.abort(); } catch { /* noop */ }
+    };
 
     health = Object.freeze({ status: 'checking', availability: health.availability, checkedAt: safeNow() });
     notifySubscribers();
 
-    let timedOut = false;
-    let timeoutId = null;
-    let myCancel = null;
-    const timeoutPromise = new Promise((_, reject) => {
-      myCancel = () => {
-        if (timeoutId !== null) {
-          timers.clearTimeout(timeoutId);
-          timeoutId = null;
-        }
-        reject(Object.assign(new Error('Health check superseded.'), { code: 'HEALTH_SUPERSEDED' }));
-      };
-      healthTimeoutCancel = myCancel;
-      timeoutId = timers.setTimeout(() => {
-        timeoutId = null;
-        if (healthTimeoutCancel === myCancel) {
-          healthTimeoutCancel = null;
-        }
-        timedOut = true;
-        try { controllerAbort?.abort(); } catch { /* noop */ }
-        reject(Object.assign(new Error('Health check timed out.'), { code: 'HEALTH_TIMEOUT' }));
-      }, Math.max(0, healthTimeoutMs));
-    });
-    timeoutPromise.catch(() => {});
-
-    const fetchAndParsePromise = (async () => {
-      const response = await fetchImpl(`${baseUrl}/api/health`, {
-        method: 'GET',
-        credentials: 'include',
-        headers: { Accept: 'application/json' },
-        ...(controllerAbort ? { signal: controllerAbort.signal } : {})
-      });
-      if (destroyed || mySeq !== healthSeq || timedOut) {
-        return { stale: true, classified: null, body: null };
-      }
-      if (!response?.ok) {
-        return { stale: false, classified: Object.freeze({ reachable: false, enabled: null, availability: null }), body: null };
-      }
-      const body = typeof response.json === 'function' ? await response.json() : null;
-      if (destroyed || mySeq !== healthSeq || timedOut) {
-        return { stale: true, classified: null, body: null };
-      }
-      return { stale: false, classified: classifyHealthResponse(body), body };
-    })();
-    fetchAndParsePromise.catch(() => {});
+    const isSuperseded = () => destroyed || mySeq !== healthSeq || state.connectionGen !== startedAuthGen || controllerAbort?.signal?.aborted;
 
     const run = (async () => {
       try {
-        const result = await Promise.race([fetchAndParsePromise, timeoutPromise]);
-        if (destroyed || mySeq !== healthSeq || timedOut || result.stale || state.connectionGen !== startedAuthGen) {
+        const result = await runBoundedGetWithColdStartRetry({
+          method: 'GET',
+          url: `${baseUrl}/api/health`,
+          policy: healthColdStartPolicy,
+          signal: controllerAbort?.signal ?? null,
+          now: safeNow,
+          timers,
+          requestFn: async attemptSignal => {
+            if (isSuperseded()) {
+              return { stale: true, classified: null, body: null };
+            }
+            let response;
+            try {
+              response = await fetchImpl(`${baseUrl}/api/health`, {
+                method: 'GET',
+                credentials: 'include',
+                headers: { Accept: 'application/json' },
+                ...(attemptSignal ? { signal: attemptSignal } : {})
+              });
+            } catch {
+              if (isSuperseded()) {
+                return { stale: true, classified: null, body: null };
+              }
+              const err = new Error('Health request network failure.');
+              err.transient = true;
+              throw err;
+            }
+            if (isSuperseded()) {
+              return { stale: true, classified: null, body: null };
+            }
+            if (!response?.ok) {
+              const status = typeof response?.status === 'number' ? response.status : 503;
+              const isTransient = status === 502 || status === 503 || status === 504;
+              if (isTransient && healthColdStartPolicy.enabled) {
+                const err = new Error(`Health check transient status (${status}).`);
+                err.status = status;
+                err.transient = true;
+                throw err;
+              }
+              return {
+                stale: false,
+                classified: Object.freeze({ reachable: false, enabled: null, availability: null }),
+                body: null
+              };
+            }
+            const parsed = await parseSafeJsonResponse(response, { method: 'GET' });
+            if (isSuperseded()) {
+              return { stale: true, classified: null, body: null };
+            }
+            return { stale: false, classified: classifyHealthResponse(parsed.body), body: parsed.body };
+          }
+        });
+
+        if (isSuperseded() || result.stale) {
           return Object.freeze({ reachable: false, enabled: null, availability: null, stale: true });
         }
         const { classified, body } = result;
@@ -748,7 +862,7 @@ export function createMatchmakingController({
         notifySubscribers();
         return classified;
       } catch {
-        if (destroyed || mySeq !== healthSeq || state.connectionGen !== startedAuthGen) {
+        if (isSuperseded()) {
           return Object.freeze({ reachable: false, enabled: null, availability: null, stale: true });
         }
         health = Object.freeze({ status: 'unreachable', availability: null, checkedAt: safeNow() });
@@ -756,11 +870,7 @@ export function createMatchmakingController({
         if (!notified) notifySubscribers();
         return Object.freeze({ reachable: false, enabled: null, availability: null });
       } finally {
-        if (timeoutId !== null) {
-          timers.clearTimeout(timeoutId);
-          timeoutId = null;
-        }
-        if (healthTimeoutCancel === myCancel) {
+        if (healthTimeoutCancel && activeHealthAbort === controllerAbort) {
           healthTimeoutCancel = null;
         }
         if (activeHealthAbort === controllerAbort) {
@@ -935,10 +1045,185 @@ export function createMatchmakingController({
     return { accepted: true, requestId: pending.requestId, attempt: pending.attempt };
   }
 
+  function sendMessage(text) {
+    if (destroyed) return { accepted: false, reason: 'destroyed' };
+    const currentTime = safeNow();
+    tick(currentTime);
+    if (!activeSocket || !activeSocket.connected || state.loggingOut) {
+      return { accepted: false, reason: 'disconnected' };
+    }
+    if (!canSendChat(state, currentTime)) {
+      return { accepted: false, reason: 'not_allowed' };
+    }
+
+    const gen = state.connectionGen;
+    const prevPending = state.chat?.pendingSend ?? null;
+    try {
+      dispatch({
+        type: 'CHAT_SEND_START',
+        connectionGen: gen,
+        text,
+        now: currentTime,
+        crypto
+      });
+    } catch (error) {
+      return { accepted: false, reason: 'invalid_payload', error: error.message };
+    }
+
+    const pending = state.chat?.pendingSend;
+    if (!pending || pending === prevPending) {
+      return { accepted: false, reason: 'rejected' };
+    }
+    const emitted = emitWithAckGuard(activeSocket, pending.event, pending.payload, pending.requestId, pending.connectionGen);
+    if (!emitted) {
+      clearChatAckTimer();
+      return { accepted: false, reason: 'disconnected' };
+    }
+    return { accepted: true, requestId: pending.requestId };
+  }
+
+  function retryChatMessage() {
+    if (destroyed) return { accepted: false, reason: 'destroyed' };
+    const currentTime = safeNow();
+    tick(currentTime);
+    if (!activeSocket || !activeSocket.connected || state.loggingOut) {
+      return { accepted: false, reason: 'disconnected' };
+    }
+    if (!canRetryChatSend(state, currentTime)) {
+      return { accepted: false, reason: 'not_retryable' };
+    }
+    const gen = state.connectionGen;
+    const prevAttempt = state.chat?.pendingSend?.attempt ?? -1;
+    dispatch({
+      type: 'CHAT_SEND_RETRY',
+      connectionGen: gen,
+      now: currentTime
+    });
+    const pending = state.chat?.pendingSend;
+    if (!pending || pending.attempt === prevAttempt) {
+      return { accepted: false, reason: 'rejected' };
+    }
+    const emitted = emitWithAckGuard(activeSocket, pending.event, pending.payload, pending.requestId, pending.connectionGen);
+    if (!emitted) {
+      clearChatAckTimer();
+      return { accepted: false, reason: 'disconnected' };
+    }
+    return { accepted: true, requestId: pending.requestId, attempt: pending.attempt };
+  }
+
+  function dismissChatError() {
+    if (destroyed) return { cleared: false };
+    const changed = dispatch({ type: 'CHAT_ERROR_DISMISS', now: safeNow() });
+    return { cleared: changed };
+  }
+
+  /**
+   * Transmit one ephemeral WebRTC signaling packet strictly over an active,
+   * authenticated matched session socket with bounded timeout and fail-closed checks.
+   */
+  function emitCallSignal(event, fields = {}, timeoutMs = ackTimeoutMs) {
+    if (destroyed || !activeSocket?.connected || boundSocketGen !== state.connectionGen) {
+      return Promise.resolve({ ok: false, code: 'NOT_CONNECTED' });
+    }
+    if (
+      state.auth.status !== 'authenticated'
+      || state.loggingOut
+      || state.transport !== 'ready'
+      || state.snapshot?.ownership !== 'self'
+      || state.snapshot?.state !== 'MATCHED'
+      || state.snapshot?.availability !== 'READY'
+      || fields?.matchId !== state.snapshot?.match?.matchId
+    ) {
+      return Promise.resolve({ ok: false, code: 'STALE_MATCH' });
+    }
+
+    let payload;
+    try {
+      payload = buildCallSignalPayload(event, { ...fields, epoch: state.snapshot.epoch });
+    } catch {
+      return Promise.resolve({ ok: false, code: 'INVALID_PAYLOAD' });
+    }
+
+    const socket = activeSocket;
+    const gen = state.connectionGen;
+    const effectiveTimeoutMs = Number.isFinite(timeoutMs) && timeoutMs >= 0 ? timeoutMs : ackTimeoutMs;
+
+    return new Promise(resolve => {
+      let settled = false;
+      const timerEntry = {
+        timer: null,
+        cancel: () => {
+          if (settled) return;
+          settled = true;
+          resolve({ ok: false, code: 'NOT_CONNECTED' });
+        }
+      };
+
+      const finish = outcome => {
+        if (settled) return;
+        settled = true;
+        if (timerEntry.timer !== null) {
+          timers.clearTimeout(timerEntry.timer);
+          timerEntry.timer = null;
+        }
+        callSignalTimers.delete(timerEntry);
+        resolve(outcome);
+      };
+
+      timerEntry.timer = timers.setTimeout(() => {
+        finish({ ok: false, code: 'SIGNAL_TIMEOUT' });
+      }, effectiveTimeoutMs);
+      callSignalTimers.add(timerEntry);
+
+      clearSendBuffer(socket);
+      try {
+        socket.emit(event, payload, rawAck => {
+          if (settled) return;
+          if (destroyed || socket !== activeSocket || gen !== state.connectionGen) {
+            finish({ ok: false, code: 'NOT_CONNECTED' });
+            return;
+          }
+          const parsedAck = parseCallAcknowledgement(rawAck);
+          if (!parsedAck) {
+            finish({ ok: false, code: 'SERVICE_UNAVAILABLE' });
+            return;
+          }
+          if (parsedAck.fatalAuth || parsedAck.originDenied) {
+            teardownSocket({ preserveState: true });
+            dispatch({
+              type: 'ACK_RECEIVED',
+              event,
+              ack: {
+                requestId: null,
+                ok: false,
+                code: parsedAck.code,
+                message: parsedAck.message,
+                snapshot: null,
+                reportId: null,
+                retryAfterMs: null
+              },
+              connectionGen: gen,
+              now: safeNow()
+            });
+            notifyAuthInvalidatedOnce({
+              code: parsedAck.code,
+              reason: parsedAck.originDenied ? 'origin_denied' : 'ack_auth_failure',
+              message: parsedAck.message
+            });
+          }
+          finish(parsedAck);
+        });
+      } catch {
+        finish({ ok: false, code: 'SERVICE_UNAVAILABLE' });
+      }
+    });
+  }
+
   /** Clear private context immediately on logout attempt; preserve auth on HTTP 500 without match restoration. */
   async function logout(customLogoutFn = currentLogoutRequest) {
     if (destroyed) return { ok: false, error: 'Controller destroyed.' };
     clearAckTimer();
+    clearCallSignalTimers();
     clearStatusTimer();
     clearInitialStateTimer();
     invalidatePendingHealth();
@@ -950,17 +1235,17 @@ export function createMatchmakingController({
       if (typeof customLogoutFn === 'function') {
         await customLogoutFn();
       } else {
-        const res = await fetchImpl(`${baseUrl}/api/auth/logout`, {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' }
+        await executeMutationRequest({
+          url: `${baseUrl}/api/auth/logout`,
+          options: {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' }
+          },
+          fetchImpl,
+          timeoutMs: DEFAULT_POST_MUTATION_TIMEOUT_MS,
+          timers
         });
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          const error = new Error(body?.error || `Request failed (${res.status})`);
-          error.status = res.status;
-          throw error;
-        }
       }
       if (destroyed) return { ok: true };
       teardownSocket({ preserveState: true });
@@ -1038,6 +1323,8 @@ export function createMatchmakingController({
   function destroy() {
     if (destroyed) return;
     listeners.clear();
+    callSignalListeners.clear();
+    clearCallSignalTimers();
     started = false;
     connectSeq += 1;
     invalidatePendingHealth();
@@ -1103,6 +1390,15 @@ export function createMatchmakingController({
     },
     report(category) {
       return submitCommand('safety:report', { category });
+    },
+    sendMessage,
+    retryChatMessage,
+    dismissChatError,
+    emitCallSignal,
+    subscribeCallSignals(listener) {
+      if (destroyed || typeof listener !== 'function') return () => {};
+      callSignalListeners.add(listener);
+      return () => callSignalListeners.delete(listener);
     }
   });
 }

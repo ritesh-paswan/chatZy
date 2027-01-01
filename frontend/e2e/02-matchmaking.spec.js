@@ -38,7 +38,7 @@ test('B2 pre-ack Join cancellation sends null-resource Leave and never guesses a
 test('B2 idle ownership release and matched Leave use the real UI', async ({ scene }) => {
   await scene.open();
   scene.server.broadcastState(scene.snapshot({ ownership: 'self' }));
-  await scene.page.getByRole('button', { name: 'Release idle session ownership' }).click();
+  await scene.page.getByRole('button', { name: 'Release active tab control' }).click();
   await expect(scene.page.locator('[data-screen="idle_none"]')).toBeVisible();
   await scene.page.getByRole('button', { name: 'Start searching for a peer match' }).click();
   await expect(scene.page.locator('[data-screen="matched"]')).toBeVisible();

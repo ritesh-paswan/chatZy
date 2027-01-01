@@ -34,16 +34,37 @@ test.describe('Section 2A & Section 3: Phase 0 Disabled Runtime & Real Browser A
       expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
       await saveE2EScreenshot(page, 'home-desktop-1280.png');
 
-      // Also check mobile homepage viewport
+      // Also check mobile (320px, 375px) & tablet (768px) homepage viewports for zero overflow & 44px+ CTA touch height
+      for (const width of [320, 375, 768, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const ctaBtn = page.getByRole('button', { name: /Start chatting/i });
+        await expect(ctaBtn).toBeVisible();
+        const metrics = await page.evaluate(() => {
+          const btn = document.querySelector('.hero-join')?.getBoundingClientRect();
+          return {
+            overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+            ctaHeight: btn ? Math.round(btn.height) : 0
+          };
+        });
+        expect(metrics.overflow, `Landing viewport ${width}px overflow`).toBe(false);
+        expect(metrics.ctaHeight, `Landing CTA height at ${width}px`).toBeGreaterThanOrEqual(44);
+      }
       await page.setViewportSize({ width: 320, height: 640 });
-      await expect(page.getByRole('button', { name: /Start chatting/i })).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
       await saveE2EScreenshot(page, 'home-mobile-320.png');
       await page.setViewportSize({ width: 1280, height: 900 });
 
-      // 2. Existing college-email OTP sign-in UI with real /api/auth/request-otp and /api/auth/verify-otp
-      await page.getByRole('button', { name: /Start chatting/i }).click();
+      // 2. Existing college-email OTP sign-in UI with Escape close + focus restore, domain hint & resend countdown
+      const triggerBtn = page.getByRole('button', { name: /Start chatting/i });
+      await triggerBtn.click();
       await expect(page.getByRole('dialog', { name: /Join chatZy/i })).toBeVisible();
+      await expect(page.locator('#displayName')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog', { name: /Join chatZy/i })).toHaveCount(0);
+      await expect(triggerBtn).toBeFocused();
+
+      await triggerBtn.click();
+      await expect(page.getByRole('dialog', { name: /Join chatZy/i })).toBeVisible();
+      await expect(page.locator('#collegeEmailHint')).toBeVisible();
 
       const email = 'e2e.phase0@college.test';
       await page.locator('#displayName').fill('Phase Zero Student');
@@ -56,6 +77,8 @@ test.describe('Section 2A & Section 3: Phase 0 Disabled Runtime & Real Browser A
       expect(otpRequestRes.status()).toBe(200);
 
       await expect(page.locator('#verificationCode')).toBeVisible();
+      await expect(page.locator('#verificationCode')).toBeFocused();
+      await expect(page.getByRole('button', { name: /Resend code \(\d+s\)/i })).toBeDisabled();
       const otp = backend.getLatestOtp(email);
       expect(otp).toMatch(/^\d{6}$/);
 
@@ -79,21 +102,46 @@ test.describe('Section 2A & Section 3: Phase 0 Disabled Runtime & Real Browser A
       expect(sessionCookie.httpOnly).toBe(true);
       expect(sessionCookie.sameSite).toBe('Lax');
 
-      // 3. Matchmaking clearly shown as disabled & zero matchmaking socket stays open
-      await expect(page.locator('[data-screen="disabled"]')).toBeVisible();
-      await expect(page.getByText(/Matchmaking is currently turned off on this server\./)).toBeVisible();
+      // 3. Disabled backend lands on Discover by default while keeping matchmaking status paused & non-intrusive
+      await expect(page.locator('[data-profile-section="discover"]')).toBeVisible();
       await expect(page.getByText(/Phase Zero Student/)).toBeVisible();
       await expect(page.getByText(email)).toBeVisible();
-      await expect(page.locator('.socket-row')).toContainText(/phase 0 · disabled/i);
+      await expect(page.locator('.socket-row')).toContainText(/paused on server/i);
+      await expect(page.getByRole('button', { name: 'Moderation', exact: true })).toHaveCount(0);
+
+      // Opening Chats shows an honest unavailable state without implying live matching works
+      await page.getByRole('button', { name: /Chats/i }).click();
+      await expect(page.locator('[data-screen="disabled"]')).toBeVisible();
+      await expect(page.getByText(/Live matching and 1:1 chats are currently unavailable on this server\./)).toBeVisible();
       await page.waitForTimeout(300);
       expect(backend.socketStats.activeSocketIds.size).toBe(0);
       await saveE2EScreenshot(page, 'phase0-disabled-1280.png');
 
-      // 4. Refresh with existing session cookie restores authenticated dashboard via /api/auth/me
+      // Switch to My Profile and Settings / Privacy cleanly + verify responsive layout across 320/375/768/1280px
+      await page.getByRole('button', { name: 'My Profile', exact: true }).click();
+      await expect(page.locator('[data-profile-section="profile"]')).toBeVisible();
+      await page.getByRole('button', { name: 'Settings / Privacy', exact: true }).click();
+      await expect(page.locator('[data-profile-section="privacy"]')).toBeVisible();
+
+      for (const width of [320, 375, 768, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const wsCheck = await page.evaluate(() => {
+          const navBtns = [...document.querySelectorAll('.workspace-nav-btn')].map(el => el.getBoundingClientRect());
+          return {
+            overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+            minNavHeight: navBtns.length ? Math.min(...navBtns.map(r => Math.round(r.height))) : 0
+          };
+        });
+        expect(wsCheck.overflow, `Workspace viewport ${width}px overflow`).toBe(false);
+        expect(wsCheck.minNavHeight, `Workspace nav height at ${width}px`).toBeGreaterThanOrEqual(44);
+      }
+      await page.setViewportSize({ width: 1280, height: 900 });
+
+      // 4. Refresh with existing session cookie restores authenticated Discover dashboard via /api/auth/me
       const meAfterReload = page.waitForResponse(r => r.url().endsWith('/api/auth/me'));
       await page.reload({ waitUntil: 'networkidle' });
       expect((await meAfterReload).status()).toBe(200);
-      await expect(page.locator('[data-screen="disabled"]')).toBeVisible();
+      await expect(page.locator('[data-profile-section="discover"]')).toBeVisible();
       expect(backend.socketStats.activeSocketIds.size).toBe(0);
 
       // 5. Session expiration and HTTP 401 returns cleanly to signed-out homepage

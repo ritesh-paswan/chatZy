@@ -567,7 +567,7 @@ test('S5 & S6 & S7. Confirmed/duplicate/error Report outcomes, lost safety ack u
   assert.equal(recDesc.canRetrySafety, false);
   assert.equal(recDesc.blockEnabled, false);
   assert.equal(recDesc.reportEnabled, false);
-  assert.match(recDesc.availabilityNote, /RECOVERING/);
+  assert.match(recDesc.availabilityNote, /recovering/i);
 
   sock.emit('match:state', { snapshot: matchedSnap(MATCH_1, 4, { availability: 'DRAINING' }) });
   await waitForCondition(() => ctrl.getState().snapshot?.availability === 'DRAINING');
@@ -757,7 +757,7 @@ test('S8, S9 & S10. Post-match 24h boundary, missed match:ended, new search targ
 
   const matchedCopyHtml = renderToStaticMarkup(React.createElement(MatchmakingPanel, { matchmaking: buildViewFromState(makeReadyMatched(), { now: 10_500 }), now: 10_500 }));
   assert.match(matchedCopyHtml, /Verified partner/);
-  assert.match(matchedCopyHtml, /neither age nor current student enrollment is independently verified/);
+  assert.match(matchedCopyHtml, /without separate enrollment verification/);
   assert.equal(matchedCopyHtml.includes(MATCH_1), false);
   assert.equal(matchedCopyHtml.includes(USER_A), false);
 
@@ -1243,28 +1243,45 @@ test('S11. Mounted React 18 lifecycle: batched fast Report/Block completion, rej
     assert.equal(harness.emits.length, 1);
     assert.equal(harness.getState().pendingIntent, null);
     assert.match(container.textContent, /Report submitted for restricted human review/);
-    // Critical fix verification: buttons MUST NOT stay stuck disabled after batched null->'sending'->null completion!
-    assert.equal(findButton('Report partner').disabled, false);
+    assert.equal(container.textContent.includes('Report recorded for restricted review.'), false);
+    // Task 7: successful report transitions and disables Report control to prevent duplicate submissions without locking Block.
+    assert.equal(findButton('Report partner'), undefined);
+    assert.equal(findButton('Partner reported').disabled, true);
     assert.equal(findButton('Block partner').disabled, false);
 
-    // 3. Server rejection settled immediately -> no persistent local guard locks subsequent attempts
-    serverMode = 'fast_rejected';
+    // 3. Server rejection on an unreported match settles immediately -> leaves Report partner unlocked for retry.
+    const rejectHarness = createMountedReducerHarness(makeReadyMatched({ matchId: MATCH_2, revision: 4 }), {
+      onDispatch: ({ event, payload, applyAck }) => {
+        if (event === 'safety:report') {
+          applyAck('safety:report', {
+            requestId: payload.requestId,
+            ok: false,
+            code: 'REPORT_NOT_PERMITTED',
+            message: 'Action unavailable.',
+            snapshot: matchedSnap(MATCH_2, payload.knownRevision),
+            reportId: null,
+            retryAfterMs: null
+          });
+        }
+      }
+    });
+    await act(async () => { root.render(ReactCjs.createElement(rejectHarness.Wrapper)); });
     await act(async () => { findButton('Report partner').click(); });
     await act(async () => { container.querySelector('input[value="spam"]').click(); });
     await act(async () => { findButton('Submit report').click(); });
 
-    assert.equal(harness.emits.length, 2);
+    assert.equal(rejectHarness.emits.length, 1);
     assert.match(container.textContent, /Reporting is not available for this match\./);
     assert.equal(findButton('Report partner').disabled, false);
     assert.equal(findButton('Block partner').disabled, false);
 
     // Client refusal ({ accepted: false }) also clears local guard immediately
-    harness.setForceFailNextSubmit(true);
+    rejectHarness.setForceFailNextSubmit(true);
     await act(async () => { findButton('Report partner').click(); });
     await act(async () => { container.querySelector('input[value="other"]').click(); });
     await act(async () => { findButton('Submit report').click(); });
     assert.match(container.textContent, /Report could not be submitted right now/);
-    harness.setForceFailNextSubmit(false);
+    rejectHarness.setForceFailNextSubmit(false);
     await act(async () => { findButton('Cancel').click(); });
     assert.equal(findButton('Block partner').disabled, false);
   });
@@ -1414,16 +1431,18 @@ test('S12. Mounted React 18 lifecycle: lost safety ack uncertainty, STATE refusa
     assert.equal(findButton('Block partner').disabled, true);
     assert.equal(findButton('Report partner').disabled, true);
 
-    // Retry reuses exact same requestId, completes, removes retry prompt, and unlocks controls cleanly!
+    // Retry reuses exact same requestId, completes, removes retry prompt, and transitions Report -> disabled Partner reported!
     await act(async () => { findButton('Retry safety request').click(); });
     assert.equal(harness.emits.length, 2);
     assert.equal(harness.emits[1].retry, true);
     assert.equal(harness.emits[1].payload.requestId, originalRequestId);
     assert.equal(harness.getState().pendingIntent, null);
     assert.match(container.textContent, /Report submitted for restricted human review/);
+    assert.equal(container.textContent.includes('Report recorded for restricted review.'), false);
     assert.equal(findButton('Retry safety request'), undefined);
     assert.equal(findButton('Block partner').disabled, false);
-    assert.equal(findButton('Report partner').disabled, false);
+    assert.equal(findButton('Report partner'), undefined);
+    assert.equal(findButton('Partner reported').disabled, true);
   });
 });
 

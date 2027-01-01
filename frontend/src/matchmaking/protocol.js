@@ -11,7 +11,8 @@ export const CLIENT_EVENTS = Object.freeze([
   'match:leave',
   'match:status',
   'safety:block',
-  'safety:report'
+  'safety:report',
+  'chat:send'
 ]);
 
 export const SERVER_EVENTS = Object.freeze([
@@ -21,8 +22,11 @@ export const SERVER_EVENTS = Object.freeze([
   'match:found',
   'match:ended',
   'match:timeout',
-  'safety:confirmed'
+  'safety:confirmed',
+  'chat:message'
 ]);
+
+export const MAX_CHAT_TEXT_LENGTH = 400;
 
 export const REPORT_CATEGORIES = Object.freeze([
   'spam',
@@ -81,6 +85,7 @@ export const ACK_DEFINITIONS = Object.freeze({
   BLOCK_ALREADY_EXISTS: Object.freeze({ ok: true, message: 'Block saved.', retryable: false, fatalAuth: false, requiresRetryAfterMs: false }),
   REPORTED: Object.freeze({ ok: true, message: 'Report received.', retryable: false, fatalAuth: false, requiresRetryAfterMs: false }),
   DUPLICATE_REPORT: Object.freeze({ ok: true, message: 'Report received.', retryable: false, fatalAuth: false, requiresRetryAfterMs: false }),
+  MESSAGE_SENT: Object.freeze({ ok: true, message: 'Message sent.', retryable: false, fatalAuth: false, requiresRetryAfterMs: false }),
   UNAUTHORIZED_SESSION: Object.freeze({ ok: false, message: 'Sign in again.', retryable: false, fatalAuth: true, requiresRetryAfterMs: false }),
   SESSION_REVOKED: Object.freeze({ ok: false, message: 'Sign in again.', retryable: false, fatalAuth: true, requiresRetryAfterMs: false }),
   SESSION_EXPIRED: Object.freeze({ ok: false, message: 'Sign in again.', retryable: false, fatalAuth: true, requiresRetryAfterMs: false }),
@@ -145,6 +150,19 @@ export function isNonNegativeInt(value) {
 export function assertNonNegativeInt(value, label = 'integer') {
   if (!isNonNegativeInt(value)) throw failProtocol(`Invalid ${label}: expected nonnegative safe integer.`);
   return value;
+}
+
+export function normalizeChatText(value) {
+  if (typeof value !== 'string') throw failProtocol('Invalid chat message text.');
+  const normalized = value.replace(/\r\n?/g, '\n');
+  if (/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/.test(normalized)) {
+    throw failProtocol('Chat message contains unsupported control characters.');
+  }
+  const trimmed = normalized.trim();
+  if (!trimmed.length || trimmed.length > MAX_CHAT_TEXT_LENGTH) {
+    throw failProtocol(`Chat message must be between 1 and ${MAX_CHAT_TEXT_LENGTH} characters.`);
+  }
+  return trimmed;
 }
 
 export function payloadByteLength(value) {
@@ -378,6 +396,22 @@ export function parseServerEvent(event, payload) {
     return Object.freeze({ event, payload: normalized });
   }
 
+  if (event === 'chat:message') {
+    if (!isPlainExactObject(payload, ['messageId', 'matchId', 'sender', 'text', 'sentAt'])) {
+      throw failProtocol('Invalid chat:message payload.');
+    }
+    const messageId = assertUuidV4(payload.messageId, 'chat:message.messageId');
+    const matchId = assertUuidV4(payload.matchId, 'chat:message.matchId');
+    if (!['self', 'partner'].includes(payload.sender)) {
+      throw failProtocol('Invalid chat:message.sender.');
+    }
+    const text = normalizeChatText(payload.text);
+    const sentAt = assertNonNegativeInt(payload.sentAt, 'chat:message.sentAt');
+    const normalized = Object.freeze({ messageId, matchId, sender: payload.sender, text, sentAt });
+    if (payloadByteLength(normalized) > MAX_PAYLOAD_BYTES) throw failProtocol('Server event exceeds byte limit.');
+    return Object.freeze({ event, payload: normalized });
+  }
+
   // safety:confirmed
   if (!isPlainExactObject(payload, ['requestId', 'action', 'matchId', 'result', 'reportId', 'snapshot'])) {
     throw failProtocol('Invalid safety:confirmed payload.');
@@ -410,7 +444,8 @@ const REQUEST_PARAMS_ALLOWED = Object.freeze({
   'match:leave': ['requestId', 'epoch', 'knownRevision', 'searchId', 'matchId'],
   'match:status': ['requestId', 'epoch'],
   'safety:block': ['requestId', 'epoch', 'knownRevision', 'matchId'],
-  'safety:report': ['requestId', 'epoch', 'knownRevision', 'matchId', 'category']
+  'safety:report': ['requestId', 'epoch', 'knownRevision', 'matchId', 'category'],
+  'chat:send': ['requestId', 'epoch', 'knownRevision', 'matchId', 'text']
 });
 
 /** Build a frozen, schema-verified client event envelope with zero identity/room fields. */
@@ -454,6 +489,14 @@ export function buildClientRequest(event, params = {}, { generateRequestId = () 
         throw failProtocol('match:leave cannot specify both searchId and matchId.');
       }
       payload = { requestId, epoch, knownRevision, searchId, matchId };
+    } else if (event === 'chat:send') {
+      payload = {
+        requestId,
+        epoch,
+        knownRevision,
+        matchId: assertUuidV4(params.matchId, 'matchId'),
+        text: normalizeChatText(params.text)
+      };
     } else {
       if (!REPORT_CATEGORIES.includes(params.category)) throw failProtocol('Invalid safety:report category.');
       payload = {
