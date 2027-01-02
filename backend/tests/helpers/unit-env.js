@@ -8,5 +8,5 @@ Object.assign(process.env, {
   ALLOWED_COLLEGE_DOMAINS: 'college.test', DB_HOST: 'unit.invalid', DB_PORT: '4000',
   DB_USER: 'unit-unused', DB_PASSWORD: 'unit-unused', DB_NAME: 'unit-unused', DB_SSL: 'false',
   JWT_SECRET: randomBytes(32).toString('hex'), OTP_HMAC_KEY: randomBytes(32).toString('hex'),
-  DEV_PRINT_OTP: 'true', RESEND_API_KEY: '', EMAIL_FROM: '', COOKIE_SAMESITE: 'lax'
+  DEV_PRINT_OTP: 'true', BREVO_API_KEY: '', RESEND_API_KEY: '', EMAIL_FROM: '', COOKIE_SAMESITE: 'lax'
 });
