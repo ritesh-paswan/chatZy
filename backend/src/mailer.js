@@ -1,5 +1,5 @@
 import { config } from './config.js';
-import { hasValidEmailDeliveryConfig } from './email-config.js';
+import { hasValidEmailDeliveryConfig, parseEmailSender } from './email-config.js';
 
 export { hasValidEmailDeliveryConfig };
 
@@ -20,8 +20,9 @@ export async function sendVerificationEmail(
     console.info(`[DEVELOPMENT OTP] ${email} — ${otp}`);
     return;
   }
-  if (!hasValidEmailDeliveryConfig(deliveryConfig)) {
-    throw emailError('EMAIL_NOT_CONFIGURED', 'Email delivery not configured: BREVO_API_KEY and EMAIL_FROM required');
+  const sender = parseEmailSender(deliveryConfig?.emailFrom);
+  if (!hasValidEmailDeliveryConfig(deliveryConfig) || !sender) {
+    throw emailError('EMAIL_NOT_CONFIGURED', 'Email delivery not configured: valid provider API key and EMAIL_FROM required');
   }
   if (signal !== undefined && !(signal instanceof AbortSignal)) {
     throw emailError('EMAIL_INVALID_SIGNAL', 'Email delivery signal must be an AbortSignal');
@@ -40,13 +41,13 @@ export async function sendVerificationEmail(
     : { Authorization: `Bearer ${deliveryConfig.resendApiKey}`, 'Content-Type': 'application/json' };
   const body = useBrevo
     ? {
-        sender: { name: 'chatZy', email: deliveryConfig.emailFrom },
+        sender: { name: sender.name, email: sender.email },
         to: [{ email }],
         subject: 'Your chatZy verification code',
         textContent: `Your chatZy verification code is ${otp}. It expires in 10 minutes. Never share it.`
       }
     : {
-        from: deliveryConfig.emailFrom,
+        from: sender.raw,
         to: [email],
         subject: 'Your chatZy verification code',
         text: `Your chatZy verification code is ${otp}. It expires in 10 minutes. Never share it.`
