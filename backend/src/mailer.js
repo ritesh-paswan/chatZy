@@ -21,7 +21,7 @@ export async function sendVerificationEmail(
     return;
   }
   if (!hasValidEmailDeliveryConfig(deliveryConfig)) {
-    throw emailError('EMAIL_NOT_CONFIGURED', 'Email delivery not configured: RESEND_API_KEY and EMAIL_FROM required');
+    throw emailError('EMAIL_NOT_CONFIGURED', 'Email delivery not configured: BREVO_API_KEY and EMAIL_FROM required');
   }
   if (signal !== undefined && !(signal instanceof AbortSignal)) {
     throw emailError('EMAIL_INVALID_SIGNAL', 'Email delivery signal must be an AbortSignal');
@@ -29,37 +29,43 @@ export async function sendVerificationEmail(
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > DEFAULT_EMAIL_TIMEOUT_MS) {
     throw emailError('EMAIL_INVALID_TIMEOUT', `Email delivery timeout must be an integer from 1 to ${DEFAULT_EMAIL_TIMEOUT_MS} ms`);
   }
-  if (signal?.aborted) {
-    throw emailError('EMAIL_PROVIDER_ERROR', 'Email delivery request failed');
-  }
+  if (signal?.aborted) throw emailError('EMAIL_PROVIDER_ERROR', 'Email delivery request failed');
 
   const timeoutSignal = AbortSignal.timeout(timeoutMs);
   const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
-
-  let response;
-  try {
-    response = await fetchFn('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${deliveryConfig.resendApiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
+  const useBrevo = typeof deliveryConfig.brevoApiKey === 'string' && deliveryConfig.brevoApiKey.length > 0;
+  const endpoint = useBrevo ? 'https://api.brevo.com/v3/smtp/email' : 'https://api.resend.com/emails';
+  const headers = useBrevo
+    ? { 'api-key': deliveryConfig.brevoApiKey, 'Content-Type': 'application/json' }
+    : { Authorization: `Bearer ${deliveryConfig.resendApiKey}`, 'Content-Type': 'application/json' };
+  const body = useBrevo
+    ? {
+        sender: { name: 'chatZy', email: deliveryConfig.emailFrom },
+        to: [{ email }],
+        subject: 'Your chatZy verification code',
+        textContent: `Your chatZy verification code is ${otp}. It expires in 10 minutes. Never share it.`
+      }
+    : {
         from: deliveryConfig.emailFrom,
         to: [email],
         subject: 'Your chatZy verification code',
         text: `Your chatZy verification code is ${otp}. It expires in 10 minutes. Never share it.`
-      }),
+      };
+
+  let response;
+  try {
+    response = await fetchFn(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
       signal: requestSignal
     });
   } catch {
     throw emailError('EMAIL_PROVIDER_ERROR', 'Email delivery request failed');
   }
-
   await response?.body?.cancel?.().catch(() => {});
-
   if (!response?.ok) {
-    // Do not log full provider responses, which can contain recipient data.
+    // Never log full provider responses, which can contain recipient data.
     throw emailError('EMAIL_PROVIDER_ERROR', `Email provider returned status ${response?.status ?? 'unknown'}`);
   }
 }
